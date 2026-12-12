@@ -8,7 +8,7 @@ import Questionnaire, { emptyAnswers } from "./questionnaire";
 const instructions = [
   { icon: UserRound, title: "Name names", text: "Start with a first name. Yours works too." },
   { icon: ScanFace, title: "Set the scene", text: "Add their age, gender and how you know them." },
-  { icon: Camera, title: "Pick a photo", text: "Choose a portrait for their Wrapped or skip the photo." },
+  { icon: Camera, title: "Pick a photo", text: "Upload a clear portrait for computer vision." },
 ];
 
 export default function Home() {
@@ -125,25 +125,7 @@ export default function Home() {
       <section id="how" className="how">
         <div className="bounds">
           <h2>How it works</h2>
-          <ol>
-            {instructions.map(({ icon: Icon, title, text }) => (
-              <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
-            ))}
-          </ol>
-          <button className="pill" onClick={() => field.current?.focus()}>Get started <ArrowUpRight /></button>
-        </div>
-      </section>
-      <footer className="bounds">
-        <Wordmark />
-        <p>For entertainment only. A photo can’t predict loyalty.</p>
-      </footer>
-      <dialog ref={about} aria-labelledby="about-title">
-        <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
-        <h2 id="about-title">The Red Flag</h2>
-        <p>Cheater Wrapped is a parody. A photo can’t tell you whether someone will cheat.</p>
-        <p>Your answers and optional photo stay in this tab. Starting over clears them. This demo ends with your setup summary.</p>
-        <details>
-          <summary>Read our fictional research pitch</summary>
+          <div className="pitch-copy">
           <p>
             Dating apps let you filter by age, height, distance, and occupation, but
             not what really matters: Loyalty. AI can now tell you if your partner
@@ -160,7 +142,23 @@ export default function Home() {
             behaviours along with what physical indicators can predict them.
           </p>
           <p>Mirror selfies are assessed against a separate baseline.</p>
-        </details>
+          </div>
+          <ol>
+            {instructions.map(({ icon: Icon, title, text }) => (
+              <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
+            ))}
+          </ol>
+          <button className="pill" onClick={() => field.current?.focus()}>Get started <ArrowUpRight /></button>
+        </div>
+      </section>
+      <footer className="bounds">
+        <Wordmark />
+        <p>Don’t get your hopes up.</p>
+      </footer>
+      <dialog ref={about} aria-labelledby="about-title">
+        <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
+        <h2 id="about-title">The Red Flag</h2>
+        <p>Your answers and photo stay in this tab. Starting over clears them.</p>
       </dialog>
     </main>
   );

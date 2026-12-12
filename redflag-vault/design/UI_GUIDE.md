@@ -417,7 +417,7 @@ Do not use it between every ordinary questionnaire question.
 
 The primary user journey:
 
-Landing page → Start → Introduction → Optional portrait personalization → Questionnaire → Intermission → Wrapped → Summary → Share or replay.
+Landing page → Start → Introduction → Questionnaire → Required portrait → Intermission → Wrapped → Summary → Share or replay.
 
 Recommended routes:
 
@@ -518,7 +518,7 @@ Use three large editorial blocks rather than small generic feature cards.
 
 **01 — Make it personal**
 
-Choose a name, avatar or optional portrait.
+Enter a first name.
 
 **02 — Tell us about yourself**
 
@@ -566,7 +566,7 @@ Suggested headline:
 
 **Let's make this personal.**
 
-The user may enter a display name and optionally select an avatar or upload their own photograph for visual personalization.
+Collect the first name on the homepage and require a photo to finish onboarding.
 
 ## 9.1 Portrait interface
 
@@ -589,13 +589,13 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-The portrait should remain optional.
+Cheater Wrapped requires a valid local portrait after the relationship reply.
 
 Prefer processing the portrait locally and using it only in the user's personalized visual compositions.
 
 Do not use facial geometry, body posture, perceived attractiveness or other physical characteristics to assign behavioural or personality judgments.
 
-Provide a visible option to continue without a photo. Do not include a portrait in exported content without explicit user selection.
+Do not include a portrait in exported content without explicit user selection.
 
 ---
 
@@ -730,6 +730,8 @@ Introduce a distinctive accent colour and a more dramatic completion interaction
 The interface should visually build toward the Wrapped.
 
 ## 10.8 Questionnaire microcopy
+
+Use deadpan copy throughout onboarding. After relationship confirmation, show the chosen answer, a typing indicator and an incoming reply on a dedicated screen. Advance directly to the photo when the reply is empty.
 
 Occasionally introduce playful transitional lines:
 

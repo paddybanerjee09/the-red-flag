@@ -10,4 +10,4 @@ Run `npm run lint`, `npm run typecheck`, and `npm run build` for verification. A
 
 ## Current scope
 
-Enter a first name and press Enter or use the arrow to begin Cheater Wrapped. Answer four questions and review the editable profile. Answers and the optional portrait stay in memory in this tab. [SPEC.md](SPEC.md) describes the planned playback, analysis and reporting features. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).
+Enter a first name and press Enter or use the arrow to begin Cheater Wrapped. Answer four questions and review the editable profile. Answers and the required portrait stay in memory in this tab. [SPEC.md](SPEC.md) describes the planned playback, analysis and reporting features. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).

@@ -9,7 +9,7 @@ tags: [architecture, nextjs, privacy]
 
 ## Context
 
-Use the Next.js App Router and TypeScript. The prerendered homepage hydrates an interactive questionnaire. The browser holds answers and the optional portrait in React state for the active run.
+Use the Next.js App Router and TypeScript. The prerendered homepage hydrates an interactive questionnaire. The browser holds answers and the required portrait in React state for the active run.
 
 ## Decision
 

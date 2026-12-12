@@ -43,6 +43,7 @@ type Props = {
 };
 
 export default function Questionnaire({ name, answers, setAnswers, onExit, soundButton, onSound }: Props) {
+  const [responding, setResponding] = useState(false);
   const [step, setStep] = useState(1);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
@@ -60,7 +61,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     window.scrollTo({ top: 0, behavior: "instant" });
     const target = step === 1 ? document.getElementById("age") : heading.current;
     target?.focus({ preventScroll: true });
-  }, [step]);
+  }, [step, responding]);
 
   function move(next: number) {
     if (next === 0) {
@@ -84,14 +85,14 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["Age", Number(age)],
     ["Gender", gender + " · " + pronouns],
     ["Relationship", self ? "You" : relationship],
-    ["Photo", portrait ? <Portrait key="portrait" file={portrait} /> : "Skipped"],
+    ["Photo", portrait && <Portrait key="portrait" file={portrait} />],
   ] as const;
 
   return (
     <main className="onboarding" data-step={step} data-back={backwards}>
       <header className="topbar bounds">
         <Wordmark />
-        {step <= 4 && (
+        {step <= 4 && !responding && (
           <div className="progress">
             <span>Question {step} of 4</span>
             <div>{[1, 2, 3, 4].map((index) => <i key={index} data-filled={index <= step} />)}</div>
@@ -102,75 +103,116 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           <button type="button" className="circle" aria-label="Exit and clear answers" title="Exit and clear answers" onClick={() => onExit(true)}><X /></button>
         </div>
       </header>
-      <section key={step} className="question bounds">
-        <StepArt step={step} />
-        <form className="panel" onSubmit={(event) => {
-          event.preventDefault();
-          if (step === 5) return;
-          move(editing ? 5 : step + 1);
-          setEditing(undefined);
-        }}>
-          <h1 ref={heading} id="question" tabIndex={-1}>{questions[step - 1]}</h1>
-          {step === 1 && (
-            <label className="age">
-              <input id="age" value={age} required type="text" inputMode="numeric" enterKeyHint="next"
-                pattern="0*[1-9][0-9]*" title="Enter an age in whole years above zero"
-                maxLength={3} aria-labelledby="question" placeholder="Age" autoComplete="off"
-                onChange={(event) => setAnswers({ ...answers, age: event.target.value })} />
-              years old
-            </label>
-          )}
-          {(step === 2 || step === 3) && (
-            <div className="options" role="radiogroup" aria-labelledby="question">
-              {options.map(({ label, icon: Icon }) => (
-                <label key={label}>
-                  <input type="radio" name="answer" value={label} required checked={choice === label}
-                    onChange={() => {
-                      setAnswers({ ...answers, [step === 2 ? "gender" : "relationship"]: label });
-                      onSound?.(460);
-                    }} />
-                  <Icon aria-hidden="true" size={21} />
-                  <span>{label === "Self" ? "I am " + name : label}</span>
-                  {choice === label && <Check className="check" aria-hidden="true" size={20} />}
-                </label>
-              ))}
-            </div>
-          )}
-          {step === 3 && <div className="reply" aria-live="polite"><span key={choice}>{reply}</span></div>}
-          {step === 4 && <PhotoPicker file={portrait} subject={possessive}
-            onChange={(file) => setAnswers({ ...answers, portrait: file })} />}
-          {step === 5 && (
-            <>
-              <p className="hint">Setup complete. Your answers stay in this tab.</p>
-              <div className="summary">
-                {summary.map(([label, value], index) => (
-                  <button type="button" key={label} onClick={() => {
-                    setEditing(answers);
-                    move(index + 1);
-                  }}>
-                    <span>{label}</span><strong>{value}</strong><ChevronRight size={20} />
-                  </button>
+      {responding && reply ? (
+        <Reaction reply={reply} answer={self ? "I am " + name : relationship}
+          onNext={() => {
+            setResponding(false);
+            move(editing ? 5 : 4);
+            setEditing(undefined);
+          }} />
+      ) : (
+        <section key={step} className="question bounds">
+          <StepArt step={step} />
+          <form className="panel" onSubmit={(event) => {
+            event.preventDefault();
+            if (step === 5 || (step === 4 && !portrait)) return;
+            if (step === 3 && reply) {
+              setResponding(true);
+              onSound?.(310);
+              return;
+            }
+            move(editing ? 5 : step + 1);
+            setEditing(undefined);
+          }}>
+            <h1 ref={heading} id="question" tabIndex={-1}>{questions[step - 1]}</h1>
+            {step === 1 && (
+              <label className="age">
+                <input id="age" value={age} required type="text" inputMode="numeric" enterKeyHint="next"
+                  pattern="0*[1-9][0-9]*" title="Enter an age in whole years above zero"
+                  maxLength={3} aria-labelledby="question" placeholder="Age" autoComplete="off"
+                  onChange={(event) => setAnswers({ ...answers, age: event.target.value })} />
+                years old
+              </label>
+            )}
+            {(step === 2 || step === 3) && (
+              <div className="options" role="radiogroup" aria-labelledby="question">
+                {options.map(({ label, icon: Icon }) => (
+                  <label key={label}>
+                    <input type="radio" name="answer" value={label} required checked={choice === label}
+                      onChange={() => {
+                        setAnswers({ ...answers, [step === 2 ? "gender" : "relationship"]: label });
+                        onSound?.(460);
+                      }} />
+                    <Icon aria-hidden="true" size={21} />
+                    <span>{label === "Self" ? "I am " + name : label}</span>
+                    {choice === label && <Check className="check" aria-hidden="true" size={20} />}
+                  </label>
                 ))}
               </div>
-              <button className="pill next" type="button" onClick={() => onExit(true)}>Start over</button>
-            </>
-          )}
-          {step < 4 && (
-            <button type="submit" className="pill next" disabled={step > 1 && !choice}>
-              {editing ? "Save" : "Continue"} <ArrowRight size={20} />
-            </button>
-          )}
-          {step < 5 && (
-            <button className="back" type="button" onClick={() => {
-              move(editing ? 5 : step - 1);
-              if (editing) setAnswers(editing);
-              setEditing(undefined);
-            }}>
-              <ArrowLeft size={18} /> Back
-            </button>
-          )}
-        </form>
-      </section>
+            )}
+            {step === 4 && <PhotoPicker file={portrait} subject={possessive}
+              onChange={(file) => setAnswers({ ...answers, portrait: file })} />}
+            {step === 5 && (
+              <>
+                <p className="hint">Setup complete. Your answers stay in this tab.</p>
+                <div className="summary">
+                  {summary.map(([label, value], index) => (
+                    <button type="button" key={label} onClick={() => {
+                      setEditing(answers);
+                      move(index + 1);
+                    }}>
+                      <span>{label}</span><strong>{value}</strong><ChevronRight size={20} />
+                    </button>
+                  ))}
+                </div>
+                <button className="pill next" type="button" onClick={() => onExit(true)}>Start over</button>
+              </>
+            )}
+            {step < 4 && (
+              <button type="submit" className="pill next" disabled={step > 1 && !choice}>
+                {editing && step !== 3 ? "Save" : "Continue"} <ArrowRight size={20} />
+              </button>
+            )}
+            {step < 5 && (
+              <button className="back" type="button" onClick={() => {
+                move(editing ? 5 : step - 1);
+                if (editing) setAnswers(editing);
+                setEditing(undefined);
+              }}>
+                <ArrowLeft size={18} /> Back
+              </button>
+            )}
+          </form>
+        </section>
+      )}
     </main>
+  );
+}
+
+function Reaction({ answer, reply, onNext }: {
+  answer: string;
+  reply: string;
+  onNext: () => void;
+}) {
+  const next = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    next.current?.focus({ preventScroll: true });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(onNext, 3600);
+    return () => window.clearTimeout(timer);
+  }, [onNext]);
+
+  return (
+    <section className="conversation bounds">
+      <div className="sent">{answer}</div>
+      <div className="sender">The Red Flag</div>
+      <div className="typing" aria-hidden="true"><i /><i /><i /></div>
+      <h1 className="response" role="status">{reply}</h1>
+      <button type="button" ref={next} className="back" onClick={onNext}>
+        Next <ArrowRight size={20} />
+      </button>
+    </section>
   );
 }

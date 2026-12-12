@@ -6,12 +6,12 @@ The joke is that an absurd scoring system treats lighting, camera angle, express
 
 ## Cheater Wrapped onboarding
 
-Use a split desktop hero and a stacked phone layout. The “Expose a Cheater” card starts the questionnaire with a first name via Enter or the arrow. Keep the original satirical introduction in About.
+Use a split desktop hero and a stacked phone layout. The “Expose a Cheater” card starts the questionnaire with a first name via Enter or the arrow. Present the research pitch in How it works. Keep the public copy deadpan.
 
 1. Ask for age in whole years.
 2. Offer Male, Female and Other with he/him, she/her and they/them respectively.
-3. Show a reaction for the selected relationship. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
-4. Accept an optional local portrait via file picker or drop. Allow preview, replacement, removal and skipping.
+3. After Continue, show the selection and an animated response on a separate screen. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
+4. Require a valid local portrait via file picker or drop. Allow preview, replacement and removal.
 
 Show progress, support Back and reduced motion, and finish with an editable profile. Changing the name, exiting or starting over clears prior answers. Playback and analysis are future work.
 

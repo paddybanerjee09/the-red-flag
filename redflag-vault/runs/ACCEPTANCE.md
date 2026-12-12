@@ -55,6 +55,10 @@ The canonical guide retains all 22 supplied sections. Section 5.4 adds responsiv
 - Verified name and age validation, all seven relationship reactions, all three gender mappings, second-person wording, Back, summary edits, exit and reset.
 - Tested corrupt file recovery, file chooser, drop replacement, preview URL revocation, removal and skipping with synthetic inputs. Observed no HTTP requests during portrait selection through profile review.
 
+### 2026-12-12 · Required portrait and relationship replies
+
+Lint, production build and typecheck passed. Chrome verified the research copy in How it works, all seven relationship paths, timed and manual transitions, and the photo requirement for empty, corrupt, valid and removed portraits. This supersedes the earlier skip path.
+
 ## Affected files
 
 app/ and the vault

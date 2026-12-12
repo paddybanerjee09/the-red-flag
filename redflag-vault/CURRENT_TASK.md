@@ -10,10 +10,10 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: intro-home
-- Revision: 7
+- Revision: 8
 - Owner: Codex
 - Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
-- Scope: Design guide, homepage, animated questionnaire and optional local portrait.
+- Scope: Deadpan homepage, research pitch in How it works, animated relationship replies and required local portrait.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision

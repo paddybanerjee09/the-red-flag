@@ -95,8 +95,8 @@ export function PhotoPicker({ file, onChange, subject }: PhotoPickerProps) {
         }}><Trash2 size={16} /> Remove</button>}
       </div>
       {error && <p role="alert">{error}</p>}
-      <button className="pill next" type="submit" disabled={checking}>
-        {checking ? "Opening photo…" : file ? "Use this photo" : "Continue without a photo"}
+      <button className="pill next" type="submit" disabled={checking || !file}>
+        {checking ? "Opening photo…" : "Use this photo"}
       </button>
     </>
   );

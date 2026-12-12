@@ -244,7 +244,8 @@ dialog[open] { animation: rise .3s var(--entrance); }
 dialog::backdrop { background: #000c; }
 dialog h2 { font-size: 2rem; margin-right: 44px; }
 dialog p { margin-top: 20px; color: #ccc; }
-dialog summary { cursor: pointer; font-weight: 600; margin-top: 16px; padding-block: 10px; }
+.pitch-copy { max-width: 68ch; margin-top: 32px; font-size: clamp(1rem, 1.3vw, 1.18rem); }
+.pitch-copy p + p { margin-top: 16px; }
 .close { position: absolute; top: 16px; right: 16px; }
 
 @media (hover: hover) {
