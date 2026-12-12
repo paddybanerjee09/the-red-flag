@@ -10,4 +10,4 @@ Run `npm run lint`, `npm run typecheck`, and `npm run build` for verification. A
 
 ## Current scope
 
-The home page introduces the satire with the supplied logo, slogan and a disabled question button. [SPEC.md](SPEC.md) defines the planned Player, Wrapped, photo analysis, and report generation. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).
+Enter a first name and press Enter or use the arrow to begin Cheater Wrapped. Answer four questions and review the editable profile. Answers and one to five required photos stay in memory in this tab. [SPEC.md](SPEC.md) describes the planned playback, analysis and reporting features. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).

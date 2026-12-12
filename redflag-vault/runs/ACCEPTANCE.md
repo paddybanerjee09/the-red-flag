@@ -44,6 +44,29 @@ Player, Wrapped, MediaPipe, and OpenAI checks remain planned.
 - Headless Chrome loaded the production homepage at 390 × 844 and 1440 × 900. At both sizes it loaded the filtered logo and SVG favicon, showed all three intro paragraphs and the disabled button below the logo, and had no horizontal overflow.
 - GitHub confirmed homepage commit `768c05f` on `codex/intro-home` and opened [draft PR #1](https://github.com/paddybanerjee09/theredflag/pull/1) against `main`. GitHub reported `main` unprotected with no active branch rules.
 
+### 2026-12-12 · Onboarding art direction
+
+The canonical guide retains all 22 supplied sections. Section 5.4 adds responsive criteria for the desktop split layout, mobile flow, tablet widths, zoom and touch. The guide passed `git diff --check`.
+
+### 2026-12-12 · Cheater Wrapped onboarding
+
+- Passed `npm run lint`, `npm run build` and `npm run typecheck` on the redesigned app.
+- Chrome exercised the homepage at 320, 390, 720, 768, 844, 1024, 1440 and 1920 CSS px. Checked a landscape viewport, keyboard navigation, reduced motion, long names and an emulated phone touch walkthrough.
+- Verified name and age validation, all seven relationship reactions, all three gender mappings, second-person wording, Back, summary edits, exit and reset.
+- Tested corrupt file recovery, file chooser, drop replacement, preview URL revocation, removal and skipping with synthetic inputs. Observed no HTTP requests during portrait selection through profile review.
+
+### 2026-12-12 · Required portrait and relationship replies
+
+Lint, production build and typecheck passed. Chrome verified the research copy in How it works, all seven relationship paths, timed and manual transitions, and the photo requirement for empty, corrupt, valid and removed portraits. This supersedes the earlier skip path.
+
+### 2026-12-12 · Research layout and photo gallery
+
+Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading order at 320 and 390 px without horizontal overflow. Verified multi-selection, dropping additional files, the five-photo cap, replacement, removal and a five-thumbnail summary with generated images. TypeScript passed.
+
+### 2026-12-12 · Default audio
+
+Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
+
 ## Affected files
 
 app/ and the vault

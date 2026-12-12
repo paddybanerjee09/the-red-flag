@@ -10,23 +10,23 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: intro-home
-- Revision: 5
+- Revision: 9
 - Owner: Codex
-- Objective: Replace the preset page with The Red Flag introduction.
-- Scope: Brand assets, home page with deadpan copy, tab icon and interface guidance.
+- Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
+- Scope: Deadpan homepage, responsive research pitch, animated relationship replies and one to five local photos.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
 - Base branch: main (`ba0a01c`)
-- Feature branch: `codex/intro-home`, including scaffold prerequisite `25c6d9a`.
-- PR: [Draft #1](https://github.com/paddybanerjee09/theredflag/pull/1)
+- Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
+- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
 
 ## Consequences
 
-- Checks: ESLint, TypeScript, the production build, and the Chrome smoke tests at phone and desktop widths passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
 - Blockers: None for draft review.
-- Next action: Review the draft PR.
+- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
 
 ## Affected files
 
