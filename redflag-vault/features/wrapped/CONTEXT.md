@@ -9,11 +9,11 @@ tags: [feature, playback]
 
 ## Context
 
-The editable profile leads to three fictional choices.
+The editable profile leads to three date scenarios.
 
 ## Decision
 
-Generate an independent seed once per questionnaire. Build the fictional slides from choices and seed, then prepend any photo cards. Keep edition labels in summaries and exports. Export one poster at a time without photos or names.
+Generate an independent seed once per questionnaire. Build the assessment from choices and seed, then prepend any photo cards. Use the Wrapped text endpoint for a personalized closing line with a local fallback. Keep edition labels in summaries and exports. Export one poster at a time without photos or names.
 
 ## Consequences
 

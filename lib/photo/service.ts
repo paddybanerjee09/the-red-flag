@@ -64,7 +64,7 @@ function edition(analysis: PhotoAnalysis, source: PhotoEdition["source"]): Photo
   return { source, observations: observations(analysis), cards: photoCards(analysis) };
 }
 
-// Keep the only external call private. It receives server-owned bytes from the current request.
+// Keep vision requests private. It receives server-owned bytes from the current request.
 async function describe(image: Approved, config: Config, session: string, signal: AbortSignal) {
   if (config.key) {
     const response = await (config.transport ?? fetch)("https://api.openai.com/v1/responses", {

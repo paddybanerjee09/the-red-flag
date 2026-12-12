@@ -139,7 +139,7 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
           <Image unoptimized width={500} height={500} src={`/assets/demos/${preview.id}.webp`} alt={preview.alt} />
           <span>{preview.label} &nbsp; / &nbsp; Demo</span>
         </div>
-      ) : <StepArt step={4} />}
+      ) : <StepArt step={6} />}
       <form className="panel" onSubmit={event => {
         event.preventDefault();
         if (selecting) void start();
@@ -152,7 +152,7 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
         {selecting && <>
           <p className="hint">{mode?.uploads
             ? "Use a non-explicit image you have permission to submit. Approved images may be processed by an external AI service."
-            : "Personal uploads are off. Pick a demo for a photo card or go straight to the fictional story."}</p>
+            : "Personal uploads are off. Pick a demo for a photo card or continue to your profile."}</p>
           <div className={styles.demos} role="group" aria-label="Choose a demo image">
             {demos.map(item => (
               <button type="button" key={item.id} aria-pressed={item.id === demo} onClick={() => {
@@ -192,11 +192,11 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
         {busy && <p role="status" className="hint">{progress[stage]}</p>}
         {failed && <>
           <p role="alert">{stage === "rejected" ? rejection :
-            "Photo analysis is unavailable. You can still play the fictional story."}</p>
+            "Photo analysis is unavailable. You can still continue to the assessment."}</p>
           {mode && <button type="button" className="pill next" onClick={reset}>Choose another image</button>}
         </>}
         {complete && <>
-          <p className="hint">These details only shape the photo cards. Your character’s story is separate.</p>
+          <p className="hint">These details only shape the photo cards. The dating assessment follows separately.</p>
           {results.map((result, i) => (
             <div className={styles.findings} key={i}>
               <p>{results.length > 1 && `Photo ${i + 1} · `}{result.source === "vision" ? "Visual observations" : "Reviewed demo"}</p>

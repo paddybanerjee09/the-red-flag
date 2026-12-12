@@ -2,18 +2,18 @@
 id: overview
 date: 2026-12-12
 status: active
-tags: [product, satire]
+tags: [product, onboarding]
 ---
 
 # Product intent and current scope
 
 ## Context
 
-The game parodies confident conclusions drawn from photographs.
+Cheater Wrapped uses a deadpan research voice throughout the experience.
 
 ## Decision
 
-The optional photo edition describes only what is visible. A fictional character’s choices and an independent seed generate a separate comedy storyline.
+The optional photo edition describes only what is visible. The dating assessment uses three scenario choices and an independent seed. Attraction informs the date partner’s pronouns for the closing line.
 
 ## Consequences
 

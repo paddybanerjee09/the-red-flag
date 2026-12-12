@@ -15,7 +15,7 @@ const endings = [
 export function scenes(firstChoice: number) {
   return [
     {
-      prompt: "Where does the character take a first date?",
+      prompt: "Where is the first date?",
       answers: venues.map(venue => venue.choice),
     },
     {
@@ -31,7 +31,7 @@ export function scenes(firstChoice: number) {
 
 export type Slide = PhotoCard & {
   kind: "photo" | "opening" | "receipt" | "index" | "role" | "finale";
-  edition: "Photo edition" | "Fictional storyline";
+  edition: "Photo edition" | "Dating assessment";
   lines?: string[];
 };
 
@@ -47,11 +47,11 @@ function story(choices: readonly number[], seed: number): Slide[] {
   });
   const score = venue * 10 + reaction * 20 + finale * 15 + (seed >>> 0) % 11;
   const role = score < 35 ? "The Indie Romantic" : score < 70 ? "The Plot Twister" : "The Chaos Director";
-  const edition = "Fictional storyline";
+  const edition = "Dating assessment";
   return [
-    { edition, kind: "opening", title: venues[venue].title, detail: venues[venue].guest + " just got cast as the ex." },
-    { edition, kind: "receipt", title: "The receipts", lines, detail: "Three moves. One fictional date." },
-    { edition, kind: "index", title: "Cheater Index", score, detail: "Made-up game points for the drama in this script. No real-world predictions." },
+    { edition, kind: "opening", title: venues[venue].title, detail: venues[venue].guest + " is the ex. This was absent from the reservation notes." },
+    { edition, kind: "receipt", title: "The receipts", lines, detail: "Three decisions. One date." },
+    { edition, kind: "index", title: "Cheater Index", score, detail: "The index accounts for venue selection, response to an ex and follow-up behaviour." },
     { edition, kind: "role", title: role, detail: [
       "An introduction so civilized, the writers had to cancel the chase scene.",
       "A backstory so detailed, the date now has homework.",
@@ -70,7 +70,7 @@ export function buildWrapped(photos: readonly PhotoCard[], choices: readonly num
 
 export function points(slide: Slide) {
   if (slide.score === undefined) return "";
-  return slide.score + " / 100 " + (slide.kind === "photo" ? "photo style points" : "game points");
+  return slide.score + " / 100 " + (slide.kind === "photo" ? "photo style points" : "index points");
 }
 
 // Keep the two streams on separate posters, with no names, pictures or personal answers.
@@ -80,11 +80,11 @@ export function posters(slides: Slide[]) {
   return [
     {
       edition: role.edition, title: role.title, metric: "Cheater Index",
-      caption: points(index), note: "Fictional game • For entertainment only",
+      caption: points(index), note: "Dating assessment • Three responses",
     },
     ...slides.filter(slide => slide.kind === "photo").map(slide => ({
       edition: slide.edition, title: slide.title, metric: "Photo edition",
-      caption: points(slide) || "In the frame", note: "Photo styling • For entertainment only",
+      caption: points(slide) || "In the frame", note: "Photo styling • Visual observations",
     })),
   ];
 }

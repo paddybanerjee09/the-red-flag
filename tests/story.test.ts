@@ -11,7 +11,7 @@ function fixture(id: string) {
   }));
 }
 
-test("changing or omitting the photo leaves all fictional slides and the game poster unchanged", () => {
+test("changing or omitting the photo leaves all assessment slides and the assessment poster unchanged", () => {
   const choices = [2, 1, 0];
   const script = buildWrapped([], choices, 123);
   assert.equal(script.length, 5);
@@ -23,7 +23,7 @@ test("changing or omitting the photo leaves all fictional slides and the game po
   }
 });
 
-test("all branches use only fictional points and preserve the same photo cards and posters", () => {
+test("all branches use only scene points and preserve the same photo cards and posters", () => {
   const photo = fixture("red_clothing");
   const base = buildWrapped(photo, [0, 0, 0], 0);
   const scores = new Set<number>();
@@ -34,9 +34,10 @@ test("all branches use only fictional points and preserve the same photo cards a
       const deck = buildWrapped(photo, choices, seed);
       assert.deepEqual(deck.slice(0, photo.length), base.slice(0, photo.length));
       assert.deepEqual(posters(deck).slice(1), posters(base).slice(1));
-      assert.equal(posters(deck)[0].edition, "Fictional storyline");
+      assert.equal(posters(deck)[0].edition, "Dating assessment");
       assert.equal(posters(deck)[1].edition, "Photo edition");
-      assert.match(posters(deck)[0].note, /Fictional game/);
+      assert.match(posters(deck)[0].note, /Dating assessment/);
+      assert.doesNotMatch(JSON.stringify([deck, posters(deck)]), /fiction|satir|speculat|parody|made-up|entertainment only/i);
       assert.match(posters(deck)[1].caption, /photo style points/);
       assert.doesNotMatch(JSON.stringify([deck, posters(deck)]), /will cheat|diagnos|probability|percentile|likelihood|anxiety|disorder|psycholog|%/i);
       assert.deepEqual(deck.find(s => s.kind === "receipt")?.lines,

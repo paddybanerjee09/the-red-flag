@@ -1,8 +1,21 @@
 # The Red Flag specification
 
+## Voice and homepage
+
+Treat the pseudoscience with complete seriousness. Use the dry voice of a research report. Never describe the experience as fictional, speculative or satirical in the interface, generated text, slides, summaries or exports. Let the details carry the humour. Keep the original research proposal in How it works, including the separate mirror-selfie baseline. State data handling accurately.
+
 ## Onboarding
 
-Enter a fictional character’s name. Ask age, gender and relationship, keeping the existing animated replies, sound toggle and back navigation. Offer an optional photo edition at question four. On confirmation, show visual observations immediately before the editable profile. The story-only path needs no photo, account or external service.
+Enter a first name and ask six questions in order.
+
+1. Ask for age in whole years.
+2. Ask for birth month and day. Accept February 29. Continue reveals the Western zodiac sign with an animated glyph, a Next control and automatic advancement. With reduced motion, present the sign immediately and wait for Next.
+3. Ask for gender using Male, Female and Other.
+4. Ask what gender the subject is attracted to using the same choices. Store this independently of the subject’s own gender.
+5. Ask about the relationship and play the selected reply. Self switches subsequent references to second person.
+6. Offer the optional photo edition. Review any observations before the editable profile.
+
+Keep the sound toggle, Back navigation and profile edits. Recalculate the sign whenever the birthday changes. Starting over clears the profile.
 
 ## Photo edition
 
@@ -10,9 +23,11 @@ Use reviewed synthetic demos by default. Verify the selected server-owned file a
 
 Keep arbitrary uploads disabled until the [safety gates](redflag-vault/features/photo-analysis/CONTEXT.md) are provisioned. Check consent before file selection. Support one to five still photos in the provisioned picker. Show validation, safety and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or a story without photos. No automatic retry.
 
-## Fictional storyline
+## Dating assessment and Wrapped
 
-Choose the setting, reaction and next move for a fictional date. The setting changes the second prompt. Only those choices and an independently generated random seed set game points and story text. Changing a photo cannot change the game. Changing choices cannot affect observations.
+Choose a setting, reaction and next move. The venue changes the second prompt. Only the three choices and an independent random seed set the Cheater Index. Photo observations remain separate.
+
+For the closing line, POST only the attraction choice and three scenario indices to /api/wrapped. The server maps these to date partner pronouns and authored scene text for OpenAI. Use he/him, she/her and they/them for Male, Female and Other respectively. Keep names, birthdays, images and other profile fields out of this request. Use the local closing line if generation is unavailable.
 
 ## Playback and export
 

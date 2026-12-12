@@ -12,6 +12,8 @@ import styles from "./Wrapped.module.css";
 
 type Props = {
   name: string;
+  self: boolean;
+  attraction: string;
   photoCards: PhotoCard[];
   seed: number;
   onBack: () => void;
@@ -20,7 +22,7 @@ type Props = {
   onSound?: (frequency: number) => void;
 };
 
-export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundButton, onSound }: Props) {
+export default function Wrapped({ name, self, attraction, photoCards, seed, onBack, onExit, soundButton, onSound }: Props) {
   const [choices, setChoices] = useState<number[]>([]);
   const [step, setStep] = useState(0);
   const [back, setBack] = useState(false);
@@ -29,6 +31,32 @@ export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundB
   const touch = useRef<{ x: number; y: number } | null>(null);
   const questions = scenes(choices[0]);
   const question = questions[step];
+  const playing = step === questions.length;
+  const [closingLine, setClosingLine] = useState("");
+
+  useEffect(() => {
+    if (!playing) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
+
+    async function personalize() {
+      try {
+        const response = await fetch("/api/wrapped", {
+          method: "POST", signal, cache: "no-store",
+          headers: { "Content-Type": "application/json", "X-Wrapped-Request": "1" },
+          body: JSON.stringify({ attraction, choices }),
+        });
+        if (response.status !== 200) return;
+        const result = await response.json();
+        if (!signal.aborted && typeof result.detail === "string") setClosingLine(result.detail);
+      } catch {
+        // The authored ending is already available, even offline.
+      }
+    }
+    void personalize();
+    return () => controller.abort();
+  }, [playing, attraction, choices]);
+
   const tools = (
     <div className="tools">
       {soundButton}
@@ -43,6 +71,7 @@ export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundB
 
   function move(next: number) {
     if (next < 0) return onBack();
+    if (next === questions.length) setClosingLine("");
     setBack(next < step);
     setStep(next);
     onSound?.(next < step ? 230 : 420);
@@ -69,9 +98,10 @@ export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundB
             event.preventDefault();
             if (choices[step] !== undefined) move(step + 1);
           }}>
-            <p className={styles.category}>Fictional storyline</p>
+            <p className={styles.category}>Dating assessment</p>
             <h1 ref={heading} id="scene" tabIndex={-1}>{question.prompt}</h1>
-            {step === 0 && <p className="hint">Write a rom-com for <strong>{name}</strong>, your fictional lead. Only these choices and a random bonus count toward the game score.</p>}
+            {step === 0 && <p className="hint">Choose the setting {self ? "you would" : <><strong>{name}</strong> would</>} pick.</p>}
+            {step === questions.length - 1 && <p className="hint">When enabled, OpenAI uses these three responses and the date partner’s pronouns to write the closing line.</p>}
             <div className="options" role="radiogroup" aria-labelledby="scene">
               {question.answers.map((answer, i) => (
                 <label key={answer}>
@@ -97,6 +127,7 @@ export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundB
   }
 
   const slides = buildWrapped(photoCards, choices, seed);
+  if (closingLine) slides[slides.length - 1].detail = closingLine;
   const slide = slides[position];
   function show(index: number) {
     touch.current = null;
@@ -111,7 +142,7 @@ export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundB
       <section className={`bounds ${styles.summary}`}>
         <div>
           <h1 ref={heading} tabIndex={-1}>Your Wrapped</h1>
-          {(["Photo edition", "Fictional storyline"] as const).map(edition => {
+          {(["Photo edition", "Dating assessment"] as const).map(edition => {
             const group = slides.filter(item => item.edition === edition);
             return group.length > 0 && (
               <section className={styles.group} key={edition}>
@@ -172,7 +203,7 @@ export default function Wrapped({ name, photoCards, seed, onBack, onExit, soundB
           </h1>
           {slide.score !== undefined && (
             <p className={styles.metric}>
-              <strong>{slide.score}</strong> / 100 {slide.kind === "photo" ? "photo style points" : "game points"}
+              <strong>{slide.score}</strong> / 100 {slide.kind === "photo" ? "photo style points" : "index points"}
             </p>
           )}
           {slide.lines && <ol>{slide.lines.map(line => <li key={line}>{line}</li>)}</ol>}

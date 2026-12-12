@@ -83,6 +83,13 @@ The five calibration tests and seven service integration tests passed with harml
 
 The mock provider received only partner pronouns and authored scenario prompts and selections for all three attraction choices. Invalid selections, extra fields, oversized input and cross-site requests failed before dispatch. Missing credentials and unavailable, refused or malformed responses retained the authored ending. No live key was configured.
 
+### 2026-12-12 · Birthday reveal and attraction
+
+- All 26 tests, ESLint, production build and typecheck passed. The sign tests cover all 12 transitions, invalid dates and February 29.
+- Chrome at 1440, 390 and 320 CSS pixels covered the research proposal, date validation, timed and reduced-motion reveals, independent gender and attraction choices, back navigation, profile edits and reset. Editing the date recalculated the sign.
+- Verified a keyless response, a simulated caption, summary, replay and PNG canvas output at all three poster sizes. The caption request contained just the attraction selection and three choice indices.
+- [Draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) builds on #7 at 2c37006. GitHub reported main at d12baa6 unprotected. Require PR review before merging.
+
 ## Affected files
 
 app/ and the vault
