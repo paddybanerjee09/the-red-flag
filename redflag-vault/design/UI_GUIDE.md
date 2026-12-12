@@ -417,7 +417,7 @@ Do not use it between every ordinary questionnaire question.
 
 The primary user journey:
 
-Landing page → Start → Introduction → Questionnaire → Optional photo review → Dating assessment → Wrapped → Summary → Share or replay.
+Landing page → Start → Introduction → Questionnaire → Photo review → Dating assessment → Wrapped → Summary → Share or replay.
 
 Recommended routes:
 
@@ -566,7 +566,7 @@ Suggested headline:
 
 **Let's make this personal.**
 
-Collect a first name on the homepage. Ask “How old is NAME?” before birth month and day. Continue reveals the zodiac sign with an animated symbol and a Next button. Use a static reveal with manual advancement for reduced motion. Offer Male, Female and Other for gender, then Male, Female, Both and Other for attraction. Use the first name until “I am NAME” is selected. Apply that choice to edits, profile, scenes and summary. Offer the optional photo edition after the relationship reply.
+Collect a first name on the homepage. Ask “How old is NAME?” before birth month and day. Continue reveals the zodiac sign with an animated symbol and a Next button. Use a static reveal with manual advancement for reduced motion. Offer Male, Female and Other for gender, then Male, Female, Both and Other for attraction. Use the first name until “I am NAME” is selected. Apply that choice to edits, profile, scenes and summary. Require the photo edition after the relationship reply.
 
 ## 9.1 Portrait interface
 
@@ -589,7 +589,7 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Offer file selection, drag and drop, and **Skip photos**. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress, then review visible details before the editable profile.
+Require one to five photos through file selection or drag and drop. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress. Offer **Continue** only after successful analysis. Keep Back and retry available on failure.
 
 Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
 

@@ -10,10 +10,10 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 26
+- Revision: 27
 - Owner: Codex
-- Objective: Offer only user-selected photos or a skip action and use Gemini for analysis and captions.
-- Scope: Name and self wording, age before birthday, attraction options, upload-only photo selection, Gemini vision and Wrapped captions.
+- Objective: Require a completed photo review before the profile and dating assessment.
+- Scope: Name and self wording, age before birthday, attraction options, required uploads, Gemini vision and Wrapped captions.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
@@ -25,7 +25,7 @@ tags: [task, workflow]
 ## Consequences
 
 - Checks: All 25 tests, lint, production build, typecheck, upload route and browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review. The app runs locally.
+- Blockers: None for draft review. Completing onboarding requires working Gemini photo analysis.
 - Next action: Review with the dependent onboarding drafts before merging.
 
 ## Affected files

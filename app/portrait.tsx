@@ -75,7 +75,7 @@ export function PhotoPicker({ files, checking, setChecking, onChange }: PhotoPic
 
   return (
     <>
-      <p className="hint">Select up to five photos. Previews stay in this browser until submission.</p>
+      <p className="hint">Select one to five photos. Previews stay in this browser until submission.</p>
       <div className="privacy">
         <span>Still JPG, PNG or WebP · 8 MB and 16 MP each</span>
         <strong aria-live="polite">{files.length}/5</strong>

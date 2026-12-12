@@ -13,15 +13,15 @@ Enter a first name and ask six questions in order.
 3. Ask for gender using Male, Female and Other.
 4. Offer Male, Female, Both and Other for attraction, independently of the subject’s gender.
 5. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, scenarios and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
-6. Offer the optional photo edition. Review any observations before the editable profile.
+6. Require one to five photos. Review the analysis before the editable profile.
 
 Keep the sound toggle, Back navigation and profile edits. Recalculate the sign whenever the birthday changes. Starting over clears the profile.
 
 ## Photo edition
 
-Accept only files selected by the uploader. Reject URLs and image IDs. Without a key, allow local previews and offer **Skip photos**. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
+Accept only files selected by the uploader. Reject URLs and image IDs. Without a key, allow local previews and offer **Check again**. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
 
-Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Support one to five still photos. Preview files locally and obtain consent for Google Gemini before submission. Reset consent when the selection changes. Show file validation and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or a story without photos. No automatic retry.
+Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Preview files locally and obtain consent for Google Gemini before submission. Reset consent when the selection changes. Show file validation and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or Back. No automatic retry. Cancelling a profile edit keeps the previous result.
 
 ## Dating assessment and Wrapped
 

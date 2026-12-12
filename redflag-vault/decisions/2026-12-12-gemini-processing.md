@@ -18,7 +18,7 @@ Show the picker immediately. Keep previews local until the uploader confirms per
 
 ## Consequences
 
-The entered name and self choice personalize prompts in the browser. Neither is sent to Gemini. Only uploaded files can produce photo cards. When analysis is unavailable, the uploader can preview files locally or skip photos. The assessment score stays independent of photos.
+The entered name and self choice personalize prompts in the browser. Neither is sent to Gemini. The profile requires at least one analyzed upload. When analysis is unavailable, the uploader can preview files locally and check availability again. The assessment score stays independent of photos.
 
 ## Affected files
 

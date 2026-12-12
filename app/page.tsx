@@ -8,7 +8,7 @@ import Questionnaire, { emptyAnswers } from "./questionnaire";
 const instructions = [
   { icon: CalendarDays, title: "Start with a name", text: "Enter a first name, then age and birthday. The birth date establishes the zodiac sign." },
   { icon: Heart, title: "Define the relationship", text: "Tell us their gender, who they’re attracted to and how you know them." },
-  { icon: ScanFace, title: "Review the details", text: "Choose a photo or go straight to the date. Your answers shape their Cheater Wrapped." },
+  { icon: ScanFace, title: "Review the details", text: "Upload one to five photos and review the observations before the date." },
 ];
 
 export default function Home() {
@@ -171,7 +171,7 @@ export default function Home() {
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
         <p>When enabled, Google Gemini writes the closing line using the date partner’s pronouns and three scenario responses. Names and birthdays stay in this tab.</p>
-        <p>Photo analysis runs separately. Selected photos stay in this tab until submission. Google Gemini receives submitted photos for a description of visible details. Photos are optional.</p>
+        <p>At least one photo is required. Selected photos stay in this tab until submission. Google Gemini describes visible details in submitted photos. The dating assessment is scored separately.</p>
         <p>Starting over clears your answers from this tab.</p>
       </dialog>
     </main>

@@ -9,7 +9,7 @@ export type PhotoResult = Pick<PhotoEdition, "cards"> & { label: string };
 
 type Props = {
   onBack: () => void;
-  onDone: (photo?: PhotoResult) => void;
+  onDone: (photo: PhotoResult) => void;
   onSound?: (frequency: number) => void;
 };
 type Mode = { vision: boolean };
@@ -42,7 +42,7 @@ async function analyze(file: File, signal: AbortSignal, analyzing: () => void) {
       for (const line of lines) {
         const event = JSON.parse(line);
         if (event.state === "analyzing") analyzing();
-        else if (event.state === "complete") return event.edition as PhotoEdition;
+        else if (event.state === "complete" && event.edition?.cards?.length) return event.edition as PhotoEdition;
         else throw new Error();
       }
     }
@@ -53,6 +53,7 @@ async function analyze(file: File, signal: AbortSignal, analyzing: () => void) {
 
 export default function PhotoStep({ onBack, onDone, onSound }: Props) {
   const [mode, setMode] = useState<Mode>();
+  const [availabilityCheck, setAvailabilityCheck] = useState(0);
   const [stage, setStage] = useState<Stage>("select");
   const [consent, setConsent] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -73,12 +74,12 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
         return response.json();
       })
       .then(value => { if (!controller.signal.aborted) setMode(value); })
-      .catch(() => { if (!controller.signal.aborted) setStage("unavailable"); });
+      .catch(() => { if (!controller.signal.aborted) setMode({ vision: false }); });
     return () => {
       controller.abort();
       run.current?.abort();
     };
-  }, []);
+  }, [availabilityCheck]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -128,7 +129,7 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
         event.preventDefault();
         if (selecting) void start();
       }}>
-        <p className={styles.eyebrow}><ScanLine size={19} /> Photo edition · Optional</p>
+        <p className={styles.eyebrow}><ScanLine size={19} /> Photo edition · Required</p>
         <h1 tabIndex={-1} ref={heading}>
           {selecting ? <>Upload <em>image</em></> : failed ? <>Try another <em>shot.</em></> :
             complete ? <>In the <em>frame.</em></> : <>One <em>moment.</em></>}
@@ -150,16 +151,20 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
               </button>
             </>
           ) : (
-            <p className={styles.note}>{!mode ? "Checking availability…" : mode.vision
+            <p className={styles.note} role="status">{!mode ? "Checking availability…" : mode.vision
               ? "Google Gemini describes visible details after submission."
               : "Photo analysis is unavailable. Selected files stay in this browser."}</p>
           )}
+          {mode && !mode.vision && <button type="button" className="pill next" onClick={() => {
+            setMode(undefined);
+            setAvailabilityCheck(count => count + 1);
+          }}>Check again</button>}
         </>}
         {busy && <p role="status" className="hint">{progress[stage]}</p>}
         {failed && <>
           <p role="alert">{stage === "rejected" ? rejection :
-            "Photo analysis is unavailable. The assessment can continue without photos."}</p>
-          {mode && <button type="button" className="pill next" onClick={reset}>Choose another image</button>}
+            "Photo analysis is unavailable. Please try again in a moment."}</p>
+          <button type="button" className="pill next" onClick={reset}>Choose photos</button>
         </>}
         {complete && <>
           <p className="hint">These details only shape the photo cards. The dating assessment follows separately.</p>
@@ -175,9 +180,8 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
             cards: results.flatMap(result => result.cards),
           })}>Continue <ArrowRight size={20} /></button>
         </>}
-        {(selecting || failed) && <button type="button" className="back" onClick={() => onDone()}>Skip photos</button>}
         <div className={styles.footer}>
-          <button type="button" onClick={selecting || (!mode && failed) ? onBack : reset}>
+          <button type="button" onClick={selecting || failed ? onBack : reset}>
             <ArrowLeft size={18} /> {busy ? "Cancel" : complete ? "Change image" : "Back"}
           </button>
           <a href="https://github.com/paddybanerjee09/theredflag/issues/new?title=Photo%20edition%20feedback&amp;body=Describe%20the%20problem%20without%20including%20images%20or%20personal%20details."

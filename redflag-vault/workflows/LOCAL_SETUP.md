@@ -13,7 +13,7 @@ Development runs locally with Node.js and npm.
 
 ## Decision
 
-Use the commands in [README.md](../../README.md). Local previews and the assessment work without credentials. Use Node 22.18+ or 24 for TypeScript tests. Keep optional live vision credentials in ignored .env.local.
+Use the commands in [README.md](../../README.md). Local previews work without credentials. Configure `GEMINI_API_KEY` in ignored .env.local for the required analysis. Use Node 22.18+ or 24 for TypeScript tests.
 
 ## Consequences
 

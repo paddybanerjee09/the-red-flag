@@ -106,12 +106,12 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["gender", "Gender", gender],
     ["attraction", "Attracted to", attraction],
     ["relationship", "Relationship", self ? "You" : relationship],
-    ["photo", "Photo edition", photo?.label ?? "Skipped"],
+    ["photo", "Photo edition", photo?.label ?? "Required"],
   ] as const;
 
-  if (step === "wrapped") return (
+  if (step === "wrapped") return photo && (
     <Wrapped possessive={possessive} self={self} attraction={attraction}
-      seed={seed} photoCards={photo?.cards ?? []}
+      seed={seed} photoCards={photo.cards}
       onBack={() => move("profile")} onExit={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
   );
 
@@ -200,7 +200,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" onClick={() => move("wrapped")}>Start assessment <ArrowRight size={20} /></button>
+                <button className="pill next" type="button" disabled={!photo?.cards.length}
+                  onClick={() => move("wrapped")}>Start assessment <ArrowRight size={20} /></button>
                 <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}

@@ -19,7 +19,7 @@ POST /api/wrapped accepts only the attraction choice and three scenario indices.
 
 ## Consequences
 
-These are editorial points for photo styling. Show a neutral card if nothing qualifies. Failure, refusal and invalid output offer a new selection or a story-only run.
+These are editorial points for photo styling. Show a neutral card if nothing qualifies. Failure, refusal and invalid output offer a new selection or a return to the preceding step.
 
 ## Affected files
 

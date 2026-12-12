@@ -9,7 +9,7 @@ tags: [feature, uploads, privacy]
 
 ## Context
 
-Review visible details before confirming the profile. The assessment also works without a photo.
+Review visible details from one to five uploaded photos before confirming the profile. The assessment requires a completed photo review. Cancelling a replacement keeps the prior result.
 
 ## Decision
 

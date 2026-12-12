@@ -113,6 +113,12 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - The production server returned HTTP 404 for both retired asset URLs and 422 for both retired ID requests. Checked client, server and public files for stale labels and paths.
 - Verified file selection, local preview, removal, skipping and editing from the profile in the browser. The project logo stayed in the browser. No new live Gemini call was needed.
 
+### 2026-12-12 · Required photo review
+
+- All 25 tests, lint, production build and typecheck passed. The rebuilt homepage specifies one to five photos.
+- Browser checks with a temporary local service verified that empty selection, unavailable analysis and a rejected file never offered a path to the profile. Checking availability again kept the selection and analysis required permission.
+- A successful response enabled review, the one-photo profile and the assessment. Cancelling an edit kept the completed photo. No photos were sent to Gemini during this check.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault

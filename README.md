@@ -1,6 +1,6 @@
 # The Red Flag
 
-Enter a name, age and birthday to reveal a zodiac sign. Add gender, attraction and relationship, review an optional photo, then complete the three-part dating assessment.
+Enter a name, age and birthday to reveal a zodiac sign. Add gender, attraction and relationship, review at least one photo, then complete the three-part dating assessment.
 
 ## Local setup
 
@@ -8,9 +8,9 @@ Use Node 22.18+ or 24. Run `npm ci` and `npm run dev`, then open <http://localho
 
 ## Try the photo step
 
-After the relationship question, select or drop up to five [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the local previews and confirm permission to send the selection to Google Gemini. Choose **Analyze photos** to submit. Changing the selection clears permission. Choose **Skip photos** to continue without uploading anything.
+After the relationship question, select or drop one to five [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the local previews and confirm permission to send the selection to Google Gemini. Choose **Analyze photos** to submit. Changing the selection clears permission. Review the results to continue to the profile.
 
-Copy the blank [.env.example](.env.example) to ignored `.env.local`, set `GEMINI_API_KEY` there and restart. One server key enables photo analysis and Wrapped captions. Both default to `gemini-3.6-flash`. Override them independently with `GEMINI_VISION_MODEL` and `GEMINI_WRAPPED_MODEL`. Without a key, local previews, the assessment and the authored ending still work.
+Copy the blank [.env.example](.env.example) to ignored `.env.local`, set `GEMINI_API_KEY` there and restart. One server key enables photo analysis and Wrapped captions. Both default to `gemini-3.6-flash`. Override them independently with `GEMINI_VISION_MODEL` and `GEMINI_WRAPPED_MODEL`. Local previews work without a key. Completing the questionnaire requires a successful photo analysis.
 
 The server strips metadata and sends uploaded images to Gemini as PNGs using [image input](https://ai.google.dev/gemini-api/docs/image-understanding) and [structured outputs](https://ai.google.dev/gemini-api/docs/structured-output). Questionnaire answers stay out of the image request. The caption request contains only the date partner’s pronouns and three authored scenarios with the selected answers. The assessment uses its local ending if a caption is unavailable.
 
