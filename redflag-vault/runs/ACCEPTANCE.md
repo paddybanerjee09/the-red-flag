@@ -87,6 +87,10 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - From selection through 64 seconds idle and clear, Chrome recorded seven same-origin GETs (worker, runtime pairs and two task files), no HTTP bodies or external requests. The local development WebSocket carried framework traffic. Its large initial message was the React DevTools log before selection. No image or landmark payloads observed. Clear left zero workers and revoked all eight created URLs across the replacement sequence.
 - Next production build passed. Chrome against `next start` returned 200 for /, 404 for /vision-test including query and trailing-slash variants, with no vision assets requested. No live device or non-Chromium testing.
 
+### Camera capture
+
+Chrome with simulated video verified Flip, Cancel, Capture, denied permission fallback and ended tracks in the desktop lab and 390px onboarding. The lab launched its worker and onboarding displayed a gallery thumbnail. Physical camera switching remains unverified.
+
 ## Affected files
 
 app/, lib/vision/, tests/, local model and runtime assets and the vault

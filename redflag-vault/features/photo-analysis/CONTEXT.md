@@ -19,6 +19,8 @@ Reference a point by model, zero-based detection within this photo and landmark 
 
 ## Consequences
 
+Both pickers request video only on Take photo. Use HTTPS or localhost. Front and rear facing are preferences subject to device availability. Encode one unmirrored JPEG locally through the same five-photo picker path. Stop tracks on capture, cancellation, page hiding or unmount. Only the lab runs inference.
+
 The [development playground](../../../app/vision-test/page.tsx) accepts one to five still JPEG, PNG or WebP files. Keep outputs per photo. The [worker](../../decisions/2026-12-12-vision-worker.md) owns decode, detection and [measurement extraction](MEASUREMENTS.md). The viewer uses the same projection for the image, landmarks, measurement lines and pointer hits.
 
 Show raw detections even when a validation check blocks derived values. Aggregate only finite observations. Clear the selection on photo changes and release references on removal, replacement or unmount.

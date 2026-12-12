@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Check, ImagePlus, LockKeyhole, RefreshCw, ScanFace, Trash2, X } from "lucide-react";
 import { Wordmark } from "../artwork";
+import { CameraButton } from "../Camera";
 import { MAX_PHOTOS, type Analysis, type Reference } from "../../lib/vision/types";
 import { defaults, layerNames, type Layers } from "./layers";
 import { usePhotos } from "./usePhotos";
@@ -38,6 +39,7 @@ export default function Lab() {
         <h1>Vision lab<span>.</span></h1>
         <div className={s.actions}>
           {!!photos.length && <button type="button" onClick={() => remove()}>Clear all</button>}
+          <CameraButton disabled={photos.length >= MAX_PHOTOS} onPhoto={file => add([file])} />
           <button type="button" className={s.primary} disabled={photos.length === MAX_PHOTOS}
             onClick={() => picker.current?.click()}>
             <ImagePlus size={18} /> Add photos

@@ -1,0 +1,23 @@
+.open {
+  padding: 0 16px;
+  border: 1px solid #666;
+  border-radius: 32px;
+  font-weight: 600;
+}
+:global(.panel) .open { margin-top: 12px; width: 100%; }
+.open:hover { background: #262626; }
+.dialog {
+  border: 1px solid #444;
+  border-radius: 20px;
+  width: min(540px, 94vw);
+  max-height: 96dvh;
+  background: #141414;
+  color: var(--paper);
+  padding: 16px;
+}
+.dialog::backdrop { background: #000c; }
+.dialog video { width: 100%; max-height: 60dvh; object-fit: contain; background: black; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bar strong { font: 700 24px var(--display); }
+.dialog p { padding: 12px 0; }
+.capture { background: var(--lime); color: var(--ink); padding: 0 24px; border-radius: 32px; font-weight: 700; }

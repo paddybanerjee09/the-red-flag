@@ -10,10 +10,10 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-lab
-- Revision: 13
+- Revision: 14
 - Owner: Codex
 - Objective: Verify browser-only face and posture measurements on one to five local photographs.
-- Scope: Local MediaPipe worker, geometry, validation, aggregation and development-only /vision-test. Keep onboarding unchanged.
+- Scope: Local MediaPipe worker, geometry, validation, aggregation and development-only /vision-test. Share optional still camera capture with onboarding. Inference remains lab-only.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
@@ -30,4 +30,4 @@ tags: [task, workflow]
 
 ## Affected files
 
-app/vision-test/, lib/vision/, local model and WASM assets, tests and vault notes.
+app/vision-test/, app/Camera.tsx, app/Camera.module.css, app/portrait.tsx, lib/vision/, local model and WASM assets, tests and vault notes.
