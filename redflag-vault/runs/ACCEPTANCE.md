@@ -89,3 +89,9 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 ## Affected files
 
 app/ and the vault
+
+### 2026-12-12 · Full-screen Wrapped with tap to reveal
+
+- Lint, typecheck and the production build passed.
+- Chrome played all ten cards at 1920×1080, 1440×900, 1180×820, 1024×640, 820×1180, 390×844, 320×568 and 844×390 with no console errors. Revealing worked by clicking the placeholder, tapping the card and pressing the right arrow; going back kept answers revealed and Replay hid them.
+- Card content stayed between the progress bar and the controls at every size except the summary at 320×568 and 844×390, which scrolls from the top to reach its buttons.
