@@ -3,7 +3,7 @@ import type { PhotoCard } from "./photo/calibration";
 const venues = [
   { choice: "Coffee at the corner café", guest: "The barista", title: "A latte to explain." },
   { choice: "A karaoke duet", guest: "The karaoke host", title: "Three mics. One duet." },
-  { choice: "A wedding they weren’t invited to", guest: "The DJ", title: "Plus one. Plus another." },
+  { choice: "A wedding without an invitation", guest: "The DJ", title: "Plus one. Plus another." },
 ];
 
 const endings = [
@@ -12,18 +12,19 @@ const endings = [
   { choice: "Invite everyone to a reunion special", title: "Season renewed.", detail: "Nobody gets a second date. Everybody gets a podcast." },
 ];
 
-export function scenes(firstChoice: number) {
+// Only the browser supplies a personal form of address. Server prompts stay anonymous.
+export function scenes(firstChoice: number, possessive = "the subject’s") {
   return [
     {
-      prompt: "Where is the first date?",
+      prompt: `Where is ${possessive} first date?`,
       answers: venues.map(venue => venue.choice),
     },
     {
-      prompt: (venues[firstChoice]?.guest ?? "A guest") + " is their ex. Now what?",
+      prompt: `${venues[firstChoice]?.guest ?? "A guest"} is ${possessive} ex. Now what?`,
       answers: ["Introduce everyone", "Text the date a 12-slide backstory", "Start a dramatic slow clap"],
     },
     {
-      prompt: "The date went oddly well. What’s the next move?",
+      prompt: `The date went oddly well. What’s ${possessive} next move?`,
       answers: endings.map(ending => ending.choice),
     },
   ];

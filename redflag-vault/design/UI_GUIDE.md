@@ -566,7 +566,7 @@ Suggested headline:
 
 **Let's make this personal.**
 
-Collect a first name on the homepage. Ask age, then birth month and day. Continue reveals the zodiac sign with an animated symbol and a Next button. Use a static reveal with manual advancement for reduced motion. Follow gender immediately with attraction, using Male, Female and Other for both questions. Offer the optional photo edition after the relationship reply.
+Collect a first name on the homepage. Ask “How old is NAME?” before birth month and day. Continue reveals the zodiac sign with an animated symbol and a Next button. Use a static reveal with manual advancement for reduced motion. Offer Male, Female and Other for gender, then Male, Female, Both and Other for attraction. Use the first name until “I am NAME” is selected. Apply that choice to edits, profile, scenes and summary. Offer the optional photo edition after the relationship reply.
 
 ## 9.1 Portrait interface
 
@@ -589,7 +589,7 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Show reviewed demos and a skip action. Offer personal selection when the server reports uploads enabled. Obtain consent to send photos to OpenAI before opening the picker. Show file validation and analysis progress, then review visible details before the editable profile.
+Put the file picker above the samples. Keep local selection, previews and a skip action available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress, then review visible details before the editable profile.
 
 Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
 

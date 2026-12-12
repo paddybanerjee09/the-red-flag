@@ -8,12 +8,12 @@ Use Node 22.18+ or 24. Run `npm ci` and `npm run dev`, then open <http://localho
 
 ## Try the photo step
 
-After the relationship question, choose Studio session or Sunday plans on Upload image. Review the visible details, continue to the editable profile, then start the assessment. Photos are optional. The summary includes separate poster previews, PNG export and replay.
+After the relationship question, select or drop up to five [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the local previews and confirm permission to send the selection to Google Gemini. Choose **Analyze photos** to submit. Changing the selection clears permission. Studio session, Sunday plans and Skip photos remain available without a personal photo.
 
-Without credentials, two hash-pinned synthetic images use labeled, authored observations. To run live vision on these same images, set `OPENAI_API_KEY` in ignored `.env.local` and restart. See [.env.example](.env.example). The server uses [image input](https://developers.openai.com/api/docs/guides/images-vision) with [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs). The vision request excludes questionnaire answers. A failed live request never substitutes a demo answer.
+Copy the blank [.env.example](.env.example) to ignored `.env.local`, set `GEMINI_API_KEY` there and restart. One server key enables photo analysis and Wrapped captions. Both default to `gemini-3.6-flash`. Override them independently with `GEMINI_VISION_MODEL` and `GEMINI_WRAPPED_MODEL`. Without a key, local previews, reviewed sample descriptions and the authored ending still work.
 
-The separate Wrapped text route uses the same key and defaults to `gpt-4.1-mini`. Set `OPENAI_WRAPPED_MODEL` to override it. It sends the date partner’s pronouns and the three selected scenarios for a closing line. Playback uses a local ending if the key is missing or the request fails.
+The server strips metadata and sends uploaded images to Gemini as PNGs using [image input](https://ai.google.dev/gemini-api/docs/image-understanding) and [structured outputs](https://ai.google.dev/gemini-api/docs/structured-output). Questionnaire answers stay out of the image request. The caption request contains only the date partner’s pronouns and three authored scenarios with the selected answers. The assessment uses its local ending if a caption is unavailable.
 
-**Personal uploads are opt-in.** Set `PUBLIC_IMAGE_UPLOADS_ENABLED=true` alongside `OPENAI_API_KEY` in `.env.local` and restart. After consent, each [valid still](redflag-vault/features/photo-analysis/CONTEXT.md) goes to OpenAI as a PNG with metadata removed. The app does no local content screening. Report UI bugs without attaching photos or personal information.
+Report UI bugs without attaching photos or personal information.
 
 [Specification](SPEC.md) · [Observed checks](redflag-vault/runs/ACCEPTANCE.md) · [Project index](redflag-vault/_INDEX.md)

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { generateText, type GeminiConfig } from "../gemini.ts";
 import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema, type PhotoAnalysis } from "./calibration.ts";
 import { demos, type DemoId, type PhotoEdition } from "./edition.ts";
 import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
@@ -16,13 +17,6 @@ const reviewed = {
     details: ["pet_visible", "flowers_visible", "book_visible"],
   },
 } as const;
-
-type Config = {
-  publicUploads: boolean;
-  key?: string;
-  model: string;
-  transport?: typeof fetch;
-};
 
 const noStore = { "Cache-Control": "private, no-store" };
 const rejected = () => Response.json({ state: "rejected" }, { status: 422, headers: noStore });
@@ -63,42 +57,22 @@ function edition(analysis: PhotoAnalysis, source: PhotoEdition["source"]): Photo
   return { source, observations: observations(analysis), cards: photoCards(analysis) };
 }
 
-async function describe(image: Photo, config: Config, session: string, signal: AbortSignal) {
+async function describe(image: Photo, config: GeminiConfig, signal: AbortSignal) {
   if (config.key) {
-    const response = await (config.transport ?? fetch)("https://api.openai.com/v1/responses", {
-      method: "POST", redirect: "error", cache: "no-store",
+    const text = await generateText(config, {
+      instructions: visionPrompt,
+      text: "Describe visible photo features using the schema. Omit features that are not visible.",
+      image, schema: visionSchema, maxOutputTokens: 4096,
       signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),
-      headers: { Authorization: "Bearer " + config.key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: config.model, store: false, max_output_tokens: 2400,
-        safety_identifier: createHash("sha256").update(session).digest("hex"),
-        instructions: visionPrompt,
-        input: [{ role: "user", content: [
-          { type: "input_text", text: "Describe visible photo features using the schema." },
-          { type: "input_image", image_url: "data:" + image.mime + ";base64," + image.bytes.toString("base64") },
-        ] }],
-        text: { format: { type: "json_schema", name: "photo_features", strict: true, schema: visionSchema } },
-      }),
     });
-    if (!response.ok) throw new Error("Vision unavailable");
-    const result = await response.json();
-    const messages = result?.output?.filter((item: { type: string }) => item.type === "message");
-    const message = messages?.[0];
-    if (result?.status !== "completed" || messages?.length !== 1 || message?.content?.length !== 1
-      || (message.status !== undefined && message.status !== "completed")
-      || message.content[0]?.type !== "output_text" || typeof message.content[0].text !== "string") {
-      throw new Error("Incomplete vision output");
-    }
-    return edition(parseAnalysis(JSON.parse(message.content[0].text)), "vision");
+    return edition(parseAnalysis(JSON.parse(text)), "vision");
   }
   if (!image.demo) throw new Error("Vision unavailable");
   const features = reviewed[image.demo].details.map(id => ({ id, state: "present", visibility_confidence: 1, evidence: id }));
   return edition(parseAnalysis({ schema_version: "2.0", image_quality: "adequate", features }), "reviewed");
 }
 
-export function createPhotoService(config: Config) {
-  // A vision key alone never opts a deployment into personal photo transfers.
-  const uploads = config.publicUploads === true && Boolean(config.key);
+export function createPhotoService(config: GeminiConfig) {
   // Per-instance bounds, including a shared ceiling if cookies are discarded.
   const attempts = new Map<string, number>();
   let windowEnd = 0;
@@ -112,7 +86,7 @@ export function createPhotoService(config: Config) {
   function GET(request: Request) {
     const session = sessionFor(request) ?? randomUUID();
     const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-    return Response.json({ uploads, vision: Boolean(config.key) }, { headers: {
+    return Response.json({ vision: Boolean(config.key) }, { headers: {
       ...noStore, "Set-Cookie": "photo_session=" + session + "; HttpOnly; Path=/api/photo; SameSite=Strict; Max-Age=1800" + secure,
     } });
   }
@@ -130,8 +104,8 @@ export function createPhotoService(config: Config) {
       if (createHash("sha256").update(bytes).digest("hex") !== reviewed[demo].hash) return;
       return { bytes, demo, mime: "image/webp" };
     }
-    if (!uploads || !mime || !["image/png", "image/jpeg", "image/webp"].includes(mime)
-      || request.headers.get("x-photo-consent") !== "adults,permission,external-ai") return;
+    if (!config.key || !mime || !["image/png", "image/jpeg", "image/webp"].includes(mime)
+      || request.headers.get("x-photo-consent") !== "permission,gemini") return;
     const raw = await readBounded(request, MAX_ENCODED_BYTES);
     if (!raw) return;
     try {
@@ -173,7 +147,7 @@ export function createPhotoService(config: Config) {
           controller.enqueue(encoder.encode('{"state":"analyzing"}\n'));
           let result;
           try {
-            result = { state: "complete", edition: await describe(image, config, session, request.signal) };
+            result = { state: "complete", edition: await describe(image, config, request.signal) };
           } catch {
             result = { state: "unavailable" };
           }

@@ -6,7 +6,7 @@ import { FlagArt, Wordmark } from "./artwork";
 import Questionnaire, { emptyAnswers } from "./questionnaire";
 
 const instructions = [
-  { icon: CalendarDays, title: "Start with a birthday", text: "Enter their first name, age and birthday to establish their zodiac sign." },
+  { icon: CalendarDays, title: "Start with a name", text: "Enter a first name, then age and birthday. The birth date establishes the zodiac sign." },
   { icon: Heart, title: "Define the relationship", text: "Tell us their gender, who they’re attracted to and how you know them." },
   { icon: ScanFace, title: "Review the details", text: "Choose a photo or go straight to the date. Your answers shape their Cheater Wrapped." },
 ];
@@ -170,8 +170,8 @@ export default function Home() {
       <dialog ref={about} aria-labelledby="about-title">
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
-        <p>When enabled, OpenAI writes the closing line using the date partner’s pronouns and three scenario responses. Names and birthdays stay in this tab.</p>
-        <p>Photo analysis runs separately. When vision is enabled, the photos you submit go to OpenAI for a description of visible details. You can skip photos entirely.</p>
+        <p>When enabled, Google Gemini writes the closing line using the date partner’s pronouns and three scenario responses. Names and birthdays stay in this tab.</p>
+        <p>Photo analysis runs separately. Selected photos stay in this tab until submission. Google Gemini receives submitted photos for a description of visible details. Photos are optional.</p>
         <p>Starting over clears your answers from this tab.</p>
       </dialog>
     </main>

@@ -98,6 +98,14 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Verified `origin/main` at `9cfa4ec` with no branch protection or effective rules. Require PR review before merging. The feature branch includes the onboarding work from [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9).
 - GitHub confirmed [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) against `codex/zodiac-wrapped`. Commit `776b905` contains the tested upload change. Main subsequently moved the separate category note at `2e88e83`.
 
+### 2026-12-12 · Named questionnaire and Gemini uploads
+
+- `npm test` passed 25 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. All 17 active vault notes are indexed with valid relative links. The supplied key was absent from repository files and the production client assets.
+- The browser showed the existing age field from `2c37006` first, then February 29, the sign reveal, three gender choices and four attraction choices. Both persisted on the profile. Verified name-based prompts, second person after selecting self, and restoration of the name after changing the relationship.
+- The production picker opened directly and previewed the synthetic cat fixture before consent. After submission, live Gemini analysis returned photo cards and the profile retained the photo count. A separate live caption request passed with Both and anonymous scenario choices. No personal photos were used.
+- Gemini initially rejected the detailed schema as too complex. Keeping numeric and length limits in the local parser resolved the error. The tests cover malformed responses, provider refusal, missing permission, keyless samples and request boundaries.
+- Verified `origin/main` at `2e88e83` without branch protection or effective rules. Require PR review before merging.
+
 ## Affected files
 
-app/, lib/photo/, tests/ and the vault
+app/, lib/, tests/ and the vault

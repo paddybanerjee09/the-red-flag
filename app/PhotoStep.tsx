@@ -14,7 +14,7 @@ type Props = {
   onDone: (photo?: PhotoResult) => void;
   onSound?: (frequency: number) => void;
 };
-type Mode = { uploads: boolean; vision: boolean };
+type Mode = { vision: boolean };
 type Stage = "select" | "validating" | "analyzing" | "complete" | "rejected" | "unavailable";
 const progress = {
   validating: "Validating the selection…",
@@ -28,7 +28,7 @@ async function analyze(source: DemoId | File, signal: AbortSignal, analyzing: ()
     headers: {
       "X-Photo-Request": "1",
       "Content-Type": demo ? "application/json" : source.type,
-      ...(!demo && { "X-Photo-Consent": "adults,permission,external-ai" }),
+      ...(!demo && { "X-Photo-Consent": "permission,gemini" }),
     },
     body: demo ? JSON.stringify({ demo: source }) : source,
   });
@@ -58,9 +58,9 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
   const [mode, setMode] = useState<Mode>();
   const [stage, setStage] = useState<Stage>("select");
   const [demo, setDemo] = useState<DemoId | undefined>(previous?.demo);
-  const [personal, setPersonal] = useState(false);
   const [consent, setConsent] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
+  const [checking, setChecking] = useState(false);
   const [results, setResults] = useState<PhotoEdition[]>([]);
   const run = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -96,17 +96,16 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
     setFiles([]);
     setResults([]);
     setConsent(false);
-    setPersonal(false);
     setDemo(undefined);
     setStage("select");
   }
 
   async function start() {
-    if (!mode || run.current || (personal ? !mode.uploads || !consent || !files.length : !demo)) return;
+    if (!mode || checking || run.current || (!demo && (!mode.vision || !consent || !files.length))) return;
     const controller = new AbortController();
     run.current = controller;
     onSound?.(540);
-    const sources = personal ? files : [demo!];
+    const sources = demo ? [demo] : files;
     setFiles([]);
     const editions = [];
     try {
@@ -148,49 +147,43 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
             complete ? <>In the <em>frame.</em></> : <>One <em>moment.</em></>}
         </h1>
         {selecting && <>
-          <p className="hint">{!mode ? "Choose a demo or continue to your profile." : mode.uploads
-            ? "Choose a demo or submit your own photos. OpenAI will describe the visible details."
-            : "Personal uploads are off. Pick a demo for a photo card or continue to your profile."}</p>
-          <div className={styles.demos} role="group" aria-label="Choose a demo image">
+          <PhotoPicker files={files} checking={checking} setChecking={setChecking} onChange={next => {
+            if (next.length) setDemo(undefined);
+            setConsent(false);
+            setFiles(next);
+          }} />
+          {!files.length && <div className={styles.demos} role="group" aria-label="Choose a demo image">
             {demos.map(item => (
-              <button type="button" key={item.id} aria-pressed={item.id === demo} onClick={() => {
-                setDemo(item.id);
-                setFiles([]);
-                setConsent(false);
-                setPersonal(false);
+              <button type="button" key={item.id} disabled={checking} aria-pressed={item.id === demo} onClick={() => {
+                setDemo(item.id === demo ? undefined : item.id);
                 onSound?.(460);
               }}>
                 <Image unoptimized src={`/assets/demos/${item.id}.webp`} width={280} height={280} alt={item.alt} />
                 <span>{item.label}{item.id === demo && <Check size={18} />}</span>
               </button>
             ))}
-          </div>
-          {mode?.uploads && <button type="button" className={styles.link} onClick={() => {
-            setDemo(undefined);
-            setPersonal(true);
-          }}>Choose my own photos</button>}
-          {personal ? <>
+          </div>}
+          {files.length > 0 && mode?.vision ? (
             <label className={styles.consent}>
-              <input type="checkbox" checked={consent} onChange={event => {
-                setConsent(event.target.checked);
-                setFiles([]);
-              }} />
-              I’m an adult. Every person pictured is an adult and has given permission. I agree to send these photos to OpenAI for analysis.
+              <input type="checkbox" required checked={consent}
+                onChange={event => setConsent(event.target.checked)} />
+              I have permission to share these photos and agree to send them to Google Gemini for analysis.
             </label>
-            {consent && <PhotoPicker files={files} onChange={setFiles} />}
-          </> : <>
+          ) : (
             <p className={styles.note}>{!mode ? "Checking availability…" : mode.vision
-              ? "The selected demo will go to OpenAI for visual details. Your answers stay here."
-              : "These demos use reviewed descriptions. No image goes to an external service."}</p>
-            <button className="pill next" type="submit" disabled={!demo || !mode}>
-              {mode?.vision ? "Analyze demo" : "See photo details"} <ArrowRight size={20} />
-            </button>
-          </>}
+              ? "Choose photos or select a sample above. Google Gemini describes visible details after submission."
+              : files.length ? "Preview only. Gemini is unavailable. Remove the photos to try a sample."
+                : "Samples use reviewed descriptions. Selected files stay in this browser."}</p>
+          )}
+          {(demo || files.length > 0) && <button className="pill next" type="submit"
+            disabled={!mode || checking || (!demo && (!mode.vision || !consent))}>
+            {demo ? mode?.vision ? "Analyze sample" : "See photo details" : "Analyze photos"} <ArrowRight size={20} />
+          </button>}
         </>}
         {busy && <p role="status" className="hint">{progress[stage]}</p>}
         {failed && <>
           <p role="alert">{stage === "rejected" ? rejection :
-            "Photo analysis is unavailable. You can still continue to the assessment."}</p>
+            "Photo analysis is unavailable. The assessment can continue without photos."}</p>
           {mode && <button type="button" className="pill next" onClick={reset}>Choose another image</button>}
         </>}
         {complete && <>

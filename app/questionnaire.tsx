@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Heart, HeartCrack, LockKeyhole,
-  Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, X,
+  Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, VenusAndMars, X,
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
 import PhotoStep, { type PhotoResult } from "./PhotoStep";
@@ -13,19 +13,21 @@ const steps = ["age", "birthday", "gender", "attraction", "relationship", "photo
 type Step = typeof steps[number];
 const questionCount = steps.indexOf("profile");
 
-const genders = [
-  { label: "Male", icon: Mars, pronouns: "he/him" },
-  { label: "Female", icon: Venus, pronouns: "she/her" },
-  { label: "Other", icon: Orbit, pronouns: "they/them" },
+const attractions = [
+  { label: "Male", icon: Mars },
+  { label: "Female", icon: Venus },
+  { label: "Both", icon: VenusAndMars },
+  { label: "Other", icon: Orbit },
 ];
+const genders = attractions.filter(option => option.label !== "Both");
 
 const relationships = [
   { label: "Self", icon: UserRound, reply: "Self awareness is the first step...." },
-  { label: "Partner", icon: Heart, reply: "Not very trusting are you..." },
+  { label: "Partner", icon: Heart, reply: "Trust is under review." },
   { label: "Spouse", icon: Gem, reply: "😬" },
-  { label: "Ex", icon: HeartCrack, reply: "Something tells me you don't need us..." },
+  { label: "Ex", icon: HeartCrack, reply: "Prior evidence noted." },
   { label: "Talking Stage/Situationship", icon: MessageCircle, reply: "" },
-  { label: "None of your business", icon: LockKeyhole, reply: "Apologies" },
+  { label: "Undisclosed", icon: LockKeyhole, reply: "Apologies" },
   { label: "A friend", icon: UsersRound, reply: "Yeah right" },
 ];
 
@@ -65,9 +67,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
   const reply = relationships.find((item) => item.label === relationship)?.reply;
-  const pronouns = self ? "you" : genders.find((item) => item.label === gender)?.pronouns;
   const choiceField = step === "gender" || step === "attraction" || step === "relationship" ? step : null;
-  const options = step === "relationship" ? relationships : genders;
+  const options = step === "relationship" ? relationships : step === "attraction" ? attractions : genders;
   const choice = choiceField && answers[choiceField];
   const sign = zodiacSign(month, day);
 
@@ -91,25 +92,25 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   }
 
   const questions = {
-    age: <>How old {self ? "are" : "is"} <em>{subject}?</em></>,
+    age: self ? <>How old are <em>you?</em></> : <>How old is <em>{name}?</em></>,
     birthday: <>When is <em>{possessive}</em> birthday?</>,
     gender: <>What is <em>{possessive}</em> gender?</>,
     attraction: <>What gender {self ? "are" : "is"} <em>{subject}</em> attracted to?</>,
-    relationship: <>What is your relationship with <em>{name}?</em></>,
+    relationship: <>Who is <em>{name}?</em></>,
     profile: <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
   };
 
   const summary = [
     ["age", "Age", Number(age)],
     ["birthday", "Birthday", sign && months[month - 1].name + " " + day + " · " + sign],
-    ["gender", "Gender", gender + " · " + pronouns],
+    ["gender", "Gender", gender],
     ["attraction", "Attracted to", attraction],
     ["relationship", "Relationship", self ? "You" : relationship],
     ["photo", "Photo edition", photo?.label ?? "Skipped"],
   ] as const;
 
   if (step === "wrapped") return (
-    <Wrapped name={self ? "You" : name} self={self} attraction={attraction}
+    <Wrapped possessive={possessive} self={self} attraction={attraction}
       seed={seed} photoCards={photo?.cards ?? []}
       onBack={() => move("profile")} onExit={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
   );
@@ -204,7 +205,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
               </>
             )}
             {step !== "profile" && (
-              <button type="submit" className="pill next" disabled={choiceField ? !choice : step === "birthday" && !sign}>
+              <button type="submit" className="pill next"
+                disabled={choiceField ? !choice : step === "age" ? !age : !sign}>
                 {editing && step !== "relationship" && step !== "birthday" ? "Save" : "Continue"} <ArrowRight size={20} />
               </button>
             )}

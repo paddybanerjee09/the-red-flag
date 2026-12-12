@@ -11,7 +11,7 @@ import { Wordmark } from "./artwork";
 import styles from "./Wrapped.module.css";
 
 type Props = {
-  name: string;
+  possessive: string;
   self: boolean;
   attraction: string;
   photoCards: PhotoCard[];
@@ -22,14 +22,14 @@ type Props = {
   onSound?: (frequency: number) => void;
 };
 
-export default function Wrapped({ name, self, attraction, photoCards, seed, onBack, onExit, soundButton, onSound }: Props) {
+export default function Wrapped({ possessive, self, attraction, photoCards, seed, onBack, onExit, soundButton, onSound }: Props) {
   const [choices, setChoices] = useState<number[]>([]);
   const [step, setStep] = useState(0);
   const [back, setBack] = useState(false);
   const [position, setPosition] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const questions = scenes(choices[0]);
+  const questions = scenes(choices[0], possessive);
   const question = questions[step];
   const playing = step === questions.length;
   const [closingLine, setClosingLine] = useState("");
@@ -100,8 +100,7 @@ export default function Wrapped({ name, self, attraction, photoCards, seed, onBa
           }}>
             <p className={styles.category}>Dating assessment</p>
             <h1 ref={heading} id="scene" tabIndex={-1}>{question.prompt}</h1>
-            {step === 0 && <p className="hint">Choose the setting {self ? "you would" : <><strong>{name}</strong> would</>} pick.</p>}
-            {step === questions.length - 1 && <p className="hint">When enabled, OpenAI uses these three responses and the date partner’s pronouns to write the closing line.</p>}
+            {step === questions.length - 1 && <p className="hint">When enabled, Google Gemini uses these three responses and the date partner’s pronouns to write the closing line.</p>}
             <div className="options" role="radiogroup" aria-labelledby="scene">
               {question.answers.map((answer, i) => (
                 <label key={answer}>
@@ -141,7 +140,7 @@ export default function Wrapped({ name, self, attraction, photoCards, seed, onBa
       <header className="topbar bounds"><Wordmark />{tools}</header>
       <section className={`bounds ${styles.summary}`}>
         <div>
-          <h1 ref={heading} tabIndex={-1}>Your Wrapped</h1>
+          <h1 ref={heading} tabIndex={-1}>{self ? "Your" : possessive} Wrapped</h1>
           {(["Photo edition", "Dating assessment"] as const).map(edition => {
             const group = slides.filter(item => item.edition === edition);
             return group.length > 0 && (

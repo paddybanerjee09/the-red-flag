@@ -15,7 +15,7 @@ Review visible details before confirming the profile. The assessment also works 
 
 Only the reviewed WebPs in public/assets/demos/ may be selected by ID. Re-review the whole image and update the digest and reviewed observations together if a file changes. With a key, the server sends that exact WebP. Without one, show labeled, authored observations.
 
-Personal uploads require `PUBLIC_IMAGE_UPLOADS_ENABLED=true` and `OPENAI_API_KEY`. The picker requires consent to send photos to OpenAI. The server rejects missing consent, mismatched JPEG/PNG/WebP, animation and corrupt or oversized files. Limit each input to 8 MiB, 16 million decoded pixels and 8192 pixels per side.
+File selection and local previews are always available. A server `GEMINI_API_KEY` enables analysis. On every selection change, reset permission to send the photos to Google Gemini. The server rejects missing or obsolete consent, mismatched JPEG/PNG/WebP, animation and corrupt or oversized files. Limit each input to 8 MiB, 16 million decoded pixels and 8192 pixels per side.
 
 A short-lived process decodes the full frame, normalizes orientation, flattens transparency and strips metadata. Each valid PNG goes directly to vision without a local content check. A refusal or invalid response ends the run without retrying.
 

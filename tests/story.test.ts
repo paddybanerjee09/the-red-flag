@@ -50,6 +50,21 @@ test("all branches use only scene points and preserve the same photo cards and p
   assert.ok(scores.has(0) && scores.has(100));
 });
 
+test("assessment prompts can address a named subject or self without personalizing the shared answers", () => {
+  const named = scenes(2, "Morgan’s");
+  const self = scenes(2, "your");
+  const anonymous = scenes(2);
+  assert.equal(named[1].prompt, "The DJ is Morgan’s ex. Now what?");
+  assert.equal(self[1].prompt, "The DJ is your ex. Now what?");
+  for (const [i, scene] of anonymous.entries()) {
+    assert.ok(named[i].prompt.includes("Morgan’s"));
+    assert.ok(self[i].prompt.includes("your"));
+    assert.deepEqual(named[i].answers, scene.answers);
+    assert.deepEqual(self[i].answers, scene.answers);
+  }
+  assert.doesNotMatch(JSON.stringify(anonymous), /Morgan|\b(?:you|your|they|their)\b/i);
+});
+
 test("scene two follows the selected venue and malformed choices never create a story", () => {
   assert.notEqual(scenes(0)[1].prompt, scenes(2)[1].prompt);
   for (const invalid of [[], [1, 2], [1, 2, 3], [-1, 0, 2], [0, .5, 2], [0, 1, 2, 0]]) {

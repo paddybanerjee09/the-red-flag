@@ -10,24 +10,24 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 22
+- Revision: 24
 - Owner: Codex
-- Objective: Remove the local content verdict from image detection on the existing opt-in upload path.
-- Scope: Remove the local content check and its progress step. Retain consent, file validation and vision response handling.
+- Objective: Make photo uploads directly available and move analysis and captions to Gemini.
+- Scope: Name and self wording, age before birthday, attraction options, photo selection, Gemini vision and Wrapped captions.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`9cfa4ec`)
-- Feature branch: `codex/photo-uploads`, including `codex/zodiac-wrapped` at `e91c47c`.
-- PR: [Draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) targets the branch of [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9), which builds on [draft #7](https://github.com/paddybanerjee09/theredflag/pull/7).
+- Base branch: main (`2e88e83`)
+- Feature branch: `codex/gemini-questionnaire`, including `codex/photo-uploads` at `69d5bf8`.
+- PR: Pending on [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10).
 
 ## Consequences
 
-- Checks: All 23 tests, lint, production build, typecheck and built route checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: Live vision was not exercised. Tests used synthetic stills and a mock provider.
-- Next action: Review the upload change alongside #9 and #7. Check overlapping work in #6 and #8 before merging.
+- Checks: All 25 tests, lint, production build, typecheck, live Gemini and browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: None for draft review. The demo runs locally.
+- Next action: Review with the dependent onboarding drafts before merging.
 
 ## Affected files
 
-app/, lib/photo/, tests/, runtime configuration and supporting notes.
+app/, lib/, tests/, runtime configuration and supporting notes.

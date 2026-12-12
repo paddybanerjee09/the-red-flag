@@ -33,14 +33,15 @@ async function readable(file: File) {
 
 type PhotoPickerProps = {
   files: File[];
+  checking: boolean;
+  setChecking: (checking: boolean) => void;
   onChange: (files: File[]) => void;
 };
 
-export function PhotoPicker({ files, onChange }: PhotoPickerProps) {
+export function PhotoPicker({ files, checking, setChecking, onChange }: PhotoPickerProps) {
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
   const [dragging, setDragging] = useState(false);
-  const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => () => { pending.current = false; }, []);
@@ -49,7 +50,7 @@ export function PhotoPicker({ files, onChange }: PhotoPickerProps) {
     if (pending.current || !selected.length) return;
     const available = replace === undefined ? limit - files.length : 1;
     if (selected.length > available) {
-      setError("You can add up to five photos. Select fewer files or remove a photo first.");
+      setError("Select up to five photos. Remove a photo before adding another.");
       return;
     }
     pending.current = true;
@@ -74,7 +75,7 @@ export function PhotoPicker({ files, onChange }: PhotoPickerProps) {
 
   return (
     <>
-      <p className="hint">Choose up to five photos. Each gets its own style cards.</p>
+      <p className="hint">Select up to five photos. Previews stay in this browser until submission.</p>
       <div className="privacy">
         <span>Still JPG, PNG or WebP · 8 MB and 16 MP each</span>
         <strong aria-live="polite">{files.length}/5</strong>
@@ -120,15 +121,13 @@ export function PhotoPicker({ files, onChange }: PhotoPickerProps) {
           <small>{dragging ? "Drop here" : "or drag and drop here"}</small>
         </button>
       )}
-      <input hidden multiple ref={input} type="file" accept="image/jpeg,image/png,image/webp"
+      <input hidden multiple ref={input} type="file" aria-label="Choose photos" accept="image/jpeg,image/png,image/webp"
         onChange={(event) => {
           void choose(Array.from(event.target.files ?? []));
           event.target.value = "";
         }} />
       {error && <p role="alert">{error}</p>}
-      <button className="pill next" type="submit" disabled={checking || !files.length}>
-        {checking ? "Opening photos…" : "Analyze photos"}
-      </button>
+      {checking && <p role="status">Opening photos…</p>}
     </>
   );
 }
