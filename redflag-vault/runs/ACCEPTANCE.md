@@ -96,6 +96,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Exercised the built photo route with all four combinations of the upload flag and a mock vision key. Only a consented still with both settings enabled reached the mock, which received a metadata-free PNG. The response advanced from analysis to completion. Keyless demos returned reviewed descriptions.
 - Synthetic fixtures covered orientation, invalid input, animation, missing consent and provider refusal. No live provider calls or personal photos were used. The built client no longer contains the image safety progress step.
 - Verified `origin/main` at `9cfa4ec` with no branch protection or effective rules. Require PR review before merging. The feature branch includes the onboarding work from [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9).
+- GitHub confirmed [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) against `codex/zodiac-wrapped`. Commit `776b905` contains the tested upload change. Main subsequently moved the separate category note at `2e88e83`.
 
 ## Affected files
 

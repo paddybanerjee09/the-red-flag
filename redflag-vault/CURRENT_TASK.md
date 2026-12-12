@@ -10,7 +10,7 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 21
+- Revision: 22
 - Owner: Codex
 - Objective: Remove the local content verdict from image detection on the existing opt-in upload path.
 - Scope: Remove the local content check and its progress step. Retain consent, file validation and vision response handling.
@@ -20,7 +20,7 @@ tags: [task, workflow]
 
 - Base branch: main (`9cfa4ec`)
 - Feature branch: `codex/photo-uploads`, including `codex/zodiac-wrapped` at `e91c47c`.
-- PR: Pending on top of [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) and [draft #7](https://github.com/paddybanerjee09/theredflag/pull/7).
+- PR: [Draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) targets the branch of [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9), which builds on [draft #7](https://github.com/paddybanerjee09/theredflag/pull/7).
 
 ## Consequences
 
