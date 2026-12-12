@@ -589,7 +589,7 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Put the file picker above the samples. Keep local selection, previews and a skip action available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress, then review visible details before the editable profile.
+Offer file selection, drag and drop, and **Skip photos**. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress, then review visible details before the editable profile.
 
 Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
 

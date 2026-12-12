@@ -135,7 +135,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
       ) : responding && reply ? (
         <Reaction reply={reply} answer={self ? "I am " + name : relationship} onNext={advance} />
       ) : step === "photo" ? (
-        <PhotoStep previous={photo} onSound={onSound}
+        <PhotoStep onSound={onSound}
           onBack={() => {
             move(editing ? "profile" : "relationship");
             setEditing(undefined);

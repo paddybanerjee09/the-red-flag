@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check, ScanLine } from "lucide-react";
-import { demos, rejection, type DemoId, type PhotoEdition } from "../lib/photo/edition";
+import { ArrowLeft, ArrowRight, ScanLine } from "lucide-react";
+import { rejection, type PhotoEdition } from "../lib/photo/edition";
 import { StepArt } from "./artwork";
 import { PhotoPicker } from "./portrait";
 import styles from "./PhotoStep.module.css";
 
-export type PhotoResult = Pick<PhotoEdition, "cards"> & { label: string; demo?: DemoId };
+export type PhotoResult = Pick<PhotoEdition, "cards"> & { label: string };
 
 type Props = {
-  previous?: PhotoResult;
   onBack: () => void;
   onDone: (photo?: PhotoResult) => void;
   onSound?: (frequency: number) => void;
@@ -21,16 +19,15 @@ const progress = {
   analyzing: "Looking for visible details…",
 };
 
-async function analyze(source: DemoId | File, signal: AbortSignal, analyzing: () => void) {
-  const demo = typeof source === "string";
+async function analyze(file: File, signal: AbortSignal, analyzing: () => void) {
   const response = await fetch("/api/photo", {
     method: "POST", signal, cache: "no-store",
     headers: {
       "X-Photo-Request": "1",
-      "Content-Type": demo ? "application/json" : source.type,
-      ...(!demo && { "X-Photo-Consent": "permission,gemini" }),
+      "Content-Type": file.type,
+      "X-Photo-Consent": "permission,gemini",
     },
-    body: demo ? JSON.stringify({ demo: source }) : source,
+    body: file,
   });
   if (response.status === 422) return null;
   if (!response.ok || !response.body) throw new Error();
@@ -54,10 +51,9 @@ async function analyze(source: DemoId | File, signal: AbortSignal, analyzing: ()
   }
 }
 
-export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) {
+export default function PhotoStep({ onBack, onDone, onSound }: Props) {
   const [mode, setMode] = useState<Mode>();
   const [stage, setStage] = useState<Stage>("select");
-  const [demo, setDemo] = useState<DemoId | undefined>(previous?.demo);
   const [consent, setConsent] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [checking, setChecking] = useState(false);
@@ -65,7 +61,6 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
   const run = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const selecting = stage === "select";
-  const selected = demos.find(item => item.id === demo);
   const failed = stage === "rejected" || stage === "unavailable";
   const complete = stage === "complete";
   const busy = !selecting && !failed && !complete;
@@ -96,26 +91,24 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
     setFiles([]);
     setResults([]);
     setConsent(false);
-    setDemo(undefined);
     setStage("select");
   }
 
   async function start() {
-    if (!mode || checking || run.current || (!demo && (!mode.vision || !consent || !files.length))) return;
+    if (!mode?.vision || checking || run.current || !consent || !files.length) return;
     const controller = new AbortController();
     run.current = controller;
     onSound?.(540);
-    const sources = demo ? [demo] : files;
     setFiles([]);
     const editions = [];
     try {
-      for (const source of sources) {
-        if (source instanceof File && (!source.size || source.size > 8 * 1024 * 1024)) {
+      for (const file of files) {
+        if (!file.size || file.size > 8 * 1024 * 1024) {
           setStage("rejected");
           return;
         }
         setStage("validating");
-        const edition = await analyze(source, AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
+        const edition = await analyze(file, AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
           () => { if (!controller.signal.aborted) setStage("analyzing"); });
         if (controller.signal.aborted) return;
         if (!edition) return setStage("rejected");
@@ -128,15 +121,9 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
     }
   }
 
-  const preview = !selecting && !failed && selected;
   return (
     <section className={`question bounds ${styles.step}`} data-state={stage}>
-      {preview ? (
-        <div className={`photo-frame ${styles.print}`} key={preview.id}>
-          <Image unoptimized width={500} height={500} src={`/assets/demos/${preview.id}.webp`} alt={preview.alt} />
-          <span>{preview.label} &nbsp; / &nbsp; Demo</span>
-        </div>
-      ) : <StepArt step={6} />}
+      <StepArt step={6} />
       <form className="panel" onSubmit={event => {
         event.preventDefault();
         if (selecting) void start();
@@ -148,37 +135,25 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
         </h1>
         {selecting && <>
           <PhotoPicker files={files} checking={checking} setChecking={setChecking} onChange={next => {
-            if (next.length) setDemo(undefined);
             setConsent(false);
             setFiles(next);
           }} />
-          {!files.length && <div className={styles.demos} role="group" aria-label="Choose a demo image">
-            {demos.map(item => (
-              <button type="button" key={item.id} disabled={checking} aria-pressed={item.id === demo} onClick={() => {
-                setDemo(item.id === demo ? undefined : item.id);
-                onSound?.(460);
-              }}>
-                <Image unoptimized src={`/assets/demos/${item.id}.webp`} width={280} height={280} alt={item.alt} />
-                <span>{item.label}{item.id === demo && <Check size={18} />}</span>
-              </button>
-            ))}
-          </div>}
           {files.length > 0 && mode?.vision ? (
-            <label className={styles.consent}>
-              <input type="checkbox" required checked={consent}
-                onChange={event => setConsent(event.target.checked)} />
-              I have permission to share these photos and agree to send them to Google Gemini for analysis.
-            </label>
+            <>
+              <label className={styles.consent}>
+                <input type="checkbox" required checked={consent}
+                  onChange={event => setConsent(event.target.checked)} />
+                I have permission to share these photos and agree to send them to Google Gemini for analysis.
+              </label>
+              <button className="pill next" type="submit" disabled={checking || !consent}>
+                Analyze photos <ArrowRight size={20} />
+              </button>
+            </>
           ) : (
             <p className={styles.note}>{!mode ? "Checking availability…" : mode.vision
-              ? "Choose photos or select a sample above. Google Gemini describes visible details after submission."
-              : files.length ? "Preview only. Gemini is unavailable. Remove the photos to try a sample."
-                : "Samples use reviewed descriptions. Selected files stay in this browser."}</p>
+              ? "Google Gemini describes visible details after submission."
+              : "Photo analysis is unavailable. Selected files stay in this browser."}</p>
           )}
-          {(demo || files.length > 0) && <button className="pill next" type="submit"
-            disabled={!mode || checking || (!demo && (!mode.vision || !consent))}>
-            {demo ? mode?.vision ? "Analyze sample" : "See photo details" : "Analyze photos"} <ArrowRight size={20} />
-          </button>}
         </>}
         {busy && <p role="status" className="hint">{progress[stage]}</p>}
         {failed && <>
@@ -190,14 +165,14 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
           <p className="hint">These details only shape the photo cards. The dating assessment follows separately.</p>
           {results.map((result, i) => (
             <div className={styles.findings} key={i}>
-              <p>{results.length > 1 && `Photo ${i + 1} · `}{result.source === "vision" ? "Visual observations" : "Reviewed demo"}</p>
+              <p>{results.length > 1 && `Photo ${i + 1} · `}Visual observations</p>
               <h2>{result.cards[0].title}</h2>
               <span>{result.observations.join(" · ") || result.cards[0].detail}</span>
             </div>
           ))}
           <button type="button" className="pill next" onClick={() => onDone({
-            label: selected?.label ?? (results.length === 1 ? "1 photo" : results.length + " photos"),
-            demo, cards: results.flatMap(result => result.cards),
+            label: results.length === 1 ? "1 photo" : results.length + " photos",
+            cards: results.flatMap(result => result.cards),
           })}>Continue <ArrowRight size={20} /></button>
         </>}
         {(selecting || failed) && <button type="button" className="back" onClick={() => onDone()}>Skip photos</button>}

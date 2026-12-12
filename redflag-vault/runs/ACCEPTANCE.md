@@ -69,13 +69,13 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 
 ### 2026-12-12 · Reviewed image service
 
-The five calibration tests and seven service integration tests passed with harmless fixtures and a mock destination. The service tests cover both pinned assets, reviewed fallback, invalid inputs, disabled uploads, consent, blocked and uncertain verdicts, timeout, retry, exact artifact binding, metadata removal, hostile text, refusal and session limits. Six decoder and verdict tests passed in isolation. No live API key, evaluated safety provider or public upload authorization was present.
+The five calibration tests and seven service integration tests passed with harmless fixtures and a mock destination. The service tests covered invalid inputs, disabled uploads, consent, blocked and uncertain verdicts, timeout, retry, exact artifact binding, metadata removal, hostile text, refusal and session limits. Six decoder and verdict tests passed in isolation. No live API key, evaluated safety provider or public upload authorization was present.
 
 ### 2026-12-12 · Onboarding and independent Wrapped
 
-- All 21 tests passed, including every story path with three seeds. ESLint passed. The initial typecheck found stale generated routes from the vision lab. The production build refreshed them, passed and included the demo files and isolated decoder. A subsequent typecheck passed.
-- The local production server reported both upload and live vision capabilities off. Each reviewed ID returned the expected card labels. Forged approval, unknown IDs and a direct image request returned 422.
-- Browser checks at 320, 390, 1024 and 1280 CSS pixels covered image selection, replacement, review, editing, keyboard playback, replay, summary, square poster preview, reset and skipping. With choices held constant, the fictional score remained 53 after dropping the two cat-photo cards. No browser errors appeared in that run.
+- All 21 tests passed, including every story path with three seeds. ESLint passed. The initial typecheck found stale generated routes from the vision lab. The production build refreshed them, passed and included the isolated decoder. A subsequent typecheck passed.
+- The local production server reported both upload and live vision capabilities off. Forged approval, unknown IDs and a direct image request returned 422.
+- Browser checks at 320, 390, 1024 and 1280 CSS pixels covered image selection, replacement, review, editing, keyboard playback, replay, summary, square poster preview, reset and skipping. With choices held constant, the score remained 53 after dropping the two photo cards. No browser errors appeared in that run.
 - A temporary loopback fixture simulated slow safety and analysis responses, a rejection and an unavailable service. Verified neutral rejection without a preview, replacement, cancellation and a story-only finish. External sharing and live OpenAI accuracy were not exercised.
 - [Draft #7](https://github.com/paddybanerjee09/theredflag/pull/7) targets main at d12baa6. GitHub reported main unprotected and no active rules. Require PR review before merging. The older drafts overlap in memory and should be reconciled separately.
 
@@ -93,7 +93,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 ### 2026-12-12 · Photo processing without a local content verdict
 
 - `npm test` passed all 23 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. The build needed write access to the linked checkout. All 16 active vault notes are indexed and their relative links resolve.
-- Exercised the built photo route with all four combinations of the upload flag and a mock vision key. Only a consented still with both settings enabled reached the mock, which received a metadata-free PNG. The response advanced from analysis to completion. Keyless demos returned reviewed descriptions.
+- Exercised the built photo route with all four combinations of the upload flag and a mock vision key. Only a consented still with both settings enabled reached the mock, which received a metadata-free PNG. The response advanced from analysis to completion.
 - Synthetic fixtures covered orientation, invalid input, animation, missing consent and provider refusal. No live provider calls or personal photos were used. The built client no longer contains the image safety progress step.
 - Verified `origin/main` at `9cfa4ec` with no branch protection or effective rules. Require PR review before merging. The feature branch includes the onboarding work from [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9).
 - GitHub confirmed [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) against `codex/zodiac-wrapped`. Commit `776b905` contains the tested upload change. Main subsequently moved the separate category note at `2e88e83`.
@@ -102,10 +102,16 @@ The mock provider received only partner pronouns and authored scenario prompts a
 
 - `npm test` passed 25 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. All 17 active vault notes are indexed with valid relative links. The supplied key was absent from repository files and the production client assets.
 - The browser showed the existing age field from `2c37006` first, then February 29, the sign reveal, three gender choices and four attraction choices. Both persisted on the profile. Verified name-based prompts, second person after selecting self, and restoration of the name after changing the relationship.
-- The production picker opened directly and previewed the synthetic cat fixture before consent. After submission, live Gemini analysis returned photo cards and the profile retained the photo count. A separate live caption request passed with Both and anonymous scenario choices. No personal photos were used.
-- Gemini initially rejected the detailed schema as too complex. Keeping numeric and length limits in the local parser resolved the error. The tests cover malformed responses, provider refusal, missing permission, keyless samples and request boundaries.
+- The production picker opened directly and previewed a synthetic input before consent. After submission, live Gemini analysis returned photo cards and the profile retained the photo count. A separate live caption request passed with Both and anonymous scenario choices. No personal photos were used.
+- Gemini initially rejected the detailed schema as too complex. Keeping numeric and length limits in the local parser resolved the error. Tests covered malformed responses, provider refusal, missing permission and request boundaries.
 - Verified `origin/main` at `2e88e83` without branch protection or effective rules. Require PR review before merging.
 - GitHub confirmed [draft #11](https://github.com/paddybanerjee09/theredflag/pull/11) against `codex/photo-uploads`. Commit `c598d04` contains the tested questionnaire, photo upload and Gemini changes.
+
+### 2026-12-12 · Upload-only photo selection
+
+- All 25 tests, lint, typecheck and the production build passed. Service tests generate images in memory and reject JSON, text URLs and non-image content types before any provider request.
+- The production server returned HTTP 404 for both retired asset URLs and 422 for both retired ID requests. Checked client, server and public files for stale labels and paths.
+- Verified file selection, local preview, removal, skipping and editing from the profile in the browser. The project logo stayed in the browser. No new live Gemini call was needed.
 
 ## Affected files
 

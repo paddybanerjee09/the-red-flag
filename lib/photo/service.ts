@@ -1,22 +1,8 @@
-import { createHash, randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 import { generateText, type GeminiConfig } from "../gemini.ts";
-import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema, type PhotoAnalysis } from "./calibration.ts";
-import { demos, type DemoId, type PhotoEdition } from "./edition.ts";
+import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema } from "./calibration.ts";
+import type { PhotoEdition } from "./edition.ts";
 import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
-
-// Only these exact demo assets have authored observations for keyless use.
-const reviewed = {
-  studio: {
-    hash: "76c72cc801f06e9ab02d0f5ffad6c3ce1c4e4c8b750db27e4e108c356204d3e3",
-    details: ["red_clothing", "sunglasses", "cinematic_lighting"],
-  },
-  sunday: {
-    hash: "91e95b0981ea0ab111ec0b42034094ef1c7323f9455310277d8a3f4078dcdda7",
-    details: ["pet_visible", "flowers_visible", "book_visible"],
-  },
-} as const;
 
 const noStore = { "Cache-Control": "private, no-store" };
 const rejected = () => Response.json({ state: "rejected" }, { status: 422, headers: noStore });
@@ -51,25 +37,15 @@ async function readBounded(request: Request, max: number) {
   }
 }
 
-type Photo = { bytes: Buffer; mime: "image/webp"; demo: DemoId } | { bytes: Buffer; mime: "image/png"; demo?: never };
-
-function edition(analysis: PhotoAnalysis, source: PhotoEdition["source"]): PhotoEdition {
-  return { source, observations: observations(analysis), cards: photoCards(analysis) };
-}
-
-async function describe(image: Photo, config: GeminiConfig, signal: AbortSignal) {
-  if (config.key) {
-    const text = await generateText(config, {
-      instructions: visionPrompt,
-      text: "Describe visible photo features using the schema. Omit features that are not visible.",
-      image, schema: visionSchema, maxOutputTokens: 4096,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),
-    });
-    return edition(parseAnalysis(JSON.parse(text)), "vision");
-  }
-  if (!image.demo) throw new Error("Vision unavailable");
-  const features = reviewed[image.demo].details.map(id => ({ id, state: "present", visibility_confidence: 1, evidence: id }));
-  return edition(parseAnalysis({ schema_version: "2.0", image_quality: "adequate", features }), "reviewed");
+async function describe(bytes: Buffer, config: GeminiConfig, signal: AbortSignal): Promise<PhotoEdition> {
+  const text = await generateText(config, {
+    instructions: visionPrompt,
+    text: "Describe visible photo features using the schema. Omit features that are not visible.",
+    image: { bytes, mime: "image/png" }, schema: visionSchema, maxOutputTokens: 4096,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),
+  });
+  const analysis = parseAnalysis(JSON.parse(text));
+  return { source: "vision", observations: observations(analysis), cards: photoCards(analysis) };
 }
 
 export function createPhotoService(config: GeminiConfig) {
@@ -91,26 +67,14 @@ export function createPhotoService(config: GeminiConfig) {
     } });
   }
 
-  async function readPhoto(request: Request): Promise<Photo | undefined> {
+  async function readPhoto(request: Request) {
     const mime = request.headers.get("content-type")?.toLowerCase();
-    if (mime === "application/json") {
-      const body = await readBounded(request, 128);
-      if (!body) return;
-      const input = JSON.parse(body.toString("utf8"));
-      if (!input || Object.keys(input).length !== 1) return;
-      const demo = demos.find(item => item.id === input.demo)?.id;
-      if (!demo) return;
-      const bytes = await readFile(join(process.cwd(), "public", "assets", "demos", demo + ".webp"));
-      if (createHash("sha256").update(bytes).digest("hex") !== reviewed[demo].hash) return;
-      return { bytes, demo, mime: "image/webp" };
-    }
     if (!config.key || !mime || !["image/png", "image/jpeg", "image/webp"].includes(mime)
       || request.headers.get("x-photo-consent") !== "permission,gemini") return;
     const raw = await readBounded(request, MAX_ENCODED_BYTES);
     if (!raw) return;
     try {
-      const bytes = await normalizePhoto(raw, mime);
-      if (bytes) return { bytes, mime: "image/png" };
+      return await normalizePhoto(raw, mime);
     } finally {
       raw.fill(0);
     }
@@ -134,7 +98,7 @@ export function createPhotoService(config: GeminiConfig) {
     // Never echo request contents or decoder errors.
     const image = await readPhoto(request).catch(() => undefined);
     if (!image || request.signal.aborted) {
-      image?.bytes.fill(0);
+      image?.fill(0);
       active--;
       return rejected();
     }
@@ -154,7 +118,7 @@ export function createPhotoService(config: GeminiConfig) {
           if (!request.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(result) + "\n"));
           controller.close();
         } finally {
-          image.bytes.fill(0);
+          image.fill(0);
           active--;
         }
       },

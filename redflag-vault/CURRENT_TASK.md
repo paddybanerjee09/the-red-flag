@@ -10,10 +10,10 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 25
+- Revision: 26
 - Owner: Codex
-- Objective: Make photo uploads directly available and move analysis and captions to Gemini.
-- Scope: Name and self wording, age before birthday, attraction options, photo selection, Gemini vision and Wrapped captions.
+- Objective: Offer only user-selected photos or a skip action and use Gemini for analysis and captions.
+- Scope: Name and self wording, age before birthday, attraction options, upload-only photo selection, Gemini vision and Wrapped captions.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
@@ -24,10 +24,10 @@ tags: [task, workflow]
 
 ## Consequences
 
-- Checks: All 25 tests, lint, production build, typecheck, live Gemini and browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review. The demo runs locally.
+- Checks: All 25 tests, lint, production build, typecheck, upload route and browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: None for draft review. The app runs locally.
 - Next action: Review with the dependent onboarding drafts before merging.
 
 ## Affected files
 
-app/, lib/, tests/, runtime configuration and supporting notes.
+app/, lib/, public/assets/, tests/, runtime configuration and supporting notes.

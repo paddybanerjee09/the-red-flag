@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import sharp from "sharp";
 import { visionPrompt, visionSchema } from "../lib/photo/calibration.ts";
@@ -32,7 +31,7 @@ function setup(overrides: Partial<Parameters<typeof createPhotoService>[0]> = {}
   });
   const settings = service.GET(new Request(endpoint));
   const cookie = settings.headers.get("set-cookie")!.split(";")[0];
-  function post(body: BodyInit, type = "application/json", headers = {}, query = "") {
+  function post(body: BodyInit, type: string, headers = {}, query = "") {
     return service.POST(new Request(endpoint + query, {
       method: "POST", headers: { cookie, "x-photo-request": "1", "content-type": type, ...headers }, body,
     }));
@@ -72,12 +71,25 @@ test("uploads require explicit permission to send photos to Gemini", async () =>
   assert.equal(sent.length, 0);
 });
 
-test("direct requests cannot substitute URLs, extra fields, cross-site requests or invalid files", async () => {
+test("only image uploads are accepted, even when permission is confirmed", async () => {
+  const { post, sent } = setup();
+  const bytes = await fixture();
+  for (const [body, type] of [
+    ['{"id":"1"}', "application/json"],
+    ['{"url":"https://example.test/other.webp"}', "application/json"],
+    ["https://example.test/other.webp", "text/plain"],
+    [bytes, "application/json"],
+    [bytes, "application/octet-stream"],
+  ] as const) {
+    assert.deepEqual(await outcome(await post(body, type, consent)), { state: "rejected" });
+  }
+  assert.equal(sent.length, 0);
+});
+
+test("direct requests cannot substitute extra fields, cross-site requests or invalid files", async () => {
   const { post, sent } = setup();
   const bytes = await fixture();
   for (const attempt of [
-    () => post('{"demo":"studio","extra":true}'),
-    () => post('{"demo":"https://example.test/other.webp"}'),
     () => post(bytes, "image/png", { ...consent, cookie: "" }),
     () => post(bytes, "image/png", { ...consent, "x-photo-request": "0" }),
     () => post(bytes, "image/png", { ...consent, "sec-fetch-site": "cross-site" }),
@@ -141,25 +153,9 @@ test("a Gemini key enables direct uploads and sends a normalized PNG with a clos
   assert.deepEqual(await image.raw().toBuffer(), await sharp(bytes).removeAlpha().raw().toBuffer());
 });
 
-test("reviewed demos use pinned bytes and disclose the local fallback without a key", async () => {
-  const demo = setup();
-  const offline = setup({ key: undefined });
-  for (const id of ["studio", "sunday"]) {
-    const payload = JSON.stringify({ demo: id });
-    const bytes = await readFile("public/assets/demos/" + id + ".webp");
-    const live = await outcome(await demo.post(payload));
-    assert.equal(live.edition.source, "vision");
-    const body = await demo.sent.shift()!.json();
-    assert.deepEqual(body.contents[0].parts[1].inlineData, { mimeType: "image/webp", data: bytes.toString("base64") });
-    const local = await outcome(await offline.post(payload));
-    assert.equal(local.edition.source, "reviewed");
-    assert.ok(local.edition.observations.includes(id === "studio" ? "Red clothing" : "Book"));
-  }
-  assert.equal(offline.sent.length, 0);
-});
-
-test("refusals, incomplete responses and invalid model output never yield demo or live cards", async () => {
+test("refusals, incomplete responses and invalid model output never yield photo cards", async () => {
   const { post, sent, replies } = setup();
+  const bytes = await fixture();
   const responses = [
     new Response(null, { status: 503 }), new Response("malformed"),
     Response.json(refusal),
@@ -171,14 +167,14 @@ test("refusals, incomplete responses and invalid model output never yield demo o
   ];
   for (const response of responses) {
     replies.push(response);
-    assert.deepEqual(await outcome(await post('{"demo":"studio"}')), { state: "unavailable" });
+    assert.deepEqual(await outcome(await post(bytes, "image/png", consent)), { state: "unavailable" });
   }
   assert.equal(sent.length, responses.length);
 });
 
 test("rejected attempts count against the session limit before any outbound call", async () => {
   const { post, sent } = setup();
-  for (let i = 0; i < 12; i++) assert.equal((await post("{}")).status, 422);
-  assert.equal((await post('{"demo":"studio"}')).status, 429);
+  for (let i = 0; i < 12; i++) assert.equal((await post("{}", "application/json", consent)).status, 422);
+  assert.equal((await post(await fixture(), "image/png", consent)).status, 429);
   assert.equal(sent.length, 0);
 });

@@ -143,7 +143,7 @@ const themes: { title: string; line: string; weights: Partial<Record<FeatureId, 
 ];
 
 const cameos: Partial<Record<FeatureId, string>> = {
-  bathroom_setting: "Bathroom Studio Session",
+  bathroom_setting: "Bathroom Backdrop",
   gym_setting: "Gym Arc Unlocked",
   flexing_pose: "Pose Mode Activated",
   peace_sign: "Peace Sign DLC",

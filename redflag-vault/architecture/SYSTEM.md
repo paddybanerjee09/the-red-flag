@@ -13,7 +13,7 @@ The Next.js client holds profile and scenario answers in memory. The static home
 
 ## Decision
 
-Use the [Gemini processing boundary](../decisions/2026-12-12-gemini-processing.md). GET /api/photo sets an opaque 30-minute HttpOnly session cookie and reports vision availability. POST accepts an exact demo ID or one consented still for analysis. It streams progress and validated cards without caching. The browser aborts stale runs on cancellation or exit.
+Use the [Gemini processing boundary](../decisions/2026-12-12-gemini-processing.md). GET /api/photo sets an opaque 30-minute HttpOnly session cookie and reports vision availability. POST accepts one consented still image per request. It streams progress and validated cards without caching. The browser aborts stale runs on cancellation or exit.
 
 ## Consequences
 

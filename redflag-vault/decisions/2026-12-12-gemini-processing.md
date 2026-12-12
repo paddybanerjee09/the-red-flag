@@ -18,7 +18,7 @@ Show the picker immediately. Keep previews local until the uploader confirms per
 
 ## Consequences
 
-The entered name and self choice personalize prompts in the browser. Neither is sent to Gemini. Preserve sample integrity checks, local fallback descriptions without credentials and independent scoring. A failed generation never substitutes observations for a different image.
+The entered name and self choice personalize prompts in the browser. Neither is sent to Gemini. Only uploaded files can produce photo cards. When analysis is unavailable, the uploader can preview files locally or skip photos. The assessment score stays independent of photos.
 
 ## Affected files
 

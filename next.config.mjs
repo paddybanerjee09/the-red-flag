@@ -9,7 +9,7 @@ const config = {
   outputFileTracingRoot: projectRoot,
   outputFileTracingIncludes: {
     "/api/photo": [
-      "./public/assets/demos/*.webp", "./lib/photo/decode.mjs",
+      "./lib/photo/decode.mjs",
       "./node_modules/sharp/**/*", "./node_modules/@img/**/*",
       "./node_modules/detect-libc/**/*", "./node_modules/semver/**/*",
     ],

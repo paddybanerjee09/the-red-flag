@@ -19,7 +19,7 @@ Keep the sound toggle, Back navigation and profile edits. Recalculate the sign w
 
 ## Photo edition
 
-Offer reviewed synthetic samples alongside the file picker. Verify the selected server-owned file against its known digest. Never accept client-provided URLs. Without a key, present labeled reviewed sample observations and allow local previews. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
+Accept only files selected by the uploader. Reject URLs and image IDs. Without a key, allow local previews and offer **Skip photos**. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
 
 Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Support one to five still photos. Preview files locally and obtain consent for Google Gemini before submission. Reset consent when the selection changes. Show file validation and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or a story without photos. No automatic retry.
 

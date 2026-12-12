@@ -5,7 +5,7 @@ status: active
 tags: [feature, gemini, validation]
 ---
 
-# Literal observations and local demo descriptions
+# Visible details in uploaded photos
 
 ## Context
 
@@ -19,7 +19,7 @@ POST /api/wrapped accepts only the attraction choice and three scenario indices.
 
 ## Consequences
 
-These are editorial points for photo styling. Show a neutral card if nothing qualifies. Use the reviewed demo text only in keyless mode. Failure, refusal and invalid output offer a new selection or a story-only run.
+These are editorial points for photo styling. Show a neutral card if nothing qualifies. Failure, refusal and invalid output offer a new selection or a story-only run.
 
 ## Affected files
 
