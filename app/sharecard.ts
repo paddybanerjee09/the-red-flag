@@ -129,7 +129,7 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
     ["Type", story.type.title],
     ["Cheating with", story.partner.title],
     ["Go-to excuse", "“" + story.excuse + "”"],
-    ["Getaway", story.vacation.city],
+    ["Cheat spot", story.spot.place],
   ].slice(0, size.details);
 
   // A long name is one unbreakable word: shrink the title until its widest word fits.

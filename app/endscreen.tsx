@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Download, Link2, Pencil, RotateCcw, Share2, X } from "lucide-react";
+import { Download, Link2, LockKeyhole, Pencil, RotateCcw, Share2, X } from "lucide-react";
 import { Wordmark } from "./artwork";
 import { Portrait } from "./portrait";
 import { drawShareCard, formats, type Format } from "./sharecard";
-import type { Story } from "./story";
+import { premium, type Story } from "./story";
 
 type Props = {
   story: Story;
   name: string;
   self: boolean;
-  profile: { age: string; gender: string; relationship: string; photos: File[] };
+  profile: { age: string; gender: string; into: string; relationship: string; photos: File[] };
   soundButton: ReactNode;
   onReplay: () => void;
   onClose: () => void;
@@ -22,6 +22,7 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
   const [showPhoto, setShowPhoto] = useState(false);
   const [card, setCard] = useState<{ blob: Blob; url: string }>();
   const [status, setStatus] = useState("");
+  const [locked, setLocked] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const possessive = self ? "Your" : name + "’s";
   const photo = showPhoto ? profile.photos[0] : undefined;
@@ -94,9 +95,13 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
     { id: "type", label: "Cheater type", value: story.type.title, line: story.type.line },
     { id: "excuse", label: "Go-to excuse", value: "“" + story.excuse + "”", line: "Read 2:14 a.m." },
     {
-      id: "vacation", label: "Cheating on vacation",
-      value: `${story.vacation.city} (${story.vacation.code})`,
-      line: `${story.vacation.reason}, seat ${story.vacation.seat}. ${story.vacation.line}`,
+      id: "lavender", label: "Lavender relationship probability",
+      value: `${story.lavender}%`, line: story.lavenderLine,
+    },
+    {
+      id: "spot", label: "Cheat where",
+      value: story.spot.place,
+      line: `${story.spot.time}. Alibi: ${story.spot.alibi}. ${story.spot.line}`,
     },
     { id: "partner", label: "Cheating with", value: story.partner.title, line: story.partner.line },
   ];
@@ -166,11 +171,31 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
             ))}
           </ol>
 
+          <h2>Premium</h2>
+          <ul className="end-locked">
+            {premium.map((item) => (
+              <li key={item.id}>
+                <LockKeyhole aria-hidden="true" />
+                <div>
+                  <strong>{item.title}</strong>
+                  <p>{item.teaser}</p>
+                </div>
+                <span className="blurred" aria-hidden="true"><i /><i /></span>
+                <span className="visually-hidden">Locked</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="pill ghost unlock" onClick={() => setLocked("Premium is coming soon.")}>
+            <LockKeyhole size={18} /> Unlock with Premium
+          </button>
+          <p className="share-note" role="status">{locked}</p>
+
           <h2>Profile</h2>
           <dl className="end-profile">
             <div><dt>Name</dt><dd>{name}</dd></div>
             <div><dt>Age</dt><dd>{Number(profile.age)}</dd></div>
             <div><dt>Gender</dt><dd>{profile.gender}</dd></div>
+            <div><dt>Into</dt><dd>{profile.into}</dd></div>
             <div><dt>Relationship</dt><dd>{self ? "You" : profile.relationship}</dd></div>
             <div className="wide"><dt>Photos</dt><dd className="thumbnails">
               {profile.photos.map((file, index) => <Portrait key={index} file={file} />)}

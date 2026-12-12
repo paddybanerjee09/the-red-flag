@@ -1,4 +1,4 @@
-import { Asterisk, Cake, Camera, Check, HeartCrack } from "lucide-react";
+import { Asterisk, Cake, Camera, Check, HeartCrack, Sparkles } from "lucide-react";
 
 export function Wordmark() {
   return (
@@ -94,12 +94,12 @@ export function FlagArt() {
 }
 
 export function StepArt({ step }: { step: number }) {
-  const Icon = [Cake, Asterisk, HeartCrack, Camera, Check][step - 1];
+  const Icon = [Cake, Asterisk, Sparkles, HeartCrack, Camera, Check][step - 1];
   return (
     <div className="step-art" aria-hidden="true">
       <div className="echoes">
         {[0, 1, 2, 3].map((layer) => (
-          <span key={layer}>{step === 5 ? "OK" : "0" + step}</span>
+          <span key={layer}>{step === 6 ? "OK" : "0" + step}</span>
         ))}
       </div>
       <div className="stamp"><Icon strokeWidth={2.4} /></div>

@@ -80,6 +80,12 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - Saved the Story, Portrait and Square PNGs with and without the name and photo, including a 21-character hyphenated name. The preview stayed inside its frame and every export fit its panel.
 - Copy link put the site origin on the clipboard. Native share sheets were not exercised in headless Chrome.
 
+### 2026-12-12 · Team card content and Premium
+
+- Lint, typecheck and the production build passed.
+- Chrome answered the new question 3 of 5 at 1440 and 390 CSS px, played all ten cards with motion and with reduced motion, and opened the end screen with no console errors or horizontal overflow.
+- "Girls" produced a girl archetype, Self switched the lavender card to second person, and Unlock reported that Premium is coming soon.
+
 ## Affected files
 
 app/ and the vault

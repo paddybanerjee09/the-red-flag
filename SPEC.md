@@ -10,8 +10,9 @@ Use a split desktop hero and a stacked phone layout. The “Expose a Cheater” 
 
 1. Ask for age in whole years.
 2. Offer Male, Female and Other with he/him, she/her and they/them respectively.
-3. After Continue, show the selection and an animated response on a separate screen. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
-4. Require one to five valid local photos via file picker or drop. Allow preview, replacement and removal.
+3. Ask who they are into: Guys, Girls or Both. This only picks the “Cheating with” archetype pool.
+4. After Continue, show the selection and an animated response on a separate screen. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
+5. Require one to five valid local photos via file picker or drop. Allow preview, replacement and removal.
 
 Show progress, support Back and reduced motion, and finish with an editable profile. Changing the name, exiting or starting over clears prior answers. Playback and analysis are future work.
 

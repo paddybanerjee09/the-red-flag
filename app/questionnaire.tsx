@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Heart, HeartCrack, LockKeyhole,
-  Mars, MessageCircle, Orbit, Gem, Play, UserRound, UsersRound, Venus, X,
+  Mars, MessageCircle, Orbit, Gem, Play, Sparkles, UserRound, UsersRound, Venus, X,
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
 import { PhotoPicker, Portrait } from "./portrait";
@@ -12,6 +12,13 @@ const genders = [
   { label: "Male", icon: Mars, pronouns: "he/him" },
   { label: "Female", icon: Venus, pronouns: "she/her" },
   { label: "Other", icon: Orbit, pronouns: "they/them" },
+];
+
+// Picks the "Cheating with" archetype pool.
+const interests = [
+  { label: "Guys", icon: Mars },
+  { label: "Girls", icon: Venus },
+  { label: "Both", icon: Sparkles },
 ];
 
 const relationships = [
@@ -27,12 +34,13 @@ const relationships = [
 type Answers = {
   age: string;
   gender: string;
+  into: string;
   relationship: string;
   photos: File[];
 };
 
 export const emptyAnswers: Answers = {
-  age: "", gender: "", relationship: "", photos: [],
+  age: "", gender: "", into: "", relationship: "", photos: [],
 };
 
 type Props = {
@@ -53,14 +61,15 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   // One seed per run, so replaying or editing the profile keeps the same story.
   const [seed] = useState(newSeed);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { age, gender, relationship, photos } = answers;
+  const { age, gender, into, relationship, photos } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
   const reply = relationships.find((item) => item.label === relationship)?.reply;
   const pronouns = self ? "you" : genders.find((item) => item.label === gender)?.pronouns;
-  const options = step === 2 ? genders : relationships;
-  const choice = step === 2 ? gender : relationship;
+  const field = ({ 2: "gender", 3: "into", 4: "relationship" } as const)[step as 2 | 3 | 4];
+  const options = step === 2 ? genders : step === 3 ? interests : relationships;
+  const choice = field ? answers[field] : "";
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -81,6 +90,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const questions = [
     <>How old {self ? "are" : "is"} <em>{subject}?</em></>,
     <>What is <em>{possessive}</em> gender?</>,
+    <>Who {self ? "are" : "is"} <em>{subject}</em> into?</>,
     <>What is your relationship with <em>{name}?</em></>,
     <>Upload <em>photos</em></>,
     <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
@@ -89,16 +99,17 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const summary = [
     ["Age", Number(age)],
     ["Gender", gender + " · " + pronouns],
+    ["Into", into],
     ["Relationship", self ? "You" : relationship],
     ["Photos", <span className="thumbnails" key="photos">{photos.map((file, index) => <Portrait key={index} file={file} />)}</span>],
   ] as const;
 
-  const story = useMemo(() => makeStory(seed, gender), [seed, gender]);
+  const story = useMemo(() => makeStory(seed, gender, into), [seed, gender, into]);
 
   if (playing) {
     return (
       <Wrapped story={story} name={name} self={self}
-        profile={{ age, gender: gender + " · " + pronouns, relationship, photos }}
+        profile={{ age, gender: gender + " · " + pronouns, into, relationship, photos }}
         soundButton={soundButton} onSound={onSound}
         onClose={() => setPlaying(false)} onRestart={() => onExit(true)} />
     );
@@ -108,10 +119,10 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     <main className="onboarding" data-step={step} data-back={backwards}>
       <header className="topbar bounds">
         <Wordmark />
-        {step <= 4 && !responding && (
+        {step <= 5 && !responding && (
           <div className="progress">
-            <span>Question {step} of 4</span>
-            <div>{[1, 2, 3, 4].map((index) => <i key={index} data-filled={index <= step} />)}</div>
+            <span>Question {step} of 5</span>
+            <div>{[1, 2, 3, 4, 5].map((index) => <i key={index} data-filled={index <= step} />)}</div>
           </div>
         )}
         <div className="tools">
@@ -123,7 +134,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
         <Reaction reply={reply} answer={self ? "I am " + name : relationship}
           onNext={() => {
             setResponding(false);
-            move(editing ? 5 : 4);
+            move(editing ? 6 : 5);
             setEditing(undefined);
           }} />
       ) : (
@@ -131,13 +142,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           <StepArt step={step} />
           <form className="panel" onSubmit={(event) => {
             event.preventDefault();
-            if (step === 5 || (step === 4 && !photos.length)) return;
-            if (step === 3 && reply) {
+            if (step === 6 || (step === 5 && !photos.length)) return;
+            if (step === 4 && reply) {
               setResponding(true);
               onSound?.(310);
               return;
             }
-            move(editing ? 5 : step + 1);
+            move(editing ? 6 : step + 1);
             setEditing(undefined);
           }}>
             <h1 ref={heading} id="question" tabIndex={-1}>{questions[step - 1]}</h1>
@@ -150,13 +161,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 years old
               </label>
             )}
-            {(step === 2 || step === 3) && (
+            {field && (
               <div className="options" role="radiogroup" aria-labelledby="question">
                 {options.map(({ label, icon: Icon }) => (
                   <label key={label}>
                     <input type="radio" name="answer" value={label} required checked={choice === label}
                       onChange={() => {
-                        setAnswers({ ...answers, [step === 2 ? "gender" : "relationship"]: label });
+                        setAnswers({ ...answers, [field]: label });
                         onSound?.(460);
                       }} />
                     <Icon aria-hidden="true" size={21} />
@@ -166,9 +177,9 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 ))}
               </div>
             )}
-            {step === 4 && <PhotoPicker files={photos} subject={possessive}
+            {step === 5 && <PhotoPicker files={photos} subject={possessive}
               onChange={(photos) => setAnswers({ ...answers, photos })} />}
-            {step === 5 && (
+            {step === 6 && (
               <>
                 <p className="hint">Setup complete. Your answers stay in this tab.</p>
                 <div className="summary">
@@ -190,14 +201,14 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}
-            {step < 4 && (
+            {step < 5 && (
               <button type="submit" className="pill next" disabled={step > 1 && !choice}>
-                {editing && step !== 3 ? "Save" : "Continue"} <ArrowRight size={20} />
+                {editing && step !== 4 ? "Save" : "Continue"} <ArrowRight size={20} />
               </button>
             )}
-            {step < 5 && (
+            {step < 6 && (
               <button className="back" type="button" onClick={() => {
-                move(editing ? 5 : step - 1);
+                move(editing ? 6 : step - 1);
                 if (editing) setAnswers(editing);
                 setEditing(undefined);
               }}>

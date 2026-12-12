@@ -14,7 +14,9 @@
 .wrapped[data-slide="excuse"] { --bg: #ff479e; --fg: #680d2b; --canvas: #3d0b22; }
 .wrapped[data-slide="caught"] { --bg: #405cff; --fg: #e5fa45; --canvas: #0d1440; }
 .wrapped[data-slide="type"] { --bg: #8957ff; --fg: #fff1d6; --canvas: #1f1040; }
-.wrapped[data-slide="vacation"] { --bg: #ff7433; --fg: #680d2b; --canvas: #40180a; }
+.wrapped[data-slide="lavender"] { --bg: #c9b6ff; --fg: #2a0f5c; --canvas: #221438; }
+.wrapped[data-slide="spot"] { --bg: #ff7433; --fg: #680d2b; --canvas: #40180a; }
+.wrapped[data-slide="premium"] { --bg: #680d2b; --fg: #ff479e; --canvas: #1f040d; }
 .wrapped[data-slide="partner"] { --bg: #fff1d6; --fg: #e60019; --canvas: #332b1c; }
 .wrapped[data-slide="summary"] { --bg: #090909; --fg: #f8f5ef; --canvas: #1c0306; }
 
@@ -205,7 +207,21 @@
 .card-type .emblem { animation: assemble .9s var(--spring) both; }
 .card-type .line { font-weight: 700; }
 
-/* 06 Vacation */
+/* Lavender */
+.rings {
+  position: absolute;
+  top: 10cqh;
+  right: -12cqw;
+  width: 78cqw;
+  z-index: -1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  opacity: .45;
+  animation: drift 6s ease-in-out infinite alternate !important;
+}
+
+/* Cheat where */
 .pass {
   color: #090909;
   background: #fff1d6;
@@ -227,18 +243,40 @@
   text-transform: uppercase;
 }
 .pass-head svg { width: 18px; }
-.route {
+.spot-place {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 14px;
   padding: 18px 18px 14px;
   border-bottom: 2px dashed #680d2b55;
 }
-.route small, .pass dt { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6b5a4a; }
-.route strong { font: 900 15cqw/.9 var(--poster); color: #e60019; }
-.route > svg { width: 28px; color: #680d2b; }
+.spot-place svg { flex: none; width: 34px; height: 34px; color: #680d2b; }
+.spot-place strong { font: 900 clamp(1.8rem, 10cqw, 3.2rem)/.9 var(--poster); color: #e60019; text-transform: uppercase; }
+.pass dt { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6b5a4a; }
 .pass dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; padding: 14px 18px 18px; }
 .pass dd { margin: 2px 0 0; font: 700 1rem/1.15 var(--display); overflow-wrap: anywhere; }
+
+/* Premium */
+.card-premium .kicker, .locked-note { color: #fff1d6; }
+.locked { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.locked li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #ff479e66;
+  border-radius: 16px;
+  background: #ffffff10;
+}
+.locked svg { flex: none; width: 22px; height: 22px; }
+.locked strong { display: block; font: 700 1rem/1.2 var(--display); color: #fff1d6; }
+.blurred { display: flex; gap: 6px; margin-top: 8px; filter: blur(4px); }
+.blurred i { height: 10px; border-radius: 6px; background: currentColor; }
+.blurred i:nth-child(1) { width: 42%; }
+.blurred i:nth-child(2) { width: 24%; }
+.blurred i:nth-child(3) { width: 16%; }
+.card-premium .pill { justify-self: start; width: fit-content; }
+.locked-note { min-height: 1.3em; font-size: .9rem; font-weight: 600; }
 
 /* 07 Partner */
 /* Fill the card without the entrance transform, so stickers position against it. */
@@ -303,6 +341,7 @@
 @keyframes fill { from { width: 0; } }
 @keyframes assemble { from { opacity: 0; transform: scale(.2) rotate(-120deg); } }
 @keyframes boarding { from { opacity: 0; transform: translateY(60%) rotate(8deg); } }
+@keyframes drift { to { transform: translateX(-6cqw) rotate(-8deg); } }
 @keyframes sticker { from { opacity: 0; scale: .2; } }
 
 @media (hover: hover) {

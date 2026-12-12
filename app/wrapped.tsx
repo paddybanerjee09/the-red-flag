@@ -1,19 +1,26 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Eye, Heart, Plane, RotateCcw, Sparkles, X } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, Beer, BookOpen, Briefcase, Eye, Heart, LockKeyhole, Moon, Music,
+  PartyPopper, Plane, RotateCcw, Sparkles, Wine, X,
+} from "lucide-react";
 import { Wordmark } from "./artwork";
 import EndScreen from "./endscreen";
 import { Portrait } from "./portrait";
-import type { Story } from "./story";
+import { premium, type Spot, type Story } from "./story";
 
 type Props = {
   story: Story;
   name: string;
   self: boolean;
-  profile: { age: string; gender: string; relationship: string; photos: File[] };
+  profile: { age: string; gender: string; into: string; relationship: string; photos: File[] };
   soundButton: ReactNode;
   onSound?: (frequency: number) => void;
   onClose: () => void;
   onRestart: () => void;
+};
+
+const spotIcons: Record<Spot, typeof Plane> = {
+  vacation: Plane, work: Briefcase, bar: Wine, ex: Moon, party: PartyPopper, club: Music, frat: Beer, library: BookOpen,
 };
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,9 +65,11 @@ function Burst() {
 export default function Wrapped({ story, name, self, profile, soundButton, onSound, onClose, onRestart }: Props) {
   const [index, setIndex] = useState(0);
   const [ended, setEnded] = useState(false);
+  const [locked, setLocked] = useState("");
   const nextButton = useRef<HTMLButtonElement>(null);
   const endButton = useRef<HTMLButtonElement>(null);
   const photo = profile.photos[0];
+  const SpotIcon = spotIcons[story.spot.id];
   const subject = self ? "you" : name;
   const possessive = self ? "Your" : name + "’s";
 
@@ -117,6 +126,18 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
       </>,
     },
     {
+      id: "lavender", label: "Lavender relationship",
+      content: <>
+        <svg className="rings" viewBox="0 0 220 140" aria-hidden="true">
+          <circle cx="78" cy="70" r="58" /><circle cx="142" cy="70" r="58" />
+        </svg>
+        <p className="kicker">Lavender relationship probability</p>
+        <p className="number" aria-label={story.lavender + " percent"}><CountUp value={story.lavender} suffix="%" /></p>
+        <h2 className="caption">Chance {self ? "you’re" : name + " is"} in a lavender relationship</h2>
+        <p className="line">{story.lavenderLine}</p>
+      </>,
+    },
+    {
       id: "type", label: "Cheater type",
       content: <>
         <Repeat text={story.type.title.replace("The ", "").toUpperCase()} />
@@ -127,24 +148,20 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
       </>,
     },
     {
-      id: "vacation", label: "Cheating on vacation",
+      id: "spot", label: "Cheat where",
       content: <>
-        <p className="kicker">Cheating on vacation</p>
+        <p className="kicker">Scene of the crime</p>
         <div className="pass">
-          <div className="pass-head"><span>Boarding pass</span><Plane aria-hidden="true" /></div>
-          <div className="route">
-            <div><small>From</small><strong>HOME</strong></div>
-            <Plane aria-hidden="true" />
-            <div><small>To</small><strong>{story.vacation.code}</strong></div>
-          </div>
+          <div className="pass-head"><span>Location check-in</span><SpotIcon aria-hidden="true" /></div>
+          <div className="spot-place"><SpotIcon aria-hidden="true" /><strong>{story.spot.place}</strong></div>
           <dl>
-            <div><dt>Passenger</dt><dd>{name}</dd></div>
-            <div><dt>Destination</dt><dd>{story.vacation.city}</dd></div>
-            <div><dt>Reason for travel</dt><dd>{story.vacation.reason}</dd></div>
-            <div><dt>Seat</dt><dd>{story.vacation.seat}</dd></div>
+            <div><dt>Name</dt><dd>{name}</dd></div>
+            <div><dt>Time</dt><dd>{story.spot.time}</dd></div>
+            <div><dt>Alibi</dt><dd>{story.spot.alibi}</dd></div>
+            <div><dt>Status</dt><dd>Checked in</dd></div>
           </dl>
         </div>
-        <p className="line">{story.vacation.line}</p>
+        <p className="line">{story.spot.line}</p>
       </>,
     },
     {
@@ -154,6 +171,29 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
         <p className="kicker">Cheating with</p>
         <h2 className="title">{story.partner.title}.</h2>
         <p className="line">{story.partner.line}</p>
+      </>,
+    },
+    {
+      id: "premium", label: "Premium",
+      content: <>
+        <p className="kicker">Premium</p>
+        <h2 className="title">The full picture.</h2>
+        <ul className="locked">
+          {premium.map((item) => (
+            <li key={item.id}>
+              <LockKeyhole aria-hidden="true" />
+              <div>
+                <strong>{item.title}</strong>
+                <span className="blurred" aria-hidden="true"><i /><i /><i /></span>
+                <span className="visually-hidden">Locked</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="pill" onClick={() => setLocked("Premium is coming soon.")}>
+          <LockKeyhole size={18} /> Unlock with Premium
+        </button>
+        <p className="locked-note" role="status">{locked}</p>
       </>,
     },
     {
@@ -171,7 +211,8 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
             <div><dt>Type</dt><dd>{story.type.title}</dd></div>
             <div><dt>Cheating with</dt><dd>{story.partner.title}</dd></div>
             <div><dt>Excuse</dt><dd>“{story.excuse}”</dd></div>
-            <div><dt>Getaway</dt><dd>{story.vacation.city}</dd></div>
+            <div><dt>Cheat spot</dt><dd>{story.spot.place}</dd></div>
+            <div><dt>Lavender odds</dt><dd>{story.lavender}%</dd></div>
           </dl>
           <p className="slogan">Don’t get your hopes up.</p>
         </div>
