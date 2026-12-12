@@ -41,6 +41,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [runs/ACCEPTANCE.md](runs/ACCEPTANCE.md) | Observed check results and blockers | active | checks evidence |
 | [design/UI_GUIDE.md](design/UI_GUIDE.md) | Canonical interface and interaction guide | active | design ui accessibility satire |
 | [decisions/2026-12-12-browser-server-boundary.md](decisions/2026-12-12-browser-server-boundary.md) | Accepted browser/server data boundary | accepted | architecture privacy reports |
+| [decisions/2026-12-12-vision-worker.md](decisions/2026-12-12-vision-worker.md) | Worker lifetime, local-only assets and scheduling | accepted | architecture privacy mediapipe |
 
 ## Affected files
 
