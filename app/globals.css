@@ -1,5 +1,6 @@
 @import "./questionnaire.css";
 @import "./wrapped.css";
+@import "./endscreen.css";
 
 :root {
   color-scheme: dark;

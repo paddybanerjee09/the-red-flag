@@ -23,8 +23,11 @@ Pause and resume consistently, restore focus on close, and cut instantly under r
 
 - One random seed per run picks every result, so Replay and profile edits keep the same story. The photos and answers never feed results. Gender only chooses Playboy, Playgirl or Player.
 - "Cheating with" draws from a mixed pool of guy and girl archetypes because the app does not ask for a preference yet.
-- Navigation is manual: arrows, Escape, edge tap zones and visible Previous and Next controls. No autoplay or share export.
+- Navigation is manual: arrows, Escape, edge tap zones and visible Previous and Next controls. No autoplay.
+- Next on the last card opens the end screen: both scores, a numbered list of every result, the profile, and Replay, Edit profile and Start over.
+- `app/sharecard.ts` draws the share card on a canvas in the tab, in Story, Portrait or Square. The preview is the exact export. The name is on by default and the photo is opt-in. A long name shrinks the title, and the Story card drops its one-liner when space runs out.
+- Share uses the Web Share API with the image where supported, else shares or copies the site link. No results page is ever published.
 
 ## Affected files
 
-app/wrapped.tsx, app/wrapped.css, app/story.ts, app/questionnaire.tsx and [UI guide](../../design/UI_GUIDE.md)
+app/wrapped.tsx, app/wrapped.css, app/endscreen.tsx, app/endscreen.css, app/sharecard.ts, app/story.ts, app/questionnaire.tsx and [UI guide](../../design/UI_GUIDE.md)

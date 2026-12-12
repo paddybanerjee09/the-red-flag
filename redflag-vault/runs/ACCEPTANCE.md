@@ -73,6 +73,13 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - Chrome played all eight cards at 1440 × 900 with motion and at 390 × 844 with reduced motion. Checked arrow keys, edge tap zones, Escape back to the profile, focus moving to Replay on the last card, second-person wording for Self, instant numbers under reduced motion and no horizontal overflow.
 - The Next.js dev-tools badge covers the Previous control in development only.
 
+### 2026-12-12 · Wrapped end screen
+
+- Lint, typecheck and the production build passed.
+- Chrome opened the end screen by Next, the right arrow, an edge tap and the card button at 1440 × 900 and 390 × 844, with no horizontal overflow. Focus moved to the results heading. Replay returned to card 1.
+- Saved the Story, Portrait and Square PNGs with and without the name and photo, including a 21-character hyphenated name. The preview stayed inside its frame and every export fit its panel.
+- Copy link put the site origin on the clipboard. Native share sheets were not exercised in headless Chrome.
+
 ## Affected files
 
 app/ and the vault

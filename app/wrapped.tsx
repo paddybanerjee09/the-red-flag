@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Eye, Heart, Pencil, Plane, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, Heart, Plane, RotateCcw, Sparkles, X } from "lucide-react";
 import { Wordmark } from "./artwork";
+import EndScreen from "./endscreen";
 import { Portrait } from "./portrait";
 import type { Story } from "./story";
 
@@ -8,7 +9,7 @@ type Props = {
   story: Story;
   name: string;
   self: boolean;
-  photo?: File;
+  profile: { age: string; gender: string; relationship: string; photos: File[] };
   soundButton: ReactNode;
   onSound?: (frequency: number) => void;
   onClose: () => void;
@@ -54,17 +55,23 @@ function Burst() {
   );
 }
 
-export default function Wrapped({ story, name, self, photo, soundButton, onSound, onClose, onRestart }: Props) {
+export default function Wrapped({ story, name, self, profile, soundButton, onSound, onClose, onRestart }: Props) {
   const [index, setIndex] = useState(0);
+  const [ended, setEnded] = useState(false);
   const nextButton = useRef<HTMLButtonElement>(null);
-  const replayButton = useRef<HTMLButtonElement>(null);
+  const endButton = useRef<HTMLButtonElement>(null);
+  const photo = profile.photos[0];
   const subject = self ? "you" : name;
   const possessive = self ? "Your" : name + "’s";
 
-  function go(next: number) {
-    if (next < 0 || next >= slides.length) return;
-    onSound?.(next < index ? 220 : 330 + next * 40);
-    setIndex(next);
+  function finish() {
+    onSound?.(620);
+    setEnded(true);
+  }
+
+  function replay() {
+    onSound?.(220);
+    setIndex(0);
   }
 
   const slides: { id: string; label: string; content: ReactNode }[] = [
@@ -169,11 +176,10 @@ export default function Wrapped({ story, name, self, photo, soundButton, onSound
           <p className="slogan">Don’t get your hopes up.</p>
         </div>
         <div className="actions">
-          <button type="button" ref={replayButton} className="pill" onClick={() => go(0)}>
-            <RotateCcw size={18} /> Replay
+          <button type="button" ref={endButton} className="pill" onClick={finish}>
+            See everything &amp; share <ArrowRight size={18} />
           </button>
-          <button type="button" className="pill ghost" onClick={onClose}><Pencil size={18} /> Edit profile</button>
-          <button type="button" className="link" onClick={onRestart}>Start over</button>
+          <button type="button" className="pill ghost" onClick={replay}><RotateCcw size={18} /> Replay</button>
         </div>
       </>,
     },
@@ -181,6 +187,13 @@ export default function Wrapped({ story, name, self, photo, soundButton, onSound
 
   const last = slides.length - 1;
   const slide = slides[index];
+
+  function go(next: number) {
+    if (next < 0) return;
+    if (next > last) return finish();
+    onSound?.(next < index ? 220 : 330 + next * 40);
+    setIndex(next);
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -190,10 +203,11 @@ export default function Wrapped({ story, name, self, photo, soundButton, onSound
   useEffect(() => {
     const active = document.activeElement;
     if (active && active !== document.body && !(active as HTMLButtonElement).disabled) return;
-    (index === last ? replayButton : nextButton).current?.focus({ preventScroll: true });
+    (index === last ? endButton : nextButton).current?.focus({ preventScroll: true });
   }, [index, last]);
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (ended) return;
     if (event.key === "ArrowRight") go(index + 1);
     else if (event.key === "ArrowLeft") go(index - 1);
     else if (event.key === "Escape") onClose();
@@ -203,6 +217,17 @@ export default function Wrapped({ story, name, self, photo, soundButton, onSound
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  if (ended) {
+    return (
+      <EndScreen story={story} name={name} self={self} profile={profile} soundButton={soundButton}
+        onClose={onClose} onRestart={onRestart}
+        onReplay={() => {
+          setIndex(0);
+          setEnded(false);
+        }} />
+    );
+  }
 
   return (
     <main className="wrapped" data-slide={slide.id}>
@@ -229,7 +254,7 @@ export default function Wrapped({ story, name, self, photo, soundButton, onSound
         <nav className="story-nav" aria-label="Story">
           <button type="button" className="circle" aria-label="Previous" disabled={index === 0} onClick={() => go(index - 1)}><ArrowLeft /></button>
           <span aria-hidden="true">{index + 1} / {slides.length}</span>
-          <button type="button" ref={nextButton} className="circle" aria-label="Next" disabled={index === last} onClick={() => go(index + 1)}><ArrowRight /></button>
+          <button type="button" ref={nextButton} className="circle" aria-label={index === last ? "See everything" : "Next"} onClick={() => go(index + 1)}><ArrowRight /></button>
         </nav>
       </div>
     </main>

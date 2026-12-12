@@ -97,7 +97,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
 
   if (playing) {
     return (
-      <Wrapped story={story} name={name} self={self} photo={photos[0]}
+      <Wrapped story={story} name={name} self={self}
+        profile={{ age, gender: gender + " · " + pronouns, relationship, photos }}
         soundButton={soundButton} onSound={onSound}
         onClose={() => setPlaying(false)} onRestart={() => onExit(true)} />
     );
