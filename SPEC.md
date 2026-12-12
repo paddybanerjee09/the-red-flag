@@ -4,6 +4,10 @@
 
 The joke is that an absurd scoring system treats lighting, camera angle, expression, and pose as evidence. Every result must identify itself as satire even when shown alone. Real photo runs describe the photo. Fictional relationship verdicts belong exclusively to built-in fictional subjects.
 
+## Introductory home page
+
+Open with the dark-mode logo and “Don't get your hopes up.” Show just the red word “Red” and flag in the browser tab. A red “Have suspicions?” button stays disabled. The introduction connects dating filters to loyalty and delivers the computer vision premise in a deadpan research tone. This page performs no analysis.
+
 ## Subsequent feature work and acceptance criteria
 
 | Area | Requirements and acceptance |

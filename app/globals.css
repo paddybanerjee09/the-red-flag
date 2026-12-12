@@ -1,23 +1,70 @@
-* { box-sizing: border-box; }
-html { scroll-padding-bottom: 7rem; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  background: #1e1e1e;
-  color: #f5f1ed;
+  background: #101012;
+  color: #fafafa;
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
 }
-main { max-width: 58rem; margin: auto; padding: 4rem 1rem 8rem; }
-header { padding: 2rem 0; }
-h1 { margin: 0; font-size: clamp(3rem, 10vw, 6rem); line-height: 1; letter-spacing: -.055em; }
-h2 { font-size: 1.25rem; }
-h3 { margin: 0; font-size: 1rem; }
-p { color: #d1c8c1; }
-.eyebrow { color: #ff9f93; font-weight: 700; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-article { padding: clamp(.75rem, 3vw, 1.5rem); background: #262626; border: 1px solid #414141; border-radius: .75rem; }
-.result strong { display: block; color: #f5f1ed; font-size: clamp(1.8rem, 6vw, 3.5rem); font-variant-numeric: tabular-nums; }
-#satire { max-width: 42rem; margin-top: 3rem; }
-footer { position: fixed; inset: auto 0 0; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); background: #161616; border-top: 1px solid #414141; text-align: center; }
-a { color: #ffe0d9; text-underline-offset: .2em; }
-a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+main {
+  width: min(100% - 2.75rem, 35rem);
+  margin-inline: auto;
+  padding-block: clamp(3rem, 9svh, 7rem) 3rem;
+  text-align: center;
+}
+
+header {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.75rem, 4svh, 2.5rem);
+}
+
+/* Frame the artwork inside the original square asset's white margins. */
+h1 {
+  width: min(100%, 32rem);
+  aspect-ratio: 1148 / 552;
+  margin: 0;
+  overflow: hidden;
+}
+
+h1 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 53%;
+  filter: url(#dark-logo);
+}
+
+button {
+  max-width: 100%;
+  padding: 1rem clamp(1.25rem, 5vw, 2.25rem);
+  border: 0;
+  border-radius: 0.75rem;
+  background: #db101d;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+section {
+  margin-top: clamp(2.75rem, 7svh, 5rem);
+  border-top: 1px solid #303034;
+  padding-top: clamp(2rem, 5svh, 3.5rem);
+}
+
+p {
+  margin: 0;
+  color: #c4c4ca;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+p + p {
+  margin-top: 1rem;
+}

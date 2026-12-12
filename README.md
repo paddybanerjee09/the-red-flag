@@ -10,4 +10,4 @@ Run `npm run lint`, `npm run typecheck`, and `npm run build` for verification. A
 
 ## Current scope
 
-The landing page shows fictional example results and links to the satire explanation. [SPEC.md](SPEC.md) defines the planned Player, Wrapped, photo analysis, and report generation. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).
+The home page introduces the satire with the supplied logo, slogan and a disabled question button. [SPEC.md](SPEC.md) defines the planned Player, Wrapped, photo analysis, and report generation. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).

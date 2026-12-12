@@ -13,6 +13,13 @@ Keep individual results legible as satire in isolation. These requirements gover
 
 ## Decision
 
+### Introductory home page
+
+- Keep the opening page highly minimal. Center a single column on a near-black canvas with generous space. The header contains the supplied logo and its slogan, “Don't get your hopes up.” Render the dark lettering in white and preserve the folded red flag. The browser tab shows only “Red” and the flag.
+- Place one solid red button directly below the slogan. The label is “Have suspicions?” Keep it disabled until a later feature provides a destination.
+- Write the introduction and page description in a deadpan research tone. Move from dating filters to loyalty, then describe the computer vision premise in plain technical language. Let a specific methodological detail carry the joke. Avoid scare quotes, punchline cues, and explanations of the satire on the home page.
+- Keep presets, analysis, navigation, and the verdict bar out of the introduction. The following inspection and playback rules apply to future result screens.
+
 ### Web layout and viewport
 
 - Give the desktop preset sidebar and main inspection pane independent scrolling. Preserve relevant positions when switching cases.

@@ -9,7 +9,7 @@ tags: [architecture, nextjs, privacy]
 
 ## Context
 
-Use the Next.js App Router and TypeScript. The scaffold renders a server page with illustrative preset values.
+Use the Next.js App Router and TypeScript. The introduction is a server component with a static tab icon and a dark treatment of the supplied PNG. It loads no vision models.
 
 ## Decision
 

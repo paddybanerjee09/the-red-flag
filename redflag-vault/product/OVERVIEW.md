@@ -17,7 +17,7 @@ Use fictional verdicts for built-in characters and image-only jokes for real upl
 
 ## Consequences
 
-The scaffold shows two static examples and a satire explanation. Interactive features are specified in [SPEC.md](../../SPEC.md).
+The introductory home page presents the logo, “Don't get your hopes up.” and the dating-filter joke. The question button stays disabled. Interactive features are specified in [SPEC.md](../../SPEC.md).
 
 ## Affected files
 

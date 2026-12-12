@@ -31,6 +31,13 @@ Player, Wrapped, MediaPipe, and OpenAI checks remain planned.
 | Git and remote | Failed | Git identity is configured. The workspace denied creation of .git. A read-only ls-remote attempt against https://github.com/paddybanerjee09/theredflag.git failed to resolve github.com. No local branch, commit, or PR was created. Remote refs and protections are unverified. |
 | Player, Wrapped, MediaPipe, OpenAI | Planned | See [SPEC.md](../../SPEC.md). |
 
+### 2026-12-12 · Introductory home page
+
+- Copy revision passed. The static React render matched all three supplied paragraphs exactly and showed the disabled “Have suspicions?” button. Both TSX files passed the source type check again.
+- Passed with dependencies available locally from Nutshell. TypeScript checked both TSX files, and React rendered the logo and disabled question button without the previous preset grid. The original PNG matched its source hash. Sampled pixels confirmed white lettering, a red flag and a near-black background through the filter. The SVG icon parsed as square.
+- Next.js reported ready. Browser verification is pending because the localhost connection timed out and the browser blocked file previews. Project lint and production build remain unrun for this iteration because the registry was unreachable and dependencies were missing.
+- The scaffold commit 25c6d9a now tracks origin/init/scaffold. Local edits remain on that checkout because Git denied writing the feature branch ref. Remote access from the shell failed at DNS resolution.
+
 ## Affected files
 
 app/ and the vault
