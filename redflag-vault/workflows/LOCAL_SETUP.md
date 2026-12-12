@@ -13,7 +13,7 @@ Development runs locally with Node.js and npm.
 
 ## Decision
 
-Use the commands in [README.md](../../README.md). The scaffold needs no environment configuration. Future server secrets belong in ignored .env.local.
+Use the commands in [README.md](../../README.md). The reviewed demo needs no credentials. Use Node 22.18+ or 24 for TypeScript tests. Keep optional live vision credentials in ignored .env.local.
 
 ## Consequences
 

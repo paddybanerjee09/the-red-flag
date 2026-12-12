@@ -9,16 +9,16 @@ tags: [feature, playback]
 
 ## Context
 
-A run can be replayed as a short portrait story.
+The editable profile leads to three date scenarios.
 
 ## Decision
 
-Keep playback in a client component with progress, keyboard and touch controls, and a satire headline on every slide.
+Generate an independent seed once per questionnaire. Build the assessment from choices and seed, then prepend any photo cards. Use the Wrapped text endpoint for a personalized closing line with a local fallback. Keep edition labels in summaries and exports. Export one poster at a time without photos or names.
 
 ## Consequences
 
-Pause and resume consistently, restore focus on close, and cut instantly under reduced motion.
+Use manual playback with visible progress, keyboard arrows, swipe and buttons. Provide a static summary, replay, PNG preview and export for square, portrait and story formats. Honor reduced motion.
 
 ## Affected files
 
-app/ and [UI guide](../../design/UI_GUIDE.md)
+app/Wrapped.tsx, lib/story.ts and tests/story.test.ts

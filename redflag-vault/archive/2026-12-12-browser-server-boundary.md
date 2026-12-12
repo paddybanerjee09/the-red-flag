@@ -1,7 +1,8 @@
 ---
 id: browser-server-boundary
 date: 2026-12-12
-status: accepted
+status: superseded
+superseded_by: 2026-12-12-reviewed-photo-boundary
 tags: [architecture, privacy, reports]
 decision_key: browser-server-boundary
 ---

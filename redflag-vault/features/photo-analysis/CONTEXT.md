@@ -2,23 +2,36 @@
 id: photo
 date: 2026-12-12
 status: active
-tags: [feature, mediapipe, privacy]
+tags: [feature, uploads, privacy]
 ---
 
-# Local photo preview and inference
+# Photo edition and upload validation
 
 ## Context
 
-An uploaded photo is analyzed on the device.
+Review visible details before confirming the profile. The assessment also works without a photo.
 
 ## Decision
 
-Use Face Landmarker and Pose Landmarker in the browser. Map usable outputs to coarse image cues and produce a deterministic photo gag.
+Only the reviewed WebPs in public/assets/demos/ may be selected by ID. Re-review the whole image and update the digest and reviewed observations together if a file changes. With a key, the server sends that exact WebP. Without one, show labeled, authored observations.
+
+Personal uploads require `PUBLIC_IMAGE_UPLOADS_ENABLED=true` and `OPENAI_API_KEY`. The picker requires consent to send photos to OpenAI. The server rejects missing consent, mismatched JPEG/PNG/WebP, animation and corrupt or oversized files. Limit each input to 8 MiB, 16 million decoded pixels and 8192 pixels per side.
+
+A short-lived process decodes the full frame, normalizes orientation, flattens transparency and strips metadata. Each valid PNG goes directly to vision without a local content check. A refusal or invalid response ends the run without retrying.
 
 ## Consequences
 
-Cover unsupported photos, missing landmarks, and stale runs. Dispose image references and raw outputs when replaced or cleared.
+Use synthetic fixtures only. The separate process needs deployment-level resource isolation. Configure request size limits at ingress and shared rate limiting for multiple instances.
+
+No application photo logs. Per-process counters reset each minute and limit sessions to 12 attempts, the instance to 60 attempts and active work to three. Do not expose request bodies in host logs, analytics or error reports. Provider retention depends on account settings.
+
+## Demo provenance
+
+The built-in image generation tool produced both synthetic stills. They were visually reviewed and encoded as WebP without embedded metadata. The prompts were as follows.
+
+- [Studio session](../../../public/assets/demos/studio.webp) — Square editorial photograph for a synthetic demo. A fictional fully clothed 38-year-old woman with short dark curls in a vivid scarlet track jacket zipped to the neck and chunky black sunglasses against a cobalt studio backdrop. Bold directional studio light, angular shadows, playful fashion photography, chest-up, sharp detail. No text or logos.
+- [Sunday plans](../../../public/assets/demos/sunday.webp) — Square editorial photograph for a synthetic demo. A sleepy fluffy orange cat sprawled on top of a thick open book on a mint sofa beside a small vase of yellow daisies. Close crop, warm window light, visible pages with indistinct print, tactile detail. No people, titles, logos or overlays.
 
 ## Affected files
 
-app/ and [system boundary](../../architecture/SYSTEM.md)
+app/api/photo/, lib/photo/, tests/normalize.test.ts and tests/service.test.ts

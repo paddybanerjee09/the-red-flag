@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: intro-home
-- Revision: 9
+- Task ID: vision-onboarding
+- Revision: 22
 - Owner: Codex
-- Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
-- Scope: Deadpan homepage, responsive research pitch, animated relationship replies and one to five local photos.
+- Objective: Remove the local content verdict from image detection on the existing opt-in upload path.
+- Scope: Remove the local content check and its progress step. Retain consent, file validation and vision response handling.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`ba0a01c`)
-- Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
-- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
+- Base branch: main (`9cfa4ec`)
+- Feature branch: `codex/photo-uploads`, including `codex/zodiac-wrapped` at `e91c47c`.
+- PR: [Draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) targets the branch of [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9), which builds on [draft #7](https://github.com/paddybanerjee09/theredflag/pull/7).
 
 ## Consequences
 
-- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review.
-- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
+- Checks: All 23 tests, lint, production build, typecheck and built route checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: Live vision was not exercised. Tests used synthetic stills and a mock provider.
+- Next action: Review the upload change alongside #9 and #7. Check overlapping work in #6 and #8 before merging.
 
 ## Affected files
 
-app/, public/assets/, README.md, SPEC.md and supporting vault notes.
+app/, lib/photo/, tests/, runtime configuration and supporting notes.

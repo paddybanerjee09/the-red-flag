@@ -67,6 +67,37 @@ Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading
 
 Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
 
+### 2026-12-12 · Reviewed image service
+
+The five calibration tests and seven service integration tests passed with harmless fixtures and a mock destination. The service tests cover both pinned assets, reviewed fallback, invalid inputs, disabled uploads, consent, blocked and uncertain verdicts, timeout, retry, exact artifact binding, metadata removal, hostile text, refusal and session limits. Six decoder and verdict tests passed in isolation. No live API key, evaluated safety provider or public upload authorization was present.
+
+### 2026-12-12 · Onboarding and independent Wrapped
+
+- All 21 tests passed, including every story path with three seeds. ESLint passed. The initial typecheck found stale generated routes from the vision lab. The production build refreshed them, passed and included the demo files and isolated decoder. A subsequent typecheck passed.
+- The local production server reported both upload and live vision capabilities off. Each reviewed ID returned the expected card labels. Forged approval, unknown IDs and a direct image request returned 422.
+- Browser checks at 320, 390, 1024 and 1280 CSS pixels covered image selection, replacement, review, editing, keyboard playback, replay, summary, square poster preview, reset and skipping. With choices held constant, the fictional score remained 53 after dropping the two cat-photo cards. No browser errors appeared in that run.
+- A temporary loopback fixture simulated slow safety and analysis responses, a rejection and an unavailable service. Verified neutral rejection without a preview, replacement, cancellation and a story-only finish. External sharing and live OpenAI accuracy were not exercised.
+- [Draft #7](https://github.com/paddybanerjee09/theredflag/pull/7) targets main at d12baa6. GitHub reported main unprotected and no active rules. Require PR review before merging. The older drafts overlap in memory and should be reconciled separately.
+
+### 2026-12-12 · Wrapped caption
+
+The mock provider received only partner pronouns and authored scenario prompts and selections for all three attraction choices. Invalid selections, extra fields, oversized input and cross-site requests failed before dispatch. Missing credentials and unavailable, refused or malformed responses retained the authored ending. No live key was configured.
+
+### 2026-12-12 · Birthday reveal and attraction
+
+- All 26 tests, ESLint, production build and typecheck passed. The sign tests cover all 12 transitions, invalid dates and February 29.
+- Chrome at 1440, 390 and 320 CSS pixels covered the research proposal, date validation, timed and reduced-motion reveals, independent gender and attraction choices, back navigation, profile edits and reset. Editing the date recalculated the sign.
+- Verified a keyless response, a simulated caption, summary, replay and PNG canvas output at all three poster sizes. The caption request contained just the attraction selection and three choice indices.
+- [Draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) builds on #7 at 2c37006. GitHub reported main at d12baa6 unprotected. Require PR review before merging.
+
+### 2026-12-12 · Photo processing without a local content verdict
+
+- `npm test` passed all 23 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. The build needed write access to the linked checkout. All 16 active vault notes are indexed and their relative links resolve.
+- Exercised the built photo route with all four combinations of the upload flag and a mock vision key. Only a consented still with both settings enabled reached the mock, which received a metadata-free PNG. The response advanced from analysis to completion. Keyless demos returned reviewed descriptions.
+- Synthetic fixtures covered orientation, invalid input, animation, missing consent and provider refusal. No live provider calls or personal photos were used. The built client no longer contains the image safety progress step.
+- Verified `origin/main` at `9cfa4ec` with no branch protection or effective rules. Require PR review before merging. The feature branch includes the onboarding work from [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9).
+- GitHub confirmed [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) against `codex/zodiac-wrapped`. Commit `776b905` contains the tested upload change. Main subsequently moved the separate category note at `2e88e83`.
+
 ## Affected files
 
-app/ and the vault
+app/, lib/photo/, tests/ and the vault
