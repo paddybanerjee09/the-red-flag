@@ -38,6 +38,12 @@ Player, Wrapped, MediaPipe, and OpenAI checks remain planned.
 - Next.js reported ready. Browser verification is pending because the localhost connection timed out and the browser blocked file previews. Project lint and production build remain unrun for this iteration because the registry was unreachable and dependencies were missing.
 - The scaffold commit 25c6d9a now tracks origin/init/scaffold. Local edits remain on that checkout because Git denied writing the feature branch ref. Remote access from the shell failed at DNS resolution.
 
+### 2026-12-12 · Draft pull request verification
+
+- With project dependencies installed, ESLint, the TypeScript `--noEmit` check, and the Next.js Webpack production build passed. The build prerendered `/` and `/icon.svg`.
+- Headless Chrome loaded the production homepage at 390 × 844 and 1440 × 900. At both sizes it loaded the filtered logo and SVG favicon, showed all three intro paragraphs and the disabled button below the logo, and had no horizontal overflow.
+- GitHub confirmed homepage commit `768c05f` on `codex/intro-home` and opened [draft PR #1](https://github.com/paddybanerjee09/theredflag/pull/1) against `main`. GitHub reported `main` unprotected with no active branch rules.
+
 ## Affected files
 
 app/ and the vault

@@ -36,7 +36,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [workflows/MEMORY_PROTOCOL.md](workflows/MEMORY_PROTOCOL.md) | Selective retrieval and task lifecycle | active | workflow memory decisions |
 | [templates/NOTE.md](templates/NOTE.md) | Template for durable notes | active | template notes decisions |
 | [templates/TASK.md](templates/TASK.md) | Template for the single task record | active | template task workflow |
-| [CURRENT_TASK.md](CURRENT_TASK.md) | Single tracked task record | idle | task workflow |
+| [CURRENT_TASK.md](CURRENT_TASK.md) | Single tracked task record | active | task workflow |
 | [runs/ACCEPTANCE.md](runs/ACCEPTANCE.md) | Observed check results and blockers | active | checks evidence |
 | [design/UI_GUIDE.md](design/UI_GUIDE.md) | Canonical interface and interaction guide | active | design ui accessibility satire |
 | [decisions/2026-12-12-browser-server-boundary.md](decisions/2026-12-12-browser-server-boundary.md) | Accepted browser/server data boundary | accepted | architecture privacy reports |
