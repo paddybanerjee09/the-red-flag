@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { CameraButton } from "./Camera";
 
 export function Portrait({ file }: { file: File }) {
   const image = useRef<HTMLImageElement>(null);
@@ -75,7 +76,7 @@ export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
 
   return (
     <>
-      <p className="hint">Upload one to five clear photos of the same person. A variety of <strong>poses and angles</strong> can help with the prediction. Include a clear view of their face and outfit.</p>
+      <p className="hint">Take or upload one to five clear photos of the same person. A variety of <strong>poses and angles</strong> can help with the prediction. Include a clear view of their face and outfit.</p>
       <div className="privacy">
         <span>For {subject} Wrapped. Photos stay in this tab.</span>
         <strong aria-live="polite">{files.length}/5</strong>
@@ -121,6 +122,7 @@ export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
           <small>{dragging ? "Drop here" : "or drag and drop here"}</small>
         </button>
       )}
+      {files.length < limit && <CameraButton disabled={checking} onPhoto={file => void choose([file])} />}
       <input hidden multiple ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif"
         onChange={(event) => {
           void choose(Array.from(event.target.files ?? []));

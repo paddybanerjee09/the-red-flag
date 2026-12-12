@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: intro-home
-- Revision: 9
+- Task ID: vision-lab
+- Revision: 14
 - Owner: Codex
-- Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
-- Scope: Deadpan homepage, responsive research pitch, animated relationship replies and one to five local photos.
+- Objective: Verify browser-only face and posture measurements on one to five local photographs.
+- Scope: Local MediaPipe worker, geometry, validation, aggregation and development-only /vision-test. Share optional still camera capture with onboarding. Inference remains lab-only.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`ba0a01c`)
-- Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
-- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
+- Base branch: main (`d12baa6`)
+- Feature branch: `codex/vision-lab`
+- PR: [Draft #4](https://github.com/paddybanerjee09/theredflag/pull/4) against main.
 
 ## Consequences
 
-- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review.
-- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
+- Checks: 24 tests, lint, typecheck and build passed. Chrome verified local inference, responsive inspection, privacy, cleanup, retry and production 404. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: None for the requested handoff. Prior task cleanup_pending on [draft #3](https://github.com/paddybanerjee09/theredflag/pull/3). This authorized reconciliation supersedes its proposed idle revision 10.
+- Next action: Review draft #4 and the [measurement heuristics](features/photo-analysis/MEASUREMENTS.md). Await explicit approval before merge. Do not apply the stale idle reset from #3 over this active record.
 
 ## Affected files
 
-app/, public/assets/, README.md, SPEC.md and supporting vault notes.
+app/vision-test/, app/Camera.tsx, app/Camera.module.css, app/portrait.tsx, lib/vision/, local model and WASM assets, tests and vault notes.
