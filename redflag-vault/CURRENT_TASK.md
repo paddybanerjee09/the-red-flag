@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: wrapped-integration
-- Revision: 30
+- Task ID: interactive-wrapped
+- Revision: 32
 - Owner: Codex
-- Objective: Present one Gemini report in the full-screen Wrapped player after photo submission.
-- Scope: Keep main's questionnaire and camera, combine local MediaPipe summaries, validated photo findings and quiz context, and use the ten cards and share screen from PR #8.
+- Objective: Turn the ten-card Gemini report into an interactive, photo-led Wrapped.
+- Scope: Manual reveals, accessible tasks, guesses, local posters, the conclusion and three Premium placeholders. Preserve Gemini and consent per owner direction.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`e3344b7`)
-- Feature branch: `claude/end-cards`, integrated on `codex/wrapped-integration` from main.
-- PR: [#8](https://github.com/paddybanerjee09/theredflag/pull/8) targets main.
+- Base branch: main (`c583a28`), including merged [#8](https://github.com/paddybanerjee09/theredflag/pull/8).
+- Feature branch: `codex/interactive-wrapped`
+- PR: Pending first commit.
 
 ## Consequences
 
 - Checks: See [acceptance evidence](runs/ACCEPTANCE.md).
 - Blockers: A Gemini key and a browser capable of running the MediaPipe worker are required for live reports.
-- Next action: Confirm the merged revision of #8 before clearing this record. The separate cleanup for #11 concerns revision 29 only.
+- Next action: Implement and verify the player and sharing flow on desktop and touch layouts.
 
 ## Affected files
 
-app/, lib/, public/models/, public/wasm/, tests/, dependencies and project notes.
+app/, tests/, dependencies and project notes.
