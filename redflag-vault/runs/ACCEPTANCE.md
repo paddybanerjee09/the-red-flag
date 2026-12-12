@@ -79,6 +79,10 @@ The five calibration tests and seven service integration tests passed with harml
 - A temporary loopback fixture simulated slow safety and analysis responses, a rejection and an unavailable service. Verified neutral rejection without a preview, replacement, cancellation and a story-only finish. External sharing and live OpenAI accuracy were not exercised.
 - [Draft #7](https://github.com/paddybanerjee09/theredflag/pull/7) targets main at d12baa6. GitHub reported main unprotected and no active rules. Require PR review before merging. The older drafts overlap in memory and should be reconciled separately.
 
+### 2026-12-12 · Wrapped caption
+
+The mock provider received only partner pronouns and authored scenario prompts and selections for all three attraction choices. Invalid selections, extra fields, oversized input and cross-site requests failed before dispatch. Missing credentials and unavailable, refused or malformed responses retained the authored ending. No live key was configured.
+
 ## Affected files
 
 app/ and the vault

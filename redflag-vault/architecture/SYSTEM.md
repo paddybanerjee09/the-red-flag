@@ -9,7 +9,7 @@ tags: [architecture, nextjs, privacy]
 
 ## Context
 
-The Next.js client holds character setup and scenario answers in memory. The static homepage hydrates into the questionnaire.
+The Next.js client holds profile and scenario answers in memory. The static homepage hydrates into the questionnaire.
 
 ## Decision
 
@@ -17,7 +17,7 @@ Use the [reviewed photo boundary](../decisions/2026-12-12-reviewed-photo-boundar
 
 ## Consequences
 
-The default installation has no safety evaluator, so arbitrary photos are rejected before decoding. The server owns the only external request and keeps the API key private. No answers, names or game scores enter it. There is no external report or landmark path.
+The default installation has no safety evaluator, so arbitrary photos are rejected before decoding. The server keeps the API key private. Vision receives images independently of the assessment. The [Wrapped text endpoint](../features/report-generation/CONTEXT.md) derives partner pronouns and scene descriptions from four selections for an optional OpenAI caption. Name, birth date and zodiac sign stay in the browser.
 
 ## Affected files
 

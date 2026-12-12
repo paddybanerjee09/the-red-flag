@@ -6,7 +6,7 @@ decision_key: browser-server-boundary
 tags: [architecture, privacy, reports]
 ---
 
-# Separate reviewed photos from fictional choices
+# Separate reviewed photos from assessment choices
 
 ## Context
 
@@ -14,11 +14,11 @@ The calibration brief adds server vision immediately after image selection and a
 
 ## Decision
 
-The browser keeps the character profile, answers and random story seed. A single server route may send a reviewed, hash-pinned demo to OpenAI. Arbitrary uploads need explicit consent and affirmative local safety decisions on the identical canonical bytes before transfer. An absent evaluator disables them even with the flag on.
+The browser keeps the profile and random seed. The vision route may send a reviewed, hash-pinned demo to OpenAI. The separate [Wrapped text route](../features/report-generation/CONTEXT.md) sends only date partner pronouns and selected scenario text. Arbitrary uploads need explicit consent and affirmative local safety decisions on the identical canonical bytes before transfer. An absent evaluator disables them even with the flag on.
 
 ## Consequences
 
-The model supplies literal observations only. The application scores photo themes independently of the game. The previous browser-only decision is superseded. Do not merge any lab measurements into story scoring.
+The vision model supplies literal observations only. The application scores photo themes independently of the game. The previous browser-only decision is superseded. Do not merge any lab measurements into story scoring.
 
 ## Affected files
 
