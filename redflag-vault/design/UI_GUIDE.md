@@ -1205,7 +1205,7 @@ Develop reusable components rather than individually styling every page.
 
 Sound should enhance the experience without becoming mandatory.
 
-Audio must be muted by default until the user enables it.
+Enable sound effects by default. Start audio on the first interaction that plays a cue and respect the mute toggle throughout onboarding.
 
 Recommended sound categories:
 

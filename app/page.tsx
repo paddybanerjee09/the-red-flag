@@ -15,14 +15,16 @@ export default function Home() {
   const [name, setName] = useState("");
   const [started, setStarted] = useState(false);
   const [answers, setAnswers] = useState(emptyAnswers);
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(true);
   const audio = useRef<AudioContext | null>(null);
   const about = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
 
   function playTone(frequency: number) {
+    if (typeof AudioContext === "undefined") return;
+    audio.current ??= new AudioContext();
     const context = audio.current;
-    if (!context) return;
+    if (context.state === "suspended") void context.resume();
     const tone = context.createOscillator();
     const volume = context.createGain();
     const now = context.currentTime;
@@ -36,11 +38,7 @@ export default function Home() {
   }
 
   function toggleSound() {
-    if (!sound) {
-      audio.current ??= new AudioContext();
-      void audio.current.resume();
-      playTone(440);
-    }
+    if (!sound) playTone(440);
     setSound(!sound);
   }
 

@@ -63,6 +63,10 @@ Lint, production build and typecheck passed. Chrome verified the research copy i
 
 Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading order at 320 and 390 px without horizontal overflow. Verified multi-selection, dropping additional files, the five-photo cap, replacement, removal and a five-thumbnail summary with generated images. TypeScript passed.
 
+### 2026-12-12 · Default audio
+
+Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
+
 ## Affected files
 
 app/ and the vault
