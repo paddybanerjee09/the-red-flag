@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { CameraButton } from "./Camera";
 
 export function Portrait({ file }: { file: File }) {
   const image = useRef<HTMLImageElement>(null);
@@ -121,6 +122,7 @@ export function PhotoPicker({ files, checking, setChecking, onChange }: PhotoPic
           <small>{dragging ? "Drop here" : "or drag and drop here"}</small>
         </button>
       )}
+      {files.length < limit && <CameraButton disabled={checking} onPhoto={file => void choose([file])} />}
       <input hidden multiple ref={input} type="file" aria-label="Choose photos" accept="image/jpeg,image/png,image/webp"
         onChange={(event) => {
           void choose(Array.from(event.target.files ?? []));

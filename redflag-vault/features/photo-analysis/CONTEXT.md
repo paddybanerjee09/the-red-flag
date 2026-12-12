@@ -13,6 +13,8 @@ Review visible details from one to five uploaded photos before confirming the pr
 
 ## Decision
 
+Choose files or take photos with a video-only camera preview on localhost or HTTPS. Stop the stream on capture, cancellation, camera switch or when the tab is hidden. Captures enter the same five-photo selection as local JPEGs. Each addition clears permission to submit.
+
 Only uploader-selected files can produce observations. The browser sends one image per request. The server rejects JSON, URLs and image IDs.
 
 File selection and local previews are always available. A server `GEMINI_API_KEY` enables analysis. On every selection change, reset permission to send the photos to Google Gemini. The server rejects missing or obsolete consent, mismatched JPEG/PNG/WebP, animation and corrupt or oversized files. Limit each input to 8 MiB, 16 million decoded pixels and 8192 pixels per side.

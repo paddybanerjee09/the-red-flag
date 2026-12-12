@@ -573,7 +573,7 @@ Collect a first name on the homepage. Ask “How old is NAME?” before birth mo
 Create a large portrait area containing:
 
 - Four viewfinder brackets.
-- Upload or camera selection.
+- File selection, drag and drop, or **Take a photo** with a live preview, Flip, Capture and Cancel.
 - A geometric animated border.
 - A small image-preview area.
 - Retake, replace and remove controls.
@@ -589,7 +589,7 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Require one to five photos through file selection or drag and drop. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress. Offer **Continue** only after successful analysis. Keep Back and retry available on failure.
+Require one to five photos from files or the camera. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress. Offer **Continue** only after successful analysis. Keep Back and retry available on failure.
 
 Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
 

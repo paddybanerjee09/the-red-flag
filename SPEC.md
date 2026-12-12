@@ -13,7 +13,7 @@ Enter a first name and ask six questions in order.
 3. Ask for gender using Male, Female and Other.
 4. Offer Male, Female, Both and Other for attraction, independently of the subject’s gender.
 5. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, scenarios and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
-6. Require one to five photos. Review the analysis before the editable profile.
+6. Require one to five photos from the camera, file picker or both. Review the analysis before the editable profile.
 
 Keep the sound toggle, Back navigation and profile edits. Recalculate the sign whenever the birthday changes. Starting over clears the profile.
 

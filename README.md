@@ -8,6 +8,8 @@ Use Node 22.18+ or 24. Run `npm ci` and `npm run dev`, then open <http://localho
 
 ## Try the photo step
 
+On localhost or HTTPS, choose **Take a photo** and allow camera access. Use **Flip** to switch cameras when available, then **Capture** to add a local preview. Camera shots and selected files share the five-photo limit.
+
 After the relationship question, select or drop one to five [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the local previews and confirm permission to send the selection to Google Gemini. Choose **Analyze photos** to submit. Changing the selection clears permission. Review the results to continue to the profile.
 
 Copy the blank [.env.example](.env.example) to ignored `.env.local`, set `GEMINI_API_KEY` there and restart. One server key enables photo analysis and Wrapped captions. Both default to `gemini-3.6-flash`. Override them independently with `GEMINI_VISION_MODEL` and `GEMINI_WRAPPED_MODEL`. Local previews work without a key. Completing the questionnaire requires a successful photo analysis.

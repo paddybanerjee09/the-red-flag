@@ -10,9 +10,9 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 27
+- Revision: 28
 - Owner: Codex
-- Objective: Require a completed photo review before the profile and dating assessment.
+- Objective: Allow camera capture alongside file selection in the required photo review.
 - Scope: Name and self wording, age before birthday, attraction options, required uploads, Gemini vision and Wrapped captions.
 - Repository: paddybanerjee09/theredflag
 

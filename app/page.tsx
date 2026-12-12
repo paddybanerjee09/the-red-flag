@@ -8,7 +8,7 @@ import Questionnaire, { emptyAnswers } from "./questionnaire";
 const instructions = [
   { icon: CalendarDays, title: "Start with a name", text: "Enter a first name, then age and birthday. The birth date establishes the zodiac sign." },
   { icon: Heart, title: "Define the relationship", text: "Tell us their gender, who they’re attracted to and how you know them." },
-  { icon: ScanFace, title: "Review the details", text: "Upload one to five photos and review the observations before the date." },
+  { icon: ScanFace, title: "Review the details", text: "Take or upload one to five photos and review the observations before the date." },
 ];
 
 export default function Home() {

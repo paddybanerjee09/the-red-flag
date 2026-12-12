@@ -119,6 +119,11 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Browser checks with a temporary local service verified that empty selection, unavailable analysis and a rejected file never offered a path to the profile. Checking availability again kept the selection and analysis required permission.
 - A successful response enabled review, the one-photo profile and the assessment. Cancelling an edit kept the completed photo. No photos were sent to Gemini during this check.
 
+### 2026-12-12 · Camera capture
+
+- All 25 tests, production build and typecheck passed. The local homepage returned HTTP 200 and served the camera controls.
+- Simulated video streams verified JPEG capture, scaling, video-only requests, denied permission and cleanup after cancellation during startup. No physical camera was used.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault
