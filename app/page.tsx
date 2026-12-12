@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, AudioLines, Camera, ScanFace, Search, UserRound, VolumeX, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, AudioLines, CalendarDays, Heart, ScanFace, Search, VolumeX, X } from "lucide-react";
 import { FlagArt, Wordmark } from "./artwork";
 import Questionnaire, { emptyAnswers } from "./questionnaire";
 
 const instructions = [
-  { icon: UserRound, title: "Name names", text: "Start with a first name. Yours works too." },
-  { icon: ScanFace, title: "Set the scene", text: "Add their age, gender and how you know them." },
-  { icon: Camera, title: "Pick your photos", text: "Upload one to five clear photos from different angles." },
+  { icon: CalendarDays, title: "Start with a name", text: "Enter a first name, then age and birthday. The birth date establishes the zodiac sign." },
+  { icon: Heart, title: "Define the relationship", text: "Tell us their gender, who they’re attracted to and how you know them." },
+  { icon: ScanFace, title: "Review the details", text: "Take or upload one to five photos. Wrapped opens as soon as the analysis is complete." },
 ];
 
 export default function Home() {
@@ -123,8 +123,9 @@ export default function Home() {
       <section id="how" className="how">
         <div className="bounds">
           <h2>How it works</h2>
-          <div className="pitch-copy">
+          <section className="pitch-copy" aria-labelledby="proposal">
             <div className="premise">
+              <h3 id="proposal">Research proposal</h3>
               <p>
                 Dating apps let you filter by age, height, distance, and occupation,
                 but not what really matters: <strong>Loyalty.</strong>
@@ -153,7 +154,7 @@ export default function Home() {
               </p>
               <p className="baseline"><strong>Mirror selfies</strong> are assessed against a separate baseline.</p>
             </div>
-          </div>
+          </section>
           <ol>
             {instructions.map(({ icon: Icon, title, text }) => (
               <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
@@ -169,7 +170,9 @@ export default function Home() {
       <dialog ref={about} aria-labelledby="about-title">
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
-        <p>Your answers and photos stay in this tab. Starting over clears them.</p>
+        <p>At least one photo is required. Selected photos stay in this tab until submission. Google Gemini describes visible details in submitted photos.</p>
+        <p>Wrapped shows the findings for each photo. Names, birthdays and questionnaire answers stay in this tab.</p>
+        <p>Starting over clears your answers from this tab.</p>
       </dialog>
     </main>
   );

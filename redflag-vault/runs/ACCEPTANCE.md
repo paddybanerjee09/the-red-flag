@@ -67,6 +67,70 @@ Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading
 
 Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
 
+### 2026-12-12 · Reviewed image service
+
+The five calibration tests and seven service integration tests passed with harmless fixtures and a mock destination. The service tests covered invalid inputs, disabled uploads, consent, blocked and uncertain verdicts, timeout, retry, exact artifact binding, metadata removal, hostile text, refusal and session limits. Six decoder and verdict tests passed in isolation. No live API key, evaluated safety provider or public upload authorization was present.
+
+### 2026-12-12 · Onboarding and independent Wrapped
+
+- All 21 tests passed, including every story path with three seeds. ESLint passed. The initial typecheck found stale generated routes from the vision lab. The production build refreshed them, passed and included the isolated decoder. A subsequent typecheck passed.
+- The local production server reported both upload and live vision capabilities off. Forged approval, unknown IDs and a direct image request returned 422.
+- Browser checks at 320, 390, 1024 and 1280 CSS pixels covered image selection, replacement, review, editing, keyboard playback, replay, summary, square poster preview, reset and skipping. With choices held constant, the score remained 53 after dropping the two photo cards. No browser errors appeared in that run.
+- A temporary loopback fixture simulated slow safety and analysis responses, a rejection and an unavailable service. Verified neutral rejection without a preview, replacement, cancellation and a story-only finish. External sharing and live OpenAI accuracy were not exercised.
+- [Draft #7](https://github.com/paddybanerjee09/theredflag/pull/7) targets main at d12baa6. GitHub reported main unprotected and no active rules. Require PR review before merging. The older drafts overlap in memory and should be reconciled separately.
+
+### 2026-12-12 · Wrapped caption
+
+The mock provider received only partner pronouns and authored scenario prompts and selections for all three attraction choices. Invalid selections, extra fields, oversized input and cross-site requests failed before dispatch. Missing credentials and unavailable, refused or malformed responses retained the authored ending. No live key was configured.
+
+### 2026-12-12 · Birthday reveal and attraction
+
+- All 26 tests, ESLint, production build and typecheck passed. The sign tests cover all 12 transitions, invalid dates and February 29.
+- Chrome at 1440, 390 and 320 CSS pixels covered the research proposal, date validation, timed and reduced-motion reveals, independent gender and attraction choices, back navigation, profile edits and reset. Editing the date recalculated the sign.
+- Verified a keyless response, a simulated caption, summary, replay and PNG canvas output at all three poster sizes. The caption request contained just the attraction selection and three choice indices.
+- [Draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) builds on #7 at 2c37006. GitHub reported main at d12baa6 unprotected. Require PR review before merging.
+
+### 2026-12-12 · Photo processing without a local content verdict
+
+- `npm test` passed all 23 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. The build needed write access to the linked checkout. All 16 active vault notes are indexed and their relative links resolve.
+- Exercised the built photo route with all four combinations of the upload flag and a mock vision key. Only a consented still with both settings enabled reached the mock, which received a metadata-free PNG. The response advanced from analysis to completion.
+- Synthetic fixtures covered orientation, invalid input, animation, missing consent and provider refusal. No live provider calls or personal photos were used. The built client no longer contains the image safety progress step.
+- Verified `origin/main` at `9cfa4ec` with no branch protection or effective rules. Require PR review before merging. The feature branch includes the onboarding work from [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9).
+- GitHub confirmed [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10) against `codex/zodiac-wrapped`. Commit `776b905` contains the tested upload change. Main subsequently moved the separate category note at `2e88e83`.
+
+### 2026-12-12 · Named questionnaire and Gemini uploads
+
+- `npm test` passed 25 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. All 17 active vault notes are indexed with valid relative links. The supplied key was absent from repository files and the production client assets.
+- The browser showed the existing age field from `2c37006` first, then February 29, the sign reveal, three gender choices and four attraction choices. Both persisted on the profile. Verified name-based prompts, second person after selecting self, and restoration of the name after changing the relationship.
+- The production picker opened directly and previewed a synthetic input before consent. After submission, live Gemini analysis returned photo cards and the profile retained the photo count. A separate live caption request passed with Both and anonymous scenario choices. No personal photos were used.
+- Gemini initially rejected the detailed schema as too complex. Keeping numeric and length limits in the local parser resolved the error. Tests covered malformed responses, provider refusal, missing permission and request boundaries.
+- Verified `origin/main` at `2e88e83` without branch protection or effective rules. Require PR review before merging.
+- GitHub confirmed [draft #11](https://github.com/paddybanerjee09/theredflag/pull/11) against `codex/photo-uploads`. Commit `c598d04` contains the tested questionnaire, photo upload and Gemini changes.
+
+### 2026-12-12 · Upload-only photo selection
+
+- All 25 tests, lint, typecheck and the production build passed. Service tests generate images in memory and reject JSON, text URLs and non-image content types before any provider request.
+- The production server returned HTTP 404 for both retired asset URLs and 422 for both retired ID requests. Checked client, server and public files for stale labels and paths.
+- Verified file selection, local preview, removal, skipping and editing from the profile in the browser. The project logo stayed in the browser. No new live Gemini call was needed.
+
+### 2026-12-12 · Required photo review
+
+- All 25 tests, lint, production build and typecheck passed. The rebuilt homepage specifies one to five photos.
+- Browser checks with a temporary local service verified that empty selection, unavailable analysis and a rejected file never offered a path to the profile. Checking availability again kept the selection and analysis required permission.
+- A successful response enabled review, the one-photo profile and the assessment. Cancelling an edit kept the completed photo. No photos were sent to Gemini during this check.
+
+### 2026-12-12 · Camera capture
+
+- All 25 tests, production build and typecheck passed. The local homepage returned HTTP 200 and served the camera controls.
+- Simulated video streams verified JPEG capture, scaling, video-only requests, denied permission and cleanup after cancellation during startup. No physical camera was used.
+
+### 2026-12-12 · Direct Gemini photo results
+
+- All 23 tests, lint, production build and typecheck passed. A service test held the input constant, changed the Gemini findings and verified the cards and posters changed with them.
+- A simulated batch check covered empty selection, missing credentials, rejection or outage after one successful image, malformed results and two completed photos. Only the completed batch advanced.
+- The local production app processed two synthetic graphics via live Gemini. The first result opened directly. Verified separate photo numbers, observations, style points, summary, replay, profile edits and poster selection. External sharing was not invoked.
+- The existing draft targets the photo upload branch. Main advanced to `28e88bd` with a separate design note. GitHub reported no main protection or effective rules. Require PR review before merging.
+
 ## Affected files
 
-app/ and the vault
+app/, lib/, tests/ and the vault

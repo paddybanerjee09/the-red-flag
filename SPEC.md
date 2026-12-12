@@ -1,39 +1,34 @@
 # The Red Flag specification
 
-## Product
+## Voice and homepage
 
-The joke is that an absurd scoring system treats lighting, camera angle, expression, and pose as evidence. Every result must identify itself as satire even when shown alone. Real photo runs describe the photo. Fictional relationship verdicts belong exclusively to built-in fictional subjects.
+Treat the pseudoscience with complete seriousness. Use the dry voice of a research report. Never describe the experience as fictional, speculative or satirical in the interface, generated text, slides, summaries or exports. Let the details carry the humour. Keep the original research proposal in How it works, including the separate mirror-selfie baseline. State data handling accurately.
 
-## Cheater Wrapped onboarding
+## Onboarding
 
-Use a split desktop hero and a stacked phone layout. The “Expose a Cheater” card starts the questionnaire with a first name via Enter or the arrow. Present the research pitch in How it works. Keep the public copy deadpan.
+Enter a first name and ask six questions in order.
 
-1. Ask for age in whole years.
-2. Offer Male, Female and Other with he/him, she/her and they/them respectively.
-3. After Continue, show the selection and an animated response on a separate screen. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
-4. Require one to five valid local photos via file picker or drop. Allow preview, replacement and removal.
+1. Ask “How old is NAME?” using the supplied first name. Require age in whole years.
+2. Ask for birth month and day. Accept February 29. Continue reveals the Western zodiac sign with an animated glyph, a Next control and automatic advancement. With reduced motion, present the sign immediately and wait for Next.
+3. Ask for gender using Male, Female and Other.
+4. Offer Male, Female, Both and Other for attraction, independently of the subject’s gender.
+5. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, playback and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
+6. Require one to five photos from the camera, file picker or both. Open Wrapped immediately after the last successful analysis. Keep profile editing accessible from the results.
 
-Show progress, support Back and reduced motion, and finish with an editable profile. Changing the name, exiting or starting over clears prior answers. Playback and analysis are future work.
+Keep the sound toggle, Back navigation and profile edits. Recalculate the sign whenever the birthday changes. Starting over clears the profile.
 
-## Subsequent feature work and acceptance criteria
+## Photo edition
 
-| Area | Requirements and acceptance |
-| --- | --- |
-| Presets | Show a two-column grid of built-in fictional subjects before upload. Each preset opens the result with “fictional” adjacent to the mock percentage. Identical preset cues and scoring version reproduce the same value. |
-| Player | Show the weighted signals in a selectable tracklist. Highlight the active row and show its explanation beside the list on desktop or below it on mobile. Verify keyboard, touch, independent scrolling, and long labels against the UI guide. |
-| Wrapped | Replay a brief portrait sequence for each completed run. Verify progress segments, one oversized number and short deadpan line per slide, visible controls, keyboard shortcuts, edge tap zones, instant reduced-motion cuts, and satire labels on each isolated slide. |
-| Photo analysis | Preview and analyze locally with MediaPipe Face Landmarker for facial landmarks and expression cues and Pose Landmarker for visible posture such as shoulder alignment and body angle. Produce a labeled image gag such as “Suspicious Camera Angle” with explanations about the image. Identity matching and biometric profiles are out of scope. Verify that image and raw landmark arrays never enter network payloads and are released when the run is cleared or replaced. |
-| Reports | A server endpoint validates request and response shapes and calls OpenAI using a server-only key. Allowlist coarse cues and precomputed joke values. Exclude photos, raw landmarks, names, and user identifiers. The model phrases short deadpan lines. Application code computes all scores and weights. Presets and photo runs render a local fallback on generation failure. |
-| Screenshot context | Verify that a cropped result, slide, or signal row still reads as satire through a visible label or subtitle. Provide no share-card or poster export. Verify a one-click explanation from the bottom verdict bar. |
+Accept only files selected by the uploader. Reject URLs and image IDs. Without a key, allow local previews and offer **Check again**. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
 
-## Runtime states
+Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Preview files locally and obtain consent for Google Gemini before submission. Reset consent when the selection changes. Show file validation and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or Back. No automatic retry. Cancelling a profile edit keeps the previous result.
 
-| State | Expected behavior |
-| --- | --- |
-| Empty | Offer fictional presets first and an upload entry point below. |
-| Loading | Show local analysis or report progress, and keep clear or replace available. Ignore completions from superseded runs. |
-| Unsupported image | Explain the issue and let the user choose another photo. |
-| Missing landmarks | Explain which cue could not be read and omit unavailable signals. If no cues are usable, ask for another image without producing a value. |
-| Report error | Keep the result available and display the local fallback with a short status. |
+## Photo results
 
-Follow the [canonical UI guide](redflag-vault/design/UI_GUIDE.md) and [system boundary](redflag-vault/architecture/SYSTEM.md). See [acceptance evidence](redflag-vault/runs/ACCEPTANCE.md) for what currently runs.
+Every selected photo requires a validated response from Gemini. Without a server key, or if any request fails, withhold the entire new report. A valid analysis with no qualifying details yields an unscored card. Show only the photo themes, style points and observations supported by each response, in selection order. Do not ask further questions, generate random scores or infer fidelity.
+
+## Playback and export
+
+Identify each photo by number on slides, in the static summary and in PNG exports. Use manual controls, arrows and swipe navigation. Respect reduced motion. Allow replay, poster preview, sharing and reset. Exclude names and source photos from exports. Keep all answers in memory and discard stale work on cancellation.
+
+See the [UI guide](redflag-vault/design/UI_GUIDE.md), [system boundary](redflag-vault/architecture/SYSTEM.md) and [acceptance evidence](redflag-vault/runs/ACCEPTANCE.md).

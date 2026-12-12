@@ -1,36 +1,49 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Heart, HeartCrack, LockKeyhole,
-  Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, X,
+  Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, VenusAndMars, X,
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
-import { PhotoPicker, Portrait } from "./portrait";
+import PhotoStep from "./PhotoStep";
+import { isPhotoResult, type PhotoResult } from "../lib/photo/edition";
+import Wrapped from "./Wrapped";
+import { BirthdayFields, ZodiacReveal } from "./Zodiac";
+import { months, zodiacSign } from "../lib/zodiac";
 
-const genders = [
-  { label: "Male", icon: Mars, pronouns: "he/him" },
-  { label: "Female", icon: Venus, pronouns: "she/her" },
-  { label: "Other", icon: Orbit, pronouns: "they/them" },
+const steps = ["age", "birthday", "gender", "attraction", "relationship", "photo", "profile", "wrapped"] as const;
+type Step = typeof steps[number];
+const questionCount = steps.indexOf("profile");
+
+const attractions = [
+  { label: "Male", icon: Mars },
+  { label: "Female", icon: Venus },
+  { label: "Both", icon: VenusAndMars },
+  { label: "Other", icon: Orbit },
 ];
+const genders = attractions.filter(option => option.label !== "Both");
 
 const relationships = [
   { label: "Self", icon: UserRound, reply: "Self awareness is the first step...." },
-  { label: "Partner", icon: Heart, reply: "Not very trusting are you..." },
+  { label: "Partner", icon: Heart, reply: "Trust is under review." },
   { label: "Spouse", icon: Gem, reply: "😬" },
-  { label: "Ex", icon: HeartCrack, reply: "Something tells me you don't need us..." },
+  { label: "Ex", icon: HeartCrack, reply: "Prior evidence noted." },
   { label: "Talking Stage/Situationship", icon: MessageCircle, reply: "" },
-  { label: "None of your business", icon: LockKeyhole, reply: "Apologies" },
+  { label: "Undisclosed", icon: LockKeyhole, reply: "Apologies" },
   { label: "A friend", icon: UsersRound, reply: "Yeah right" },
 ];
 
 type Answers = {
   age: string;
+  month: number;
+  day: number;
   gender: string;
+  attraction: string;
   relationship: string;
-  photos: File[];
+  photo?: PhotoResult;
 };
 
 export const emptyAnswers: Answers = {
-  age: "", gender: "", relationship: "", photos: [],
+  age: "", month: 0, day: 0, gender: "", attraction: "", relationship: "",
 };
 
 type Props = {
@@ -44,58 +57,73 @@ type Props = {
 
 export default function Questionnaire({ name, answers, setAnswers, onExit, soundButton, onSound }: Props) {
   const [responding, setResponding] = useState(false);
-  const [step, setStep] = useState(1);
+  const [requestedStep, setStep] = useState<Step>("age");
+  const photo = isPhotoResult(answers.photo) ? answers.photo : undefined;
+  const step = !photo && (requestedStep === "profile" || requestedStep === "wrapped") ? "photo" : requestedStep;
+  const index = steps.indexOf(step);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const { age, gender, relationship, photos } = answers;
+  const { age, month, day, gender, attraction, relationship } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
   const reply = relationships.find((item) => item.label === relationship)?.reply;
-  const pronouns = self ? "you" : genders.find((item) => item.label === gender)?.pronouns;
-  const options = step === 2 ? genders : relationships;
-  const choice = step === 2 ? gender : relationship;
+  const choiceField = step === "gender" || step === "attraction" || step === "relationship" ? step : null;
+  const options = step === "relationship" ? relationships : step === "attraction" ? attractions : genders;
+  const choice = choiceField && answers[choiceField];
+  const sign = zodiacSign(month, day);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    const target = step === 1 ? document.getElementById("age") : heading.current;
+    const target = step === "age" ? document.getElementById("age") : heading.current;
     target?.focus({ preventScroll: true });
   }, [step, responding]);
 
-  function move(next: number) {
-    if (next === 0) {
-      onExit(false);
-      return;
-    }
-    setBackwards(next < step);
+  function move(next: Step) {
+    const destination = steps.indexOf(next);
+    setBackwards(destination < index);
     setStep(next);
-    onSound?.(next < step ? 220 : 330 + next * 50);
+    onSound?.(destination < index ? 220 : 380 + destination * 50);
   }
 
-  const questions = [
-    <>How old {self ? "are" : "is"} <em>{subject}?</em></>,
-    <>What is <em>{possessive}</em> gender?</>,
-    <>What is your relationship with <em>{name}?</em></>,
-    <>Upload <em>photos</em></>,
-    <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
-  ];
+  function advance() {
+    setResponding(false);
+    move(editing ? "profile" : steps[index + 1]);
+    setEditing(undefined);
+  }
+
+  const questions = {
+    age: self ? <>How old are <em>you?</em></> : <>How old is <em>{name}?</em></>,
+    birthday: <>When is <em>{possessive}</em> birthday?</>,
+    gender: <>What is <em>{possessive}</em> gender?</>,
+    attraction: <>What gender {self ? "are" : "is"} <em>{subject}</em> attracted to?</>,
+    relationship: <>Who is <em>{name}?</em></>,
+    profile: <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
+  };
 
   const summary = [
-    ["Age", Number(age)],
-    ["Gender", gender + " · " + pronouns],
-    ["Relationship", self ? "You" : relationship],
-    ["Photos", <span className="thumbnails" key="photos">{photos.map((file, index) => <Portrait key={index} file={file} />)}</span>],
+    ["age", "Age", Number(age)],
+    ["birthday", "Birthday", sign && months[month - 1].name + " " + day + " · " + sign],
+    ["gender", "Gender", gender],
+    ["attraction", "Attracted to", attraction],
+    ["relationship", "Relationship", self ? "You" : relationship],
+    ["photo", "Photo edition", !photo ? "Required" : photo.length === 1 ? "1 photo" : `${photo.length} photos`],
   ] as const;
 
+  if (step === "wrapped") return photo && (
+    <Wrapped possessive={self ? "Your" : possessive} photos={photo}
+      onBack={() => move("profile")} onExit={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
+  );
+
   return (
-    <main className="onboarding" data-step={step} data-back={backwards}>
+    <main className="onboarding" data-step={index + 1} data-back={backwards}>
       <header className="topbar bounds">
         <Wordmark />
-        {step <= 4 && !responding && (
+        {index < questionCount && !responding && (
           <div className="progress">
-            <span>Question {step} of 4</span>
-            <div>{[1, 2, 3, 4].map((index) => <i key={index} data-filled={index <= step} />)}</div>
+            <span>Question {index + 1} of {questionCount}</span>
+            <div>{steps.slice(0, questionCount).map((key, i) => <i key={key} data-filled={i <= index} />)}</div>
           </div>
         )}
         <div className="tools">
@@ -103,29 +131,36 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           <button type="button" className="circle" aria-label="Exit and clear answers" title="Exit and clear answers" onClick={() => onExit(true)}><X /></button>
         </div>
       </header>
-      {responding && reply ? (
-        <Reaction reply={reply} answer={self ? "I am " + name : relationship}
-          onNext={() => {
-            setResponding(false);
-            move(editing ? 5 : 4);
+      {responding && step === "birthday" ? (
+        <ZodiacReveal month={month} day={day} subject={self ? "You" : name} onNext={advance} />
+      ) : responding && reply ? (
+        <Reaction reply={reply} answer={self ? "I am " + name : relationship} onNext={advance} />
+      ) : step === "photo" ? (
+        <PhotoStep onSound={onSound}
+          onBack={() => {
+            move(editing ? "profile" : "relationship");
             setEditing(undefined);
+          }}
+          onDone={result => {
+            setAnswers({ ...answers, photo: result });
+            setEditing(undefined);
+            move("wrapped");
           }} />
       ) : (
         <section key={step} className="question bounds">
-          <StepArt step={step} />
+          <StepArt step={index + 1} />
           <form className="panel" onSubmit={(event) => {
             event.preventDefault();
-            if (step === 5 || (step === 4 && !photos.length)) return;
-            if (step === 3 && reply) {
+            if (step === "profile") return;
+            if (step === "birthday" || (step === "relationship" && reply)) {
               setResponding(true);
               onSound?.(310);
               return;
             }
-            move(editing ? 5 : step + 1);
-            setEditing(undefined);
+            advance();
           }}>
-            <h1 ref={heading} id="question" tabIndex={-1}>{questions[step - 1]}</h1>
-            {step === 1 && (
+            <h1 ref={heading} id="question" tabIndex={-1}>{questions[step]}</h1>
+            {step === "age" && (
               <label className="age">
                 <input id="age" value={age} required type="text" inputMode="numeric" enterKeyHint="next"
                   pattern="0*[1-9][0-9]*" title="Enter an age in whole years above zero"
@@ -134,13 +169,17 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 years old
               </label>
             )}
-            {(step === 2 || step === 3) && (
-              <div className="options" role="radiogroup" aria-labelledby="question">
+            {step === "birthday" && (
+              <BirthdayFields month={month} day={day}
+                onChange={(month, day) => setAnswers({ ...answers, month, day })} />
+            )}
+            {choiceField && (
+              <div className="options" data-field={choiceField} role="radiogroup" aria-labelledby="question">
                 {options.map(({ label, icon: Icon }) => (
                   <label key={label}>
                     <input type="radio" name="answer" value={label} required checked={choice === label}
                       onChange={() => {
-                        setAnswers({ ...answers, [step === 2 ? "gender" : "relationship"]: label });
+                        setAnswers({ ...answers, [choiceField]: label });
                         onSound?.(460);
                       }} />
                     <Icon aria-hidden="true" size={21} />
@@ -150,33 +189,37 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 ))}
               </div>
             )}
-            {step === 4 && <PhotoPicker files={photos} subject={possessive}
-              onChange={(photos) => setAnswers({ ...answers, photos })} />}
-            {step === 5 && (
+            {step === "profile" && (
               <>
-                <p className="hint">Setup complete. Your answers stay in this tab.</p>
+                <p className="hint">Select a detail to edit it.</p>
                 <div className="summary">
-                  {summary.map(([label, value], index) => (
+                  {summary.map(([field, label, value]) => (
                     <button type="button" key={label} onClick={() => {
                       setEditing(answers);
-                      move(index + 1);
+                      move(field);
                     }}>
                       <span>{label}</span><strong>{value}</strong><ChevronRight size={20} />
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" onClick={() => onExit(true)}>Start over</button>
+                <button className="pill next" type="button" disabled={!photo}
+                  onClick={() => move("wrapped")}>View Wrapped <ArrowRight size={20} /></button>
+                <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}
-            {step < 4 && (
-              <button type="submit" className="pill next" disabled={step > 1 && !choice}>
-                {editing && step !== 3 ? "Save" : "Continue"} <ArrowRight size={20} />
+            {step !== "profile" && (
+              <button type="submit" className="pill next"
+                disabled={choiceField ? !choice : step === "age" ? !age : !sign}>
+                {editing && step !== "relationship" && step !== "birthday" ? "Save" : "Continue"} <ArrowRight size={20} />
               </button>
             )}
-            {step < 5 && (
+            {step !== "profile" && (
               <button className="back" type="button" onClick={() => {
-                move(editing ? 5 : step - 1);
-                if (editing) setAnswers(editing);
+                if (editing) {
+                  setAnswers(editing);
+                  move("profile");
+                } else if (index === 0) onExit(false);
+                else move(steps[index - 1]);
                 setEditing(undefined);
               }}>
                 <ArrowLeft size={18} /> Back

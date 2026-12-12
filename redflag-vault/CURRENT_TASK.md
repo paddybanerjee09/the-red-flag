@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: intro-home
-- Revision: 9
+- Task ID: vision-onboarding
+- Revision: 29
 - Owner: Codex
-- Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
-- Scope: Deadpan homepage, responsive research pitch, animated relationship replies and one to five local photos.
+- Objective: Open Wrapped directly after Gemini returns results for all selected photos.
+- Scope: Personalized onboarding, required uploads or camera capture, validated Gemini findings, playback, replay and sharing.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`ba0a01c`)
-- Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
-- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
+- Base branch: main (`2e88e83`)
+- Feature branch: `codex/gemini-questionnaire`, including `codex/photo-uploads` at `69d5bf8`.
+- PR: [Draft #11](https://github.com/paddybanerjee09/theredflag/pull/11) targets [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10).
 
 ## Consequences
 
-- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review.
-- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
+- Checks: All 23 tests, lint, production build, typecheck, partial batch checks and live Gemini browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: None for draft review. Completing onboarding requires working Gemini photo analysis.
+- Next action: Review with the dependent onboarding drafts before merging.
 
 ## Affected files
 
-app/, public/assets/, README.md, SPEC.md and supporting vault notes.
+app/, lib/, public/assets/, tests/, runtime configuration and supporting notes.

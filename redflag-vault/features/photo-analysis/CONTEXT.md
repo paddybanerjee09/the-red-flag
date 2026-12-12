@@ -2,23 +2,31 @@
 id: photo
 date: 2026-12-12
 status: active
-tags: [feature, mediapipe, privacy]
+tags: [feature, uploads, privacy]
 ---
 
-# Local photo preview and inference
+# Photo edition and upload validation
 
 ## Context
 
-An uploaded photo is analyzed on the device.
+Analyze one to five photos. Open Wrapped only after every photo returns a valid result. Cancelling a replacement keeps the prior result.
 
 ## Decision
 
-Use Face Landmarker and Pose Landmarker in the browser. Map usable outputs to coarse image cues and produce a deterministic photo gag.
+Choose files or take photos with a video-only camera preview on localhost or HTTPS. Stop the stream on capture, cancellation, camera switch or when the tab is hidden. Captures enter the same five-photo selection as local JPEGs. Each addition clears permission to submit.
+
+Only uploader-selected files can produce observations. The browser sends one image per request. The server rejects JSON, URLs and image IDs.
+
+File selection and local previews are always available. A server `GEMINI_API_KEY` enables analysis. On every selection change, reset permission to send the photos to Google Gemini. The server rejects missing or obsolete consent, mismatched JPEG/PNG/WebP, animation and corrupt or oversized files. Limit each input to 8 MiB, 16 million decoded pixels and 8192 pixels per side.
+
+A short-lived process decodes the full frame, normalizes orientation, flattens transparency and strips metadata. Each valid PNG goes directly to vision without a local content check. A refusal or invalid response ends the run without retrying.
 
 ## Consequences
 
-Cover unsupported photos, missing landmarks, and stale runs. Dispose image references and raw outputs when replaced or cleared.
+Use synthetic fixtures only. The separate process needs deployment-level resource isolation. Configure request size limits at ingress and shared rate limiting for multiple instances.
+
+No application photo logs. Per-process counters reset each minute and limit sessions to 12 attempts, the instance to 60 attempts and active work to three. Do not expose request bodies in host logs, analytics or error reports. Provider retention depends on account settings.
 
 ## Affected files
 
-app/ and [system boundary](../../architecture/SYSTEM.md)
+app/api/photo/, lib/photo/, tests/normalize.test.ts and tests/service.test.ts

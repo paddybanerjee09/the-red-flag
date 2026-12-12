@@ -1,13 +1,21 @@
 # The Red Flag
 
-The Red Flag is a satire site about a fictional scoring system that takes photos way too seriously.
+Enter a name, age and birthday to reveal a zodiac sign. Add gender, attraction and relationship, then take or upload one to five photos. Wrapped opens directly after Gemini analyzes the entire selection.
 
 ## Local setup
 
-Use Node.js 22 or newer and npm. With a lockfile present, run `npm ci`, then `npm run dev` and open <http://localhost:3000>. If the lockfile is missing, run `npm install` first.
+Use Node 22.18+ or 24. Run `npm ci` and `npm run dev`, then open <http://localhost:3000>. For verification use `npm test`, `npm run lint`, `npm run build` and `npm run typecheck`. Run `npm start` after a successful production build.
 
-Run `npm run lint`, `npm run typecheck`, and `npm run build` for verification. After a successful build, `npm start` serves the production build. The scaffold requires no credentials. A future server-side report integration will use the placeholder in [.env.example](.env.example).
+## Try the photo step
 
-## Current scope
+On localhost or HTTPS, choose **Take a photo** and allow camera access. Use **Flip** to switch cameras when available, then **Capture** to add a local preview. Camera shots and selected files share the five-photo limit.
 
-Enter a first name and press Enter or use the arrow to begin Cheater Wrapped. Answer four questions and review the editable profile. Answers and one to five required photos stay in memory in this tab. [SPEC.md](SPEC.md) describes the planned playback, analysis and reporting features. See [observed checks](redflag-vault/runs/ACCEPTANCE.md) and the [project index](redflag-vault/_INDEX.md).
+After the relationship question, select or drop one to five [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the local previews and confirm permission to send the selection to Google Gemini. Choose **Analyze photos** to submit. Changing the selection clears permission. Use **Summary** to edit the profile, replay the results or share a card.
+
+Copy the blank [.env.example](.env.example) to ignored `.env.local`, set `GEMINI_API_KEY` there and restart. The model defaults to `gemini-3.6-flash`. Override it with `GEMINI_VISION_MODEL`. Local previews work without a key. Results require a successful Gemini response for every submitted photo.
+
+The server strips metadata and sends uploaded images to Gemini as PNGs using [image input](https://ai.google.dev/gemini-api/docs/image-understanding) and [structured outputs](https://ai.google.dev/gemini-api/docs/structured-output). Questionnaire answers stay out of the image request. The server maps validated visual observations to card text and photo style points. Replaying and exporting reuse the completed results.
+
+Report UI bugs without attaching photos or personal information.
+
+[Specification](SPEC.md) · [Observed checks](redflag-vault/runs/ACCEPTANCE.md) · [Project index](redflag-vault/_INDEX.md)
