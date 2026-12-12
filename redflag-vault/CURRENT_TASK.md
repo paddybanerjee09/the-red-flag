@@ -9,26 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: obsidian-vault
-- Revision: 10
-- Owner: Claude
-- Objective: Make redflag-vault open cleanly as an Obsidian vault.
-- Scope: Shared `.obsidian` settings, ignore rules for per-user state, template date placeholders and setup notes.
+- Task ID: intro-home
+- Revision: 9
+- Owner: Codex
+- Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
+- Scope: Deadpan homepage, responsive research pitch, animated relationship replies and one to five local photos.
 - Repository: paddybanerjee09/theredflag
-- Previous task: intro-home (revision 9) closed. PRs #1 and #2 merged into main at `d12baa6`.
 
 ## Decision
 
-- Base branch: main (`d12baa6`)
-- Feature branch: `claude/obsidian-vault`
-- PR: Not opened. GitHub account DavidJed-Sch has pull-only access to the repository.
+- Base branch: main (`ba0a01c`)
+- Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
+- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
 
 ## Consequences
 
-- Checks: The JSON configs parse, ignore rules behave as intended and vault links resolve. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: Pushing the branch needs write access or a fork.
-- Next action: Push the branch and open a draft PR once access is granted. Then review.
+- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: None for draft review.
+- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
 
 ## Affected files
 
-.gitignore, redflag-vault/.obsidian/, redflag-vault/templates/, redflag-vault/workflows/LOCAL_SETUP.md
+app/, public/assets/, README.md, SPEC.md and supporting vault notes.

@@ -71,7 +71,7 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 
 - All three `.obsidian` JSON files parse. `git check-ignore` confirms that workspace.json is ignored and the shared settings files are tracked.
 - Every relative link in the vault resolves on disk. Links that leave the vault are expected to appear unresolved inside Obsidian.
-- The branch was not pushed. GitHub reports pull-only permission for DavidJed-Sch, and main has no branch protection.
+- Pushed with an account that has write access. The task record is left to the active vision-lab task.
 
 ## Affected files
 
