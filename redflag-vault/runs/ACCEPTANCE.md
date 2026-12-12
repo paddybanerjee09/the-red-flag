@@ -77,6 +77,16 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - Seven [measurement tests](../../tests/measurements.test.ts) passed for all 19 rows, unavailable inputs, ambiguous groups, frame bounds, exposure, transform decomposition, real zeros, medians, angle wrap and valid counts.
 - Six [worker client tests](../../tests/client.test.ts) passed for serialized dispatch, cancellation, late messages, cleanup, unsupported inputs, decode and startup failures and retry. Chrome ran both real tasks using the local runtime and model paths.
 
+### 2026-12-12 · Development vision lab
+
+- Passed `npm run lint`, `npm run typecheck`, `npm test` (24 tests), `npm run build` and local link/index checks. Node emitted non-fatal module detection warnings for the TypeScript tests.
+
+- In Chrome on Windows, open the dev route and select the public MediaPipe [portrait](https://storage.googleapis.com/mediapipe-assets/portrait.jpg) and [pose](https://storage.googleapis.com/mediapipe-assets/pose.jpg) fixtures. Observed one face (478 points, 52 coefficients, 4 × 4 transform) and one 33-point pose on the portrait. The full-body fixture returned one pose and no face. Its six posture measurements remained available.
+- Dropped a two-person composite and a dark blank frame, then added files past capacity. The five-photo set loaded each model once. Both detectors reached two subjects on the composite. Its measurements were excluded. Verified crop, missing pose, exposure, unsupported file, corrupt file, simulated model HTTP 503, retry and replacement during inference.
+- Checked toggles, hover, tap, index selection, distance, angle and anchor highlights. Compared projected landmark coordinates with actual canvas pixels through zoom, drag, reset and resize. No horizontal page overflow at 320, 390, 768, 844 landscape, 1024, 1440 and 1920 CSS px. Emulated 390 × 844 touch at DPR 3 also passed five-file selection, zoom, tapping a selected point, raw output layout, switching and clearing.
+- From selection through 64 seconds idle and clear, Chrome recorded seven same-origin GETs (worker, runtime pairs and two task files), no HTTP bodies or external requests. The local development WebSocket carried framework traffic. Its large initial message was the React DevTools log before selection. No image or landmark payloads observed. Clear left zero workers and revoked all eight created URLs across the replacement sequence.
+- Next production build passed. Chrome against `next start` returned 200 for /, 404 for /vision-test including query and trailing-slash variants, with no vision assets requested. No live device or non-Chromium testing.
+
 ## Affected files
 
-app/ and the vault
+app/, lib/vision/, tests/, local model and runtime assets and the vault

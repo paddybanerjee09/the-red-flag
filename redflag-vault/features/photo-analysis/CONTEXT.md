@@ -19,8 +19,10 @@ Reference a point by model, zero-based detection within this photo and landmark 
 
 ## Consequences
 
-Cover unsupported photos, missing landmarks, and stale runs. Dispose image references and raw outputs when replaced or cleared.
+The [development playground](../../../app/vision-test/page.tsx) accepts one to five still JPEG, PNG or WebP files. Keep outputs per photo. The [worker](../../decisions/2026-12-12-vision-worker.md) owns decode, detection and [measurement extraction](MEASUREMENTS.md). The viewer uses the same projection for the image, landmarks, measurement lines and pointer hits.
+
+Show raw detections even when a validation check blocks derived values. Aggregate only finite observations. Clear the selection on photo changes and release references on removal, replacement or unmount.
 
 ## Affected files
 
-app/ and [system boundary](../../architecture/SYSTEM.md)
+app/vision-test/, lib/vision/, tests/ and [system boundary](../../architecture/SYSTEM.md)
