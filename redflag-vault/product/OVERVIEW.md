@@ -2,23 +2,23 @@
 id: overview
 date: 2026-12-12
 status: active
-tags: [product, satire]
+tags: [product, onboarding]
 ---
 
 # Product intent and current scope
 
 ## Context
 
-The app parodies confident claims about relationships made from photos.
+Cheater Wrapped uses a deadpan research voice throughout the experience.
 
 ## Decision
 
-Use fictional verdicts for built-in characters and image-only jokes for real uploads. Put satire in result labels, headlines, and signal subtitles.
+The optional photo edition describes only what is visible. The dating assessment uses three scenario choices and an independent seed. Attraction informs the date partner’s pronouns for the closing line.
 
 ## Consequences
 
-The name card launches an animated questionnaire. The user can personalize their own or another subject’s Cheater Wrapped profile and edit it before starting over. The portrait is required. See [SPEC.md](../../SPEC.md) for subsequent work.
+Onboarding proceeds to an editable profile, three scenes, Wrapped, summary and poster export. No photo or live model is needed to play.
 
 ## Affected files
 
-app/page.tsx and SPEC.md
+app/page.tsx and [specification](../../SPEC.md)

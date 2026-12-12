@@ -1,0 +1,71 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(5rem, 1fr);
+  gap: 16px;
+  max-width: 540px;
+}
+.fields label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.fields select {
+  width: 100%;
+  min-height: 58px;
+  border-radius: 14px;
+  padding: 10px;
+  font: 600 clamp(1rem, 2vw, 1.4rem) var(--display);
+  color: var(--paper);
+  border: 1px solid #575757;
+  background: #191919;
+  cursor: pointer;
+}
+.fields select:disabled { opacity: .55; cursor: default; }
+.fields select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.reveal {
+  min-height: calc(100svh - var(--bar));
+  padding: 48px var(--gutter) max(48px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5vw;
+  color: var(--lime);
+  background: #3041d6;
+  animation: open .42s var(--entrance) both;
+}
+.chart {
+  width: min(34vw, 64svh, 520px);
+  flex-shrink: 0;
+  overflow: visible;
+  animation: pop .65s var(--spring) both;
+}
+.orbit { transform-origin: center; animation: spin 14s linear infinite; }
+.glyph { stroke-dasharray: 1; animation: draw 1s .18s var(--entrance) both; }
+.result { min-width: 0; }
+.result p {
+  color: white;
+  font: 600 clamp(1rem, 2vw, 2rem)/1.3 var(--display);
+  overflow-wrap: anywhere;
+  max-width: 32ch;
+}
+.result h1 {
+  font: 900 min(8.6vw, 148px)/1 var(--poster);
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  margin: .06em 0 .35em;
+  animation: appear .55s .45s var(--entrance) both;
+}
+.result button { background: var(--paper); color: var(--ink); }
+@keyframes open { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
+@keyframes pop { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes appear { from { opacity: 0; transform: translateY(24px); } }
+@media (max-width: 767px) {
+  .reveal { flex-direction: column; text-align: center; gap: 32px; }
+  .chart { width: min(68vw, 42svh); }
+  .result { max-width: 100%; }
+  .result h1 { font-size: 16vw; }
+}

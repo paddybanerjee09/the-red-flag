@@ -8,7 +8,9 @@
 .onboarding[data-step="2"] { --accent: #ff7433; }
 .onboarding[data-step="3"] { --accent: #ff65ad; }
 .onboarding[data-step="4"] { --accent: var(--lime); }
-.onboarding[data-step="5"] { --accent: #56f5b2; }
+.onboarding[data-step="5"] { --accent: #ff65ad; }
+.onboarding[data-step="6"] { --accent: var(--lime); }
+.onboarding[data-step="7"] { --accent: #56f5b2; }
 .onboarding[data-back="true"] { --direction: -1; }
 
 .onboarding::after {
@@ -161,8 +163,8 @@ em { font-style: normal; color: var(--accent); }
 .options label:has(:checked) span { font-weight: 700; }
 .check { margin-left: auto; animation: pop .22s var(--spring); }
 .options label:active { transform: scale(.98); }
-[data-step="3"] .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-step="3"] .options label:nth-child(5) { grid-column: 1 / -1; }
+.options[data-field="relationship"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options[data-field="relationship"] label:nth-child(5) { grid-column: 1 / -1; }
 .conversation {
   max-width: 850px;
   min-height: calc(95svh - var(--bar));
@@ -349,9 +351,9 @@ em { font-style: normal; color: var(--accent); }
   .panel .back, [data-step="3"] .panel .back { display: flex; margin: 12px auto 0; }
   .options { gap: 9px; }
   .options label { min-height: 54px; padding: 12px; gap: 8px; font-size: .94rem; }
-  [data-step="3"] .options label:nth-child(n+5) { grid-column: 1 / -1; }
+  .options[data-field="relationship"] label:nth-child(n+5) { grid-column: 1 / -1; }
   .reply { font-size: 1.05rem; }
 }
 @media (max-width: 380px) {
-  [data-step="3"] .options { display: flex; flex-direction: column; }
+  .options[data-field="relationship"] { display: flex; flex-direction: column; }
 }

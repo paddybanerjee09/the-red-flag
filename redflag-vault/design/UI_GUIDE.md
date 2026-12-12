@@ -2,7 +2,7 @@
 id: ui-guide
 date: 2026-12-12
 status: active
-tags: [design, ui, accessibility, satire]
+tags: [design, ui, accessibility, copy]
 ---
 
 # TheRedFlag
@@ -18,7 +18,7 @@ tags: [design, ui, accessibility, satire]
 
 # 1. Creative Vision
 
-TheRedFlag is an interactive, satirical relationship entertainment platform that transforms a short user experience into a highly personalized, visually expressive Wrapped presentation.
+TheRedFlag is an interactive relationship experience that transforms a short user experience into a highly personalized, visually expressive Wrapped presentation.
 
 The interface should communicate personality before functionality. Every screen should feel intentionally designed, rather than assembled from generic UI components.
 
@@ -36,7 +36,7 @@ The website should feel like entering an experience, not completing a form.
 - **Immersive:** Each stage should feel like a continuation of the previous stage.
 - **Minimal but detailed:** Avoid unnecessary interface clutter while maintaining rich visual compositions.
 - **Shareable:** The final experience should naturally produce visually appealing social content.
-- **Self-aware:** The experience should embrace its satirical nature without misrepresenting its scientific validity.
+- **Deadpan:** Treat the premise with the seriousness of a research proposal. Let the reader notice the absurdity. Apply the voice guidance in [SPEC.md](../../SPEC.md) across every screen and export.
 
 ## 1.2 What to avoid
 
@@ -157,7 +157,7 @@ Used selectively for oversized numbers, compressed headlines and particularly dr
 
 **Technical font: JetBrains Mono**
 
-Used sparingly for section labels, progress indicators and fictional system messages.
+Used sparingly for section labels, progress indicators and system messages.
 
 Do not use every font on every screen.
 
@@ -211,7 +211,7 @@ The flag can:
 
 Four angular corner brackets inspired by computer-vision interfaces.
 
-Use them to frame illustrations, optional user-selected portraits, typography and fictional story reveals.
+Use them to frame illustrations, optional user-selected portraits, typography and story reveals.
 
 They must not imply that a photograph is being scientifically assessed for trustworthiness.
 
@@ -417,7 +417,7 @@ Do not use it between every ordinary questionnaire question.
 
 The primary user journey:
 
-Landing page → Start → Introduction → Questionnaire → Required portrait → Intermission → Wrapped → Summary → Share or replay.
+Landing page → Start → Introduction → Questionnaire → Optional photo review → Dating assessment → Wrapped → Summary → Share or replay.
 
 Recommended routes:
 
@@ -425,7 +425,7 @@ Recommended routes:
 - `/experience` — Interactive experience.
 - `/wrapped` — Animated presentation.
 - `/results` — Static summary.
-- `/about` — Purpose, methodology and entertainment disclaimer.
+- `/about` — Purpose, methodology and data handling.
 - `/privacy` — Data handling and privacy information.
 
 The questionnaire should operate as a continuous experience rather than visibly reloading between pages.
@@ -464,7 +464,7 @@ Primary headline:
 
 Supporting copy:
 
-“Your relationship plot twists, questionable decisions and fictional dating destiny. All wrapped up.”
+“Turn your suspicions into a personalized Cheater Wrapped.”
 
 Primary CTA:
 
@@ -526,7 +526,7 @@ Answer a short series of entertaining relationship questions.
 
 **03 — Get wrapped**
 
-Watch your fictional dating storyline unfold.
+Watch your dating storyline unfold.
 
 Each stage should have an accompanying graphic derived from the brand motif library.
 
@@ -552,7 +552,7 @@ Include a large flag that partially extends beyond the edges of the section.
 
 The footer should be concise.
 
-Include the wordmark, About, Privacy, Contact and a clearly visible entertainment disclaimer.
+Include the wordmark and slogan. Keep About and privacy information easy to find.
 
 Avoid a large corporate-style multi-column footer.
 
@@ -566,7 +566,7 @@ Suggested headline:
 
 **Let's make this personal.**
 
-Collect the first name on the homepage and require a photo to finish onboarding.
+Collect a first name on the homepage. Ask age, then birth month and day. Continue reveals the zodiac sign with an animated symbol and a Next button. Use a static reveal with manual advancement for reduced motion. Follow gender immediately with attraction, using Male, Female and Other for both questions. Offer the optional photo edition after the relationship reply.
 
 ## 9.1 Portrait interface
 
@@ -589,9 +589,9 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Cheater Wrapped requires one to five valid local photos after the relationship reply.
+Show reviewed demos and a skip action. Only offer personal selection when the server has the required safety controls. Review visible details before the editable profile.
 
-Prefer processing the portrait locally and using it only in the user's personalized visual compositions.
+Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
 
 Do not use facial geometry, body posture, perceived attractiveness or other physical characteristics to assign behavioural or personality judgments.
 
@@ -847,11 +847,11 @@ The Wrapped should follow a three-act structure.
 
 **Act I — Establish the story**
 
-Welcome the user, establish anticipation and introduce their fictional score.
+Welcome the user, establish anticipation and introduce their score.
 
 **Act II — Explore the personality**
 
-Reveal memorable questionnaire responses, comedic patterns, archetypes and fictional scenarios.
+Reveal memorable questionnaire responses, comedic patterns, archetypes and scenarios.
 
 **Act III — Deliver the payoff**
 
@@ -861,7 +861,7 @@ Introduce the final title, summarize the experience and generate a shareable car
 
 # 13. Wrapped Storyboard
 
-The following storyboard establishes the default Wrapped sequence. All example results are illustrative and fictional.
+The following storyboard establishes the default Wrapped sequence. All example results are illustrative.
 
 ## Slide 01 — The Opening
 
@@ -911,13 +911,13 @@ Pause.
 
 **Supporting copy:**
 
-“Your fictional storyline has been renewed for another season.”
+“Your storyline has been renewed for another season.”
 
 **Visuals:** Concentric polygon patterns, animated flag fragments and an enormous numerical composition.
 
 **Motion:** The number counts upward, overshoots slightly and settles into place.
 
-The index is an entertainment-only game score, not a probability of cheating.
+Display the index as points out of 100.
 
 ## Slide 04 — The Signature Red Flag
 
@@ -983,7 +983,7 @@ Only display actual questionnaire responses. Do not invent evidence or behaviour
 
 **Motion:** Reveal the entries in reverse order, building anticipation toward number one.
 
-Each entry should be grounded in the user's selected answers or clearly labelled as part of a fictional narrative.
+Ground each entry in the selected answers.
 
 ## Slide 08 — Your Dating Archetype
 
@@ -1001,7 +1001,7 @@ Each entry should be grounded in the user's selected answers or clearly labelled
 
 This is one of the major shareable moments.
 
-## Slide 09 — Your Fictional Future
+## Slide 09 — Your Future
 
 **Background:** Deep burgundy.
 
@@ -1009,7 +1009,7 @@ This is one of the major shareable moments.
 
 **Copy:**
 
-“COMING SOON TO YOUR COMPLETELY FICTIONAL LOVE LIFE...”
+“COMING SOON TO YOUR LOVE LIFE...”
 
 **Example result:**
 
@@ -1049,7 +1049,7 @@ Create a collection of reusable storytelling templates.
 
 ## Template A — Big Number
 
-For fictional game scores and numerical reveals.
+For game scores and numerical reveals.
 
 Use an oversized number covering approximately 40–60% of the central canvas.
 
@@ -1106,10 +1106,9 @@ Include:
 - TheRedFlag branding.
 - Display name, if selected.
 - Dating archetype.
-- Fictional Plot Twist Index.
+- Cheater Index.
 - Signature red flag.
 - Romantic era.
-- Entertainment disclaimer.
 
 Use a coordinated colour palette derived from the user's Wrapped.
 
@@ -1307,7 +1306,7 @@ The Wrapped player should receive a structured set of content containing:
 - Selected visual theme.
 - Optional avatar.
 - Questionnaire responses.
-- Fictional game score.
+- Assessment score.
 - Archetype title.
 - Comedic narrative.
 - Slide configurations.
@@ -1357,7 +1356,7 @@ This allows new Wrapped stories to be introduced without rewriting the player.
 
 ## P2 — Extended experience
 
-- Additional fictional archetypes.
+- Additional archetypes.
 - Multiple Wrapped themes.
 - Animated social exports.
 - Advanced interactive story components.
@@ -1381,7 +1380,7 @@ Before shipping, evaluate the product against the following questions:
 - Does the mobile experience feel native and fluid?
 - Would someone voluntarily share the result card?
 - Can the experience be completed without sound or elaborate animations?
-- Are fictional results clearly distinguished from real behavioural evidence?
+- Does the voice stay deadpan across the results and exports?
 - Does the product feel like TheRedFlag rather than a reskinned Spotify interface?
 
 The ultimate goal is to make every stage feel like part of the same creative production.
