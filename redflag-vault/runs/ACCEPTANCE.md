@@ -73,6 +73,7 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - Git identity, full fsck, authenticated repository access, fetch and npm ping passed. Local main matched origin/main. Sandbox DNS and Git metadata writes required approved commands outside the sandbox. GitHub reported main unprotected with no active branch rules. No hooks or protections changed.
 - Installed and locked Tasks Vision 1.4.0 match. All four public WASM runtime files match the package byte for byte. Both binaries validate. Model archive checks passed for six entries including five TFLite networks, ZIP CRCs and face geometry metadata.
 - Branch creation from main, first commit, push and [draft #4](https://github.com/paddybanerjee09/theredflag/pull/4) creation succeeded. Six asset tests passed with Node 24.18.
+- Five geometry tests passed for synthetic points, aspect correction, rotation, statistics, degenerate inputs and non-finite values.
 
 ## Affected files
 
