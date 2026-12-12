@@ -3,6 +3,7 @@ import { generateText, type GeminiConfig } from "../gemini.ts";
 import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema } from "./calibration.ts";
 import type { PhotoEdition } from "./edition.ts";
 import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
+import { generateReport, isReportInput, signPhoto } from "./report.ts";
 
 const noStore = { "Cache-Control": "private, no-store" };
 const rejected = () => Response.json({ state: "rejected" }, { status: 422, headers: noStore });
@@ -82,7 +83,8 @@ export function createPhotoService(config: GeminiConfig) {
 
   async function POST(request: Request) {
     const session = sessionFor(request);
-    if (!session || request.headers.get("x-photo-request") !== "1"
+    const action = request.headers.get("x-photo-request");
+    if (!session || !config.key || (action !== "1" && action !== "wrapped")
       || (request.headers.has("sec-fetch-site") && request.headers.get("sec-fetch-site") !== "same-origin")
       || request.headers.has("content-encoding") || new URL(request.url).search) return rejected();
     if (Date.now() >= windowEnd) {
@@ -95,6 +97,23 @@ export function createPhotoService(config: GeminiConfig) {
     attempts.set(session, count + 1);
     total++;
     active++;
+    if (action === "wrapped") {
+      try {
+        if (request.headers.get("content-type") !== "application/json"
+          || request.headers.get("x-photo-consent") !== "permission,gemini,quiz") return rejected();
+        const raw = await readBounded(request, 8192).catch(() => undefined);
+        if (!raw || request.signal.aborted) return rejected();
+        let input: unknown;
+        try { input = JSON.parse(raw.toString("utf8")); } catch { return rejected(); }
+        if (!isReportInput(input, config.key, session)) return rejected();
+        const picks = await generateReport(input, config, request.signal);
+        return Response.json({ picks }, { headers: noStore });
+      } catch {
+        return unavailable();
+      } finally {
+        active--;
+      }
+    }
     // Never echo request contents or decoder errors.
     const image = await readPhoto(request).catch(() => undefined);
     if (!image || request.signal.aborted) {
@@ -104,6 +123,7 @@ export function createPhotoService(config: GeminiConfig) {
     }
 
     // Signal the end of validation before starting inference.
+    const key = config.key;
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
@@ -111,7 +131,9 @@ export function createPhotoService(config: GeminiConfig) {
           controller.enqueue(encoder.encode('{"state":"analyzing"}\n'));
           let result;
           try {
-            result = { state: "complete", edition: await describe(image, config, request.signal) };
+            const edition = await describe(image, config, request.signal);
+            const { proof } = signPhoto(key, session, edition.observations);
+            result = { state: "complete", edition, proof };
           } catch {
             result = { state: "unavailable" };
           }

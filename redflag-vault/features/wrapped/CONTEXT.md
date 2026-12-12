@@ -9,16 +9,20 @@ tags: [feature, playback]
 
 ## Context
 
-The last successful photo analysis opens the first photo card directly.
+Photo submission opens the full-screen player once the [Gemini report](../report-generation/CONTEXT.md) is complete. The player receives one story, the profile and local files.
 
 ## Decision
 
-Require one to five complete Gemini results. Show photo cards and visible details in selection order. Preserve photo numbers on every poster. Replay and sharing reuse the current results. Export one poster at a time without photos or names. Keep profile edits available from the first slide and the summary.
+Play ten cards in order. Start with the intro, then reveal Cheater Score, go-to excuse, getting caught, lavender relationship probability, cheater type, location and partner. Finish with the locked Premium categories and summary poster. **See everything & share** opens the end screen with all seven results, the profile and sharing controls.
+
+Use visible progress, buttons, tap zones and keyboard controls. On a hidden result, the first forward action reveals the answer and the next advances. Previous preserves reveals. Replay hides them and reuses the same story. Honor reduced motion. Close or Escape in the player returns to the editable profile.
 
 ## Consequences
 
-Use manual playback with visible progress, keyboard arrows, swipe and buttons. Provide a static summary, replay, PNG preview and export for square, portrait and story formats. Honor reduced motion.
+The in-app summary uses the first photo. Draw a separate PNG preview on a local canvas. Offer Story (9:16), Portrait (4:5) and Square (1:1). **Show name** starts on, with “My” for self. **Show photo** starts off and adds the first photo when selected. Disable Share and Save during redraw.
+
+Share the PNG and score text through the device when supported. Otherwise offer score text with the site URL or copy the site address. Never publish a results page. See the [implementation handoff](HANDOFF.md).
 
 ## Affected files
 
-app/Wrapped.tsx, lib/story.ts and tests/story.test.ts
+`app/wrapped.tsx`, `app/wrapped.css`, `app/endscreen.tsx`, `app/endscreen.css` and `app/sharecard.ts`

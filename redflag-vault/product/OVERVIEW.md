@@ -13,11 +13,11 @@ Cheater Wrapped uses a deadpan research voice throughout the experience.
 
 ## Decision
 
-Gemini's validated visual findings determine the photo results. The questionnaire ends with the required photo submission.
+The questionnaire ends with one to five required photos. Gemini uses validated visible details, local MediaPipe summaries and quiz context to select one [Wrapped report](../decisions/2026-12-12-wrapped-report.md) for the selection.
 
 ## Consequences
 
-After all submitted photos are analyzed, onboarding proceeds directly to Wrapped, summary and poster export. Profile edits are available from the results.
+Open [ten full-screen cards](../features/wrapped/CONTEXT.md) directly after the report succeeds. The end screen offers all seven results, replay, profile editing and an optional PNG export with a local preview.
 
 ## Affected files
 

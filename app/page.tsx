@@ -171,7 +171,8 @@ export default function Home() {
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
         <p>At least one photo is required. Selected photos stay in this tab until submission. Google Gemini describes visible details in submitted photos.</p>
-        <p>Wrapped shows the findings for each photo. Names, birthdays and questionnaire answers stay in this tab.</p>
+        <p>Gemini prepares Wrapped using the photo findings, framing, brightness, face and pose counts, age range, zodiac sign, gender, attraction and relationship. Your name, exact birthday and landmark coordinates stay on this device.</p>
+        <p>Review the share card before exporting. The name is included by default. Adding a photo is optional.</p>
         <p>Starting over clears your answers from this tab.</p>
       </dialog>
     </main>

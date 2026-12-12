@@ -312,7 +312,7 @@ Do not place every piece of information inside a card.
 - At 768–1023 CSS px, use the eight-column tablet grid. Keep the two hero areas side by side only while the headline and actions fit comfortably. Stack them when either area becomes cramped.
 - Below 768 CSS px, stack the main content in reading order using the four-column mobile grid. Keep the primary action easy to reach, scale the flag to the available width, and let the hero grow vertically when content or text scaling requires it. Use the lower end of the gutter range on the smallest screens.
 - On desktop, arrange the preview posters and the three “How it works” blocks across multiple columns. On mobile, keep the swipeable preview and stack the explanatory blocks. Keep every action available by keyboard and touch, with visible focus and 44 × 44px touch targets.
-- Give a portrait Wrapped stage a slide-specific surrounding canvas on desktop, with controls positioned within easy reach of the stage. On mobile, fit the stage to the dynamic viewport and keep controls clear of safe-area insets.
+- Run Wrapped full screen on every device, filling the dynamic viewport with each card's own colours. On landscape screens, split a card into the question on the left and the reveal on the right. On portrait screens, stack them. Keep controls clear of safe-area insets, and let a card scroll rather than clip when its content is taller than the screen.
 - Review the homepage at 320, 390, 768, 1024, 1440 and 1920 CSS px, in phone landscape and at 200% desktop zoom. At 1440 and 1920px, verify that the flag and content occupy distinct areas of the hero and that side space contributes to the composition. At narrow widths and high zoom, verify that the copy and controls stay readable, decorative overflow creates no page-level horizontal scrolling, and every action remains reachable.
 
 ---
@@ -589,9 +589,9 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Require one to five photos from files or the camera. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress. Open the first result directly after all photos succeed. Keep Back and retry available on failure.
+Require one to five photos from files or the camera. Keep selection and previews available without credentials. Before analysis, obtain permission to send photos, framing, brightness, face and pose counts, age range, zodiac sign, gender, attraction and relationship to Google Gemini. Clear consent on selection changes. Show progress through local processing, photo analysis and report generation. Open Wrapped directly when the report is ready. Offer Back and retry on failure.
 
-Disclose external processing before submission. Identify each photo by number through playback and export. Keep profile editing accessible from the first result and summary.
+Keep the entered name, exact age, birthday and landmark coordinates out of analysis requests. Present one report for the selection. Keep profile editing accessible from the first card and the summary.
 
 Do not use facial geometry, body posture, perceived attractiveness or other physical characteristics to assign behavioural or personality judgments.
 
@@ -861,7 +861,7 @@ Introduce the final title, summarize the experience and generate a shareable car
 
 # 13. Wrapped Storyboard
 
-The current flow uses only the photo cards and visible observations returned after Gemini analysis. The storyboard below is a design reference for future formats. It does not add questions, scores or slides to this flow.
+The live [ten-card sequence](../features/wrapped/CONTEXT.md) uses Gemini selections based on photo observations, local MediaPipe summaries and the quiz. The storyboard below is a design reference for future formats.
 
 ## Slide 01 — The Opening
 
@@ -1104,9 +1104,9 @@ The central element should resemble a personalized album cover or editorial post
 Include:
 
 - TheRedFlag branding.
-- Display name, if selected.
-- Photo numbers and visible observations.
-- Photo style points where applicable.
+- A local preview with the name enabled by default and the first photo available by opt-in.
+- All seven results and their accompanying lines.
+- Locked Premium categories and the profile with local photo thumbnails.
 - Profile edits, replay and poster sharing.
 
 Use a coordinated colour palette derived from the user's Wrapped.

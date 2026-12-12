@@ -131,6 +131,19 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - The local production app processed two synthetic graphics via live Gemini. The first result opened directly. Verified separate photo numbers, observations, style points, summary, replay, profile edits and poster selection. External sharing was not invoked.
 - The existing draft targets the photo upload branch. Main advanced to `28e88bd` with a separate design note. GitHub reported no main protection or effective rules. Require PR review before merging.
 
+### 2026-12-12 · Gemini onboarding merged
+
+- GitHub confirmed [PR #11](https://github.com/paddybanerjee09/theredflag/pull/11) merged at `e3344b7` after approval. The application files matched the tested commit `08a2e76`. Both additional Wrapped planning notes from main were preserved.
+- GitHub marked #7 merged. The commits from #9 and #10 were included in #11. PRs #3, #6, #9 and #10 were closed as superseded. All source branches were retained.
+
+### 2026-12-12 · Integrated Wrapped player and Gemini report
+
+- Integrated [PR #8](https://github.com/paddybanerjee09/theredflag/pull/8) at `6d8c579` with main at `e3344b7`. Used the local MediaPipe models and runtime from `df1a65f`. Preserved vendor bytes on Windows and verified model and runtime checksums.
+- All 36 tests, lint, production build and typecheck passed. All 20 active vault notes were indexed with working links. The Gemini key was absent from repository files and browser assets.
+- In Chrome at 390 x 844, submitted two synthetic graphics with a synthetic profile. Both MediaPipe models loaded. Two live Gemini image calls and one final report succeeded. The displayed score matched the report. Checked all ten cards, previous navigation, Premium, the seven-result list, both photo thumbnails and all three PNG preview sizes. No external sharing or personal photos were used.
+- At 1440 x 900, replay reused the score without another request. Changing attraction required new consent. Starting over cleared the profile. At 1024 x 768, simulated a failed second photo, malformed report and cancellation. None opened Wrapped.
+- GitHub reported no main protection or effective rules during verification. Require PR review before merging.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault
