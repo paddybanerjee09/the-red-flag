@@ -131,6 +131,13 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - The local production app processed two synthetic graphics via live Gemini. The first result opened directly. Verified separate photo numbers, observations, style points, summary, replay, profile edits and poster selection. External sharing was not invoked.
 - The existing draft targets the photo upload branch. Main advanced to `28e88bd` with a separate design note. GitHub reported no main protection or effective rules. Require PR review before merging.
 
+### 2026-12-12 · Gemini onboarding merged
+
+- GitHub confirmed [PR #11](https://github.com/paddybanerjee09/theredflag/pull/11) merged into main at `e3344b7` after approval. Its application files match the tested commit `08a2e76`. Both additional Wrapped planning notes from main were preserved.
+- All 23 tests, lint, production build and typecheck passed again. The local production homepage returned HTTP 200. The Gemini key was absent from tracked files and production client assets.
+- GitHub marked #7 merged. The commits from #9 and #10 are included in #11. PRs #3, #6, #9 and #10 were closed as superseded. All source branches were retained.
+- GitHub reported no required checks, branch protection or effective rules for main at merge time. Enable required PR review for main.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault

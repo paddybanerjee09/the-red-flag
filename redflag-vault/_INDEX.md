@@ -36,11 +36,13 @@ Maintain this table with every active note addition, rename, or retirement.
 | [workflows/MEMORY_PROTOCOL.md](workflows/MEMORY_PROTOCOL.md) | Selective retrieval and task lifecycle | active | workflow memory decisions |
 | [templates/NOTE.md](templates/NOTE.md) | Template for durable notes | active | template notes decisions |
 | [templates/TASK.md](templates/TASK.md) | Template for the single task record | active | template task workflow |
-| [CURRENT_TASK.md](CURRENT_TASK.md) | Questionnaire and Gemini review status | active | task workflow |
+| [CURRENT_TASK.md](CURRENT_TASK.md) | Single tracked task record | idle | task workflow |
 | [runs/ACCEPTANCE.md](runs/ACCEPTANCE.md) | Observed check results and blockers | active | checks evidence |
 | [design/UI_GUIDE.md](design/UI_GUIDE.md) | Canonical interface and interaction guide | active | design ui accessibility copy |
 | [decisions/2026-12-12-photo-results.md](decisions/2026-12-12-photo-results.md) | Required Gemini results and direct playback | accepted | architecture privacy reports |
 | [wrap_category.md](wrap_category.md) | Wrapped category ideas | draft | product wrapped |
+| [interactive_wrapped_ppl.md](interactive_wrapped_ppl.md) | Proposed Wrapped interactions | draft | product wrapped |
+| [wrapped_instuctions.md](wrapped_instuctions.md) | Proposed ten-card Wrapped sequence | draft | product wrapped |
 
 ## Affected files
 
