@@ -67,6 +67,12 @@ Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading
 
 Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
 
+### 2026-12-12 · Placeholder end cards
+
+- Lint, typecheck and the production build passed.
+- Chrome played all eight cards at 1440 × 900 with motion and at 390 × 844 with reduced motion. Checked arrow keys, edge tap zones, Escape back to the profile, focus moving to Replay on the last card, second-person wording for Self, instant numbers under reduced motion and no horizontal overflow.
+- The Next.js dev-tools badge covers the Previous control in development only.
+
 ## Affected files
 
 app/ and the vault

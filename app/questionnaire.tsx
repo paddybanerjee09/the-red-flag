@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Heart, HeartCrack, LockKeyhole,
-  Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, X,
+  Mars, MessageCircle, Orbit, Gem, Play, UserRound, UsersRound, Venus, X,
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
 import { PhotoPicker, Portrait } from "./portrait";
+import { makeStory, newSeed } from "./story";
+import Wrapped from "./wrapped";
 
 const genders = [
   { label: "Male", icon: Mars, pronouns: "he/him" },
@@ -47,6 +49,9 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const [step, setStep] = useState(1);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
+  const [playing, setPlaying] = useState(false);
+  // One seed per run, so replaying or editing the profile keeps the same story.
+  const [seed] = useState(newSeed);
   const heading = useRef<HTMLHeadingElement>(null);
   const { age, gender, relationship, photos } = answers;
   const self = relationship === "Self";
@@ -61,7 +66,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     window.scrollTo({ top: 0, behavior: "instant" });
     const target = step === 1 ? document.getElementById("age") : heading.current;
     target?.focus({ preventScroll: true });
-  }, [step, responding]);
+  }, [step, responding, playing]);
 
   function move(next: number) {
     if (next === 0) {
@@ -87,6 +92,16 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["Relationship", self ? "You" : relationship],
     ["Photos", <span className="thumbnails" key="photos">{photos.map((file, index) => <Portrait key={index} file={file} />)}</span>],
   ] as const;
+
+  const story = useMemo(() => makeStory(seed, gender), [seed, gender]);
+
+  if (playing) {
+    return (
+      <Wrapped story={story} name={name} self={self} photo={photos[0]}
+        soundButton={soundButton} onSound={onSound}
+        onClose={() => setPlaying(false)} onRestart={() => onExit(true)} />
+    );
+  }
 
   return (
     <main className="onboarding" data-step={step} data-back={backwards}>
@@ -165,7 +180,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" onClick={() => onExit(true)}>Start over</button>
+                <button className="pill next" type="button" onClick={() => {
+                  onSound?.(520);
+                  setPlaying(true);
+                }}>
+                  <Play size={20} /> Play {self ? "your" : possessive} Wrapped
+                </button>
+                <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}
             {step < 4 && (
