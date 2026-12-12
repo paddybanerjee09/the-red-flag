@@ -1,6 +1,6 @@
 // Gemini selects numbers and catalog entries. All card copy stays local.
 
-export type Spot = "vacation" | "work" | "bar" | "ex" | "party" | "club" | "frat" | "library";
+export type Spot = "vacation" | "work" | "bar" | "ex" | "party" | "club" | "frat" | "library" | "custom";
 
 export type StoryPicks = {
   score: number;
@@ -83,7 +83,7 @@ const excuses = [
   "It’s only human nature.",
 ];
 
-const spots: Story["spot"][] = [
+const spots: (Story["spot"] & { id: Exclude<Spot, "custom"> })[] = [
   { id: "vacation", place: "On vacation", time: "Day 4 of 6", alibi: "“Birthday trip”", line: "Phone on airplane mode. For six days." },
   { id: "work", place: "At work", time: "7:48 p.m.", alibi: "“Working late”", line: "Stayed late for the quarterly review. Reviewed something." },
   { id: "bar", place: "At the bar", time: "1:12 a.m.", alibi: "“Just one drink”", line: "It was one drink. Then it was a phone number." },

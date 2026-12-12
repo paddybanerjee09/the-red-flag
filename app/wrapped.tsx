@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, Beer, BookOpen, Briefcase, Eye, Heart, LockKeyhole, Moon, Music,
+  ArrowLeft, ArrowRight, Beer, BookOpen, Briefcase, Eye, Heart, LockKeyhole, MapPin, Moon, Music,
   PartyPopper, Plane, RotateCcw, Sparkles, Wine, X,
 } from "lucide-react";
 import { Wordmark } from "./artwork";
@@ -20,7 +20,7 @@ type Props = {
 };
 
 const spotIcons: Record<Spot, typeof Plane> = {
-  vacation: Plane, work: Briefcase, bar: Wine, ex: Moon, party: PartyPopper, club: Music, frat: Beer, library: BookOpen,
+  vacation: Plane, work: Briefcase, bar: Wine, ex: Moon, party: PartyPopper, club: Music, frat: Beer, library: BookOpen, custom: MapPin,
 };
 
 type Slide = {

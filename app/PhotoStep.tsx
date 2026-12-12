@@ -4,6 +4,7 @@ import { isPhotoEdition, rejection } from "../lib/photo/edition";
 import type { PhotoReceipt, QuizSummary, ReportInput } from "../lib/photo/context";
 import { analyzeFrames } from "../lib/vision/client";
 import { makeStory, type Story } from "./story";
+import { demo } from "./demo";
 import { StepArt } from "./artwork";
 import { PhotoPicker } from "./portrait";
 import styles from "./PhotoStep.module.css";
@@ -74,7 +75,7 @@ async function requestStory(input: ReportInput, signal: AbortSignal) {
 }
 
 export default function PhotoStep({ quiz, initialFiles, onBack, onDone, onSound }: Props) {
-  const [mode, setMode] = useState<Mode>();
+  const [mode, setMode] = useState<Mode | undefined>(demo.enabled ? { vision: true } : undefined);
   const [availabilityCheck, setAvailabilityCheck] = useState(0);
   const [stage, setStage] = useState<Stage>("select");
   const [consent, setConsent] = useState(false);
@@ -87,6 +88,7 @@ export default function PhotoStep({ quiz, initialFiles, onBack, onDone, onSound 
   const busy = !selecting && !failed;
 
   useEffect(() => {
+    if (demo.enabled) return;
     const controller = new AbortController();
     fetch("/api/photo", { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) })
       .then(response => {
@@ -121,6 +123,17 @@ export default function PhotoStep({ quiz, initialFiles, onBack, onDone, onSound 
     onSound?.(540);
     setFiles([]);
     setStage("framing");
+    if (demo.enabled) {
+      // Demo branch: play the progress states, then open the fixed story. No requests.
+      const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
+      for (const stage of ["framing", "validating", "analyzing", "reporting"] as const) {
+        setStage(stage);
+        await wait(900);
+        if (controller.signal.aborted) return;
+      }
+      onDone({ story: demo.story, files, quiz });
+      return;
+    }
     const frames = await analyzeFrames(files, controller.signal).catch(() => null);
     if (controller.signal.aborted) return;
     if (!frames) return setStage("localFailure");
