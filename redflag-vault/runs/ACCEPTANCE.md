@@ -105,6 +105,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - The production picker opened directly and previewed the synthetic cat fixture before consent. After submission, live Gemini analysis returned photo cards and the profile retained the photo count. A separate live caption request passed with Both and anonymous scenario choices. No personal photos were used.
 - Gemini initially rejected the detailed schema as too complex. Keeping numeric and length limits in the local parser resolved the error. The tests cover malformed responses, provider refusal, missing permission, keyless samples and request boundaries.
 - Verified `origin/main` at `2e88e83` without branch protection or effective rules. Require PR review before merging.
+- GitHub confirmed [draft #11](https://github.com/paddybanerjee09/theredflag/pull/11) against `codex/photo-uploads`. Commit `c598d04` contains the tested questionnaire, photo upload and Gemini changes.
 
 ## Affected files
 

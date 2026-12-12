@@ -10,7 +10,7 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 24
+- Revision: 25
 - Owner: Codex
 - Objective: Make photo uploads directly available and move analysis and captions to Gemini.
 - Scope: Name and self wording, age before birthday, attraction options, photo selection, Gemini vision and Wrapped captions.
@@ -20,7 +20,7 @@ tags: [task, workflow]
 
 - Base branch: main (`2e88e83`)
 - Feature branch: `codex/gemini-questionnaire`, including `codex/photo-uploads` at `69d5bf8`.
-- PR: Pending on [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10).
+- PR: [Draft #11](https://github.com/paddybanerjee09/theredflag/pull/11) targets [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10).
 
 ## Consequences
 
