@@ -2,7 +2,7 @@
 id: ui-guide
 date: 2026-12-12
 status: active
-tags: [design, ui, accessibility, satire]
+tags: [design, ui, accessibility, tone]
 ---
 
 # TheRedFlag
@@ -36,7 +36,7 @@ The website should feel like entering an experience, not completing a form.
 - **Immersive:** Each stage should feel like a continuation of the previous stage.
 - **Minimal but detailed:** Avoid unnecessary interface clutter while maintaining rich visual compositions.
 - **Shareable:** The final experience should naturally produce visually appealing social content.
-- **Self-aware:** The experience should embrace its satirical nature without misrepresenting its scientific validity.
+- **Deadpan:** Play it straight. The joke lands on its own, so never break character with satire labels or disclaimers.
 
 ## 1.2 What to avoid
 
@@ -425,7 +425,7 @@ Recommended routes:
 - `/experience` — Interactive experience.
 - `/wrapped` — Animated presentation.
 - `/results` — Static summary.
-- `/about` — Purpose, methodology and entertainment disclaimer.
+- `/about` — Purpose and methodology.
 - `/privacy` — Data handling and privacy information.
 
 The questionnaire should operate as a continuous experience rather than visibly reloading between pages.
@@ -464,7 +464,7 @@ Primary headline:
 
 Supporting copy:
 
-“Your relationship plot twists, questionable decisions and fictional dating destiny. All wrapped up.”
+“Your relationship plot twists, questionable decisions and dating destiny. All wrapped up.”
 
 Primary CTA:
 
@@ -526,7 +526,7 @@ Answer a short series of entertaining relationship questions.
 
 **03 — Get wrapped**
 
-Watch your fictional dating storyline unfold.
+Watch your dating storyline unfold.
 
 Each stage should have an accompanying graphic derived from the brand motif library.
 
@@ -552,7 +552,7 @@ Include a large flag that partially extends beyond the edges of the section.
 
 The footer should be concise.
 
-Include the wordmark, About, Privacy, Contact and a clearly visible entertainment disclaimer.
+Include the wordmark, About, Privacy and Contact.
 
 Avoid a large corporate-style multi-column footer.
 
@@ -983,7 +983,7 @@ Only display actual questionnaire responses. Do not invent evidence or behaviour
 
 **Motion:** Reveal the entries in reverse order, building anticipation toward number one.
 
-Each entry should be grounded in the user's selected answers or clearly labelled as part of a fictional narrative.
+Each entry should be grounded in the user's selected answers or come from the fictional storyline.
 
 ## Slide 08 — Your Dating Archetype
 
@@ -1106,10 +1106,9 @@ Include:
 - TheRedFlag branding.
 - Display name, if selected.
 - Dating archetype.
-- Fictional Plot Twist Index.
+- Plot Twist Index.
 - Signature red flag.
 - Romantic era.
-- Entertainment disclaimer.
 
 Use a coordinated colour palette derived from the user's Wrapped.
 
@@ -1381,7 +1380,7 @@ Before shipping, evaluate the product against the following questions:
 - Does the mobile experience feel native and fluid?
 - Would someone voluntarily share the result card?
 - Can the experience be completed without sound or elaborate animations?
-- Are fictional results clearly distinguished from real behavioural evidence?
+- Do Photo edition cards stay separate from the Fictional storyline?
 - Does the product feel like TheRedFlag rather than a reskinned Spotify interface?
 
 The ultimate goal is to make every stage feel like part of the same creative production.

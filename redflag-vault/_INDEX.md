@@ -26,7 +26,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [../SPEC.md](../SPEC.md) | Product requirements and acceptance criteria | active | product requirements |
 | [_INDEX.md](_INDEX.md) | Sole catalog for selective retrieval | active | memory routing |
 | [architecture/SYSTEM.md](architecture/SYSTEM.md) | Browser and server responsibilities | active | architecture nextjs privacy |
-| [product/OVERVIEW.md](product/OVERVIEW.md) | Product intent and current scope | active | product satire |
+| [product/OVERVIEW.md](product/OVERVIEW.md) | Product intent and current scope | active | product tone |
 | [features/presets-and-player/CONTEXT.md](features/presets-and-player/CONTEXT.md) | Fictional presets and signal inspection | active | feature presets player |
 | [features/wrapped/CONTEXT.md](features/wrapped/CONTEXT.md) | Wrapped playback and accessibility | active | feature playback |
 | [features/photo-analysis/CONTEXT.md](features/photo-analysis/CONTEXT.md) | Local photo preview and inference | active | feature mediapipe privacy |
@@ -38,7 +38,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [templates/TASK.md](templates/TASK.md) | Template for the single task record | active | template task workflow |
 | [CURRENT_TASK.md](CURRENT_TASK.md) | Single tracked task record | active | task workflow |
 | [runs/ACCEPTANCE.md](runs/ACCEPTANCE.md) | Observed check results and blockers | active | checks evidence |
-| [design/UI_GUIDE.md](design/UI_GUIDE.md) | Canonical interface and interaction guide | active | design ui accessibility satire |
+| [design/UI_GUIDE.md](design/UI_GUIDE.md) | Canonical interface and interaction guide | active | design ui accessibility tone |
 | [decisions/2026-12-12-browser-server-boundary.md](decisions/2026-12-12-browser-server-boundary.md) | Accepted browser/server data boundary | accepted | architecture privacy reports |
 
 ## Affected files

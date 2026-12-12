@@ -13,7 +13,7 @@ A run can be replayed as a short portrait story.
 
 ## Decision
 
-Keep playback in a client component with progress, keyboard and touch controls, and a satire headline on every slide.
+Keep playback in a client component with progress, keyboard and touch controls, and a deadpan headline on every slide.
 
 ## Consequences
 

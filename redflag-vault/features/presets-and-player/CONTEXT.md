@@ -13,7 +13,7 @@ The landing view starts with built-in fictional presets.
 
 ## Decision
 
-Build a versioned deterministic score from authored cue weights. Show a fictional marker adjacent to the percentage, and allow row inspection with one joke explanation per signal.
+Build a versioned deterministic score from authored cue weights, and allow row inspection with one deadpan explanation per signal.
 
 ## Consequences
 

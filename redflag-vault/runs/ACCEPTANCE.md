@@ -67,6 +67,11 @@ Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading
 
 Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
 
+### 2026-12-12 · Deadpan framing
+
+- A case-insensitive search for "satir" and "disclaimer" across SPEC.md and the active vault notes finds no remaining requirement for visible satire labels or disclaimers.
+- Every relative link in the edited notes resolves on disk. Documentation only, so lint, typecheck and build were not rerun.
+
 ## Affected files
 
 app/ and the vault

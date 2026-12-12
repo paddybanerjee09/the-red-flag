@@ -2,7 +2,14 @@
 
 ## Product
 
-The joke is that an absurd scoring system treats lighting, camera angle, expression, and pose as evidence. Every result must identify itself as satire even when shown alone. Real photo runs describe the photo. Fictional relationship verdicts belong exclusively to built-in fictional subjects.
+An overconfident scoring system plays on well-known dating stereotypes and shows how others might read the things in a person's photos. The copy stays deadpan and never labels itself as satire, a joke or a disclaimer; the joke lands on its own.
+
+Results come from two separate streams, shown as **Photo edition** and **Fictional storyline**:
+
+- **Photo edition** reads literal, visible features such as mirror selfies, gym settings, poses, camera angle, clothing, accessories and props. It turns them into themed cards and fixed photo-style scores. Real photo runs describe the photo.
+- **Fictional storyline** comes from scenario choices in the questionnaire and a seed. It produces the trait themes and the Cheater Index.
+
+The photo never feeds trait scores, the Cheater Index or the storyline seed. Facial geometry, body shape, skin tone, identity and demographic attributes never feed any score. Relationship verdicts come only from the fictional storyline.
 
 ## Cheater Wrapped onboarding
 
@@ -19,12 +26,12 @@ Show progress, support Back and reduced motion, and finish with an editable prof
 
 | Area | Requirements and acceptance |
 | --- | --- |
-| Presets | Show a two-column grid of built-in fictional subjects before upload. Each preset opens the result with “fictional” adjacent to the mock percentage. Identical preset cues and scoring version reproduce the same value. |
+| Presets | Show a two-column grid of built-in fictional subjects before upload. Identical preset cues and scoring version reproduce the same value. |
 | Player | Show the weighted signals in a selectable tracklist. Highlight the active row and show its explanation beside the list on desktop or below it on mobile. Verify keyboard, touch, independent scrolling, and long labels against the UI guide. |
-| Wrapped | Replay a brief portrait sequence for each completed run. Verify progress segments, one oversized number and short deadpan line per slide, visible controls, keyboard shortcuts, edge tap zones, instant reduced-motion cuts, and satire labels on each isolated slide. |
+| Wrapped | Replay a brief portrait sequence for each completed run. Verify progress segments, one oversized number and short deadpan line per slide, visible controls, keyboard shortcuts, edge tap zones, and instant reduced-motion cuts. |
 | Photo analysis | Preview and analyze locally with MediaPipe Face Landmarker for facial landmarks and expression cues and Pose Landmarker for visible posture such as shoulder alignment and body angle. Produce a labeled image gag such as “Suspicious Camera Angle” with explanations about the image. Identity matching and biometric profiles are out of scope. Verify that image and raw landmark arrays never enter network payloads and are released when the run is cleared or replaced. |
 | Reports | A server endpoint validates request and response shapes and calls OpenAI using a server-only key. Allowlist coarse cues and precomputed joke values. Exclude photos, raw landmarks, names, and user identifiers. The model phrases short deadpan lines. Application code computes all scores and weights. Presets and photo runs render a local fallback on generation failure. |
-| Screenshot context | Verify that a cropped result, slide, or signal row still reads as satire through a visible label or subtitle. Provide no share-card or poster export. Verify a one-click explanation from the bottom verdict bar. |
+| Sharing | Provide no share-card or poster export. Verify a one-click explanation from the bottom verdict bar. |
 
 ## Runtime states
 
