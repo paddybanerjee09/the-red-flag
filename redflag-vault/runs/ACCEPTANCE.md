@@ -72,6 +72,7 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - GitHub confirmed [#2](https://github.com/paddybanerjee09/theredflag/pull/2) merged into the intro branch at `ae0ef54` and [#1](https://github.com/paddybanerjee09/theredflag/pull/1) into main at `d12baa6`. The pending housekeeping draft #3 only proposes an idle record and index change.
 - Git identity, full fsck, authenticated repository access, fetch and npm ping passed. Local main matched origin/main. Sandbox DNS and Git metadata writes required approved commands outside the sandbox. GitHub reported main unprotected with no active branch rules. No hooks or protections changed.
 - Installed and locked Tasks Vision 1.4.0 match. All four public WASM runtime files match the package byte for byte. Both binaries validate. Model archive checks passed for six entries including five TFLite networks, ZIP CRCs and face geometry metadata.
+- Branch creation from main, first commit, push and [draft #4](https://github.com/paddybanerjee09/theredflag/pull/4) creation succeeded. Six asset tests passed with Node 24.18.
 
 ## Affected files
 
