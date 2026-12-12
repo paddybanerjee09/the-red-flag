@@ -1,3 +1,5 @@
+import { demo } from "./demo";
+
 // Cheater Wrapped content. Every result comes from a per-run seed, never from
 // the photos, so replaying a run shows the same story.
 
@@ -132,28 +134,46 @@ export function makeStory(seed: number, gender: string, into: string): Story {
   const band = (value: number, lines: [number, string][]) => lines.find(([limit]) => value < limit)![1];
   const percent = () => 1 + Math.floor(next() * 99);
 
-  const score = percent();
-  const caught = percent();
-  const lavender = percent();
-  const type = pick(types);
-  const spot = pick(spots);
+  const player = gender === "Male" ? "Playboy" : gender === "Female" ? "Playgirl" : "Player";
+  const fixed = (value: number | null, random: number) => value === null ? random : Math.max(0, Math.min(100, Math.round(value)));
+  // Draw every random value first so pinning one card doesn't change the rest.
+  const score = fixed(demo.score, percent());
+  const caught = fixed(demo.caught, percent());
+  const lavender = fixed(demo.lavender, percent());
+  const randomType = pick(types);
+  const randomSpot = pick(spots);
   const pool: { pronoun: Pronoun; title: string; line: string }[] = [
     ...(into === "Girls" ? [] : guys.map((item) => ({ ...item, pronoun: "he" as const }))),
     ...(into === "Guys" ? [] : girls.map((item) => ({ ...item, pronoun: "she" as const }))),
   ];
-  const partner = pick(pool);
-  const player = gender === "Male" ? "Playboy" : gender === "Female" ? "Playgirl" : "Player";
+  const randomPartner = pick(pool);
+  const randomExcuse = pick(excuses);
+
+  // Demo branch: fixed values from demo.ts win over the random draws.
+  const typeTitle = (item: { title: string }) => item.title.replace("{player}", player);
+  const knownType = types.find((item) => typeTitle(item) === demo.type);
+  const type = demo.type === null ? randomType
+    : { title: demo.type, line: demo.typeLine ?? knownType?.line ?? "" };
+  const spot = spots.find((item) => item.id === demo.spot) ?? randomSpot;
+  const everyone = [
+    ...pool,
+    ...guys.map((item) => ({ ...item, pronoun: "he" as const })),
+    ...girls.map((item) => ({ ...item, pronoun: "she" as const })),
+  ];
+  const knownPartner = everyone.find((item) => item.title === demo.partner);
+  const partner = demo.partner === null ? randomPartner
+    : { title: demo.partner, line: demo.partnerLine ?? knownPartner?.line ?? "", pronoun: knownPartner?.pronoun ?? randomPartner.pronoun };
   const she = partner.pronoun === "she";
 
   return {
     score,
-    scoreLine: band(score, scoreLines),
+    scoreLine: demo.scoreLine ?? band(score, scoreLines),
     caught,
-    caughtLine: band(caught, caughtLines),
+    caughtLine: demo.caughtLine ?? band(caught, caughtLines),
     lavender,
-    lavenderLine: band(lavender, lavenderLines),
-    excuse: pick(excuses).replace("{She}", she ? "She" : "He").replace("{her}", she ? "her" : "him"),
-    type: { title: type.title.replace("{player}", player), line: type.line },
+    lavenderLine: demo.lavenderLine ?? band(lavender, lavenderLines),
+    excuse: (demo.excuse ?? randomExcuse).replace("{She}", she ? "She" : "He").replace("{her}", she ? "her" : "him"),
+    type: { title: typeTitle(type), line: type.line },
     spot,
     partner: { title: partner.title, line: partner.line },
   };
