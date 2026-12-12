@@ -1,6 +1,6 @@
 ---
 id: note-template
-date: 2026-12-12
+date: {{date}}
 status: active
 tags: [template, notes, decisions]
 ---

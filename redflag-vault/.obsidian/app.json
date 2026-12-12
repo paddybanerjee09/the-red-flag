@@ -1,0 +1,11 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "current",
+  "userIgnoreFilters": [
+    "archive/"
+  ],
+  "showUnsupportedFiles": false,
+  "propertiesInDocument": "visible"
+}

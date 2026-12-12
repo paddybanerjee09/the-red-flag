@@ -67,6 +67,12 @@ Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading
 
 Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
 
+### 2026-12-12 · Obsidian vault setup
+
+- All three `.obsidian` JSON files parse. `git check-ignore` confirms that workspace.json is ignored and the shared settings files are tracked.
+- Every relative link in the vault resolves on disk. Links that leave the vault are expected to appear unresolved inside Obsidian.
+- The branch was not pushed. GitHub reports pull-only permission for DavidJed-Sch, and main has no branch protection.
+
 ## Affected files
 
 app/ and the vault

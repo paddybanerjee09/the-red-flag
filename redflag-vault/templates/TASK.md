@@ -1,6 +1,6 @@
 ---
 id: task-template
-date: 2026-12-12
+date: {{date}}
 status: active
 tags: [template, task, workflow]
 ---
