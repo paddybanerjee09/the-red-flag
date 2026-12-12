@@ -101,7 +101,7 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
     {
       id: "spot", label: "Cheat where",
       value: story.spot.place,
-      line: `${story.spot.time}. Alibi: ${story.spot.alibi}. ${story.spot.line}`,
+      line: `${story.spot.time.replace(/\.$/, "")}. Alibi: ${story.spot.alibi}. ${story.spot.line}`,
     },
     { id: "partner", label: "Cheating with", value: story.partner.title, line: story.partner.line },
   ];
