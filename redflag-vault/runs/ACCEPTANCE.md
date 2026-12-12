@@ -143,6 +143,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - In Chrome at 390 x 844, submitted two synthetic graphics with a synthetic profile. Both MediaPipe models loaded. Two live Gemini image calls and one final report succeeded. The displayed score matched the report. Checked all ten cards, previous navigation, Premium, the seven-result list, both photo thumbnails and all three PNG preview sizes. No external sharing or personal photos were used.
 - At 1440 x 900, replay reused the score without another request. Changing attraction required new consent. Starting over cleared the profile. At 1024 x 768, simulated a failed second photo, malformed report and cancellation. None opened Wrapped.
 - GitHub reported no main protection or effective rules during verification. Require PR review before merging.
+- GitHub confirmed [PR #8](https://github.com/paddybanerjee09/theredflag/pull/8) merged into main at `c583a28` after approval of `8f1bd4f`. Verified the merged tree matched the tested build and local main matched the remote. The task record on main was `wrapped-integration` at revision 30.
 
 ## Affected files
 
