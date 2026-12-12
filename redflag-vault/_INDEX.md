@@ -30,6 +30,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [features/presets-and-player/CONTEXT.md](features/presets-and-player/CONTEXT.md) | Fictional presets and signal inspection | active | feature presets player |
 | [features/wrapped/CONTEXT.md](features/wrapped/CONTEXT.md) | Wrapped playback and accessibility | active | feature playback |
 | [features/wrapped/HANDOFF.md](features/wrapped/HANDOFF.md) | Handoff for the Wrapped end cards in PR #8 | active | feature wrapped handoff |
+| [wrap_category.md](wrap_category.md) | Team list of Wrapped categories and archetypes | active | wrapped content |
 | [features/photo-analysis/CONTEXT.md](features/photo-analysis/CONTEXT.md) | Local photo preview and inference | active | feature mediapipe privacy |
 | [features/report-generation/CONTEXT.md](features/report-generation/CONTEXT.md) | Server report phrasing and local fallback | active | feature openai validation |
 | [workflows/GIT_WORKFLOW.md](workflows/GIT_WORKFLOW.md) | Branch, commit, review, and merge workflow | active | git review workflow |

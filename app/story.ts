@@ -163,5 +163,9 @@ export function makeStory(seed: number, gender: string, into: string): Story {
 export const premium = [
   { id: "physiology", title: "Physiological test results", teaser: "Unlock physiological tests for accurate results." },
   { id: "couple", title: "Couple relationship prediction", teaser: "Where this is really heading." },
+  { id: "fish", title: "How many fish are in their sea", teaser: "Everyone else in the group chat." },
+  { id: "feature", title: "What kind of feature", teaser: "The one thing that gives it away." },
+  { id: "howcaught", title: "How they’ll get caught", teaser: "The exact slip-up, in order." },
+  { id: "sticky", title: "Sticky situation", teaser: "The moment it all goes wrong." },
   { id: "apps", title: "Hinge & dating app extension", teaser: "Red Flag results on Hinge and other dating apps." },
 ];

@@ -9,7 +9,7 @@ tags: [feature, wrapped, handoff]
 
 ## Context
 
-Branch `claude/end-cards` (draft PR #8) adds the Cheater Wrapped cards, a tap-to-reveal full-screen player, an end screen and a share card. The content uses the team's idea lists and can still change. The rules that outlast this PR are in the [Wrapped note](CONTEXT.md). This note covers what was built and what is still open.
+Branch `claude/end-cards` (draft PR #8) adds the Cheater Wrapped cards, a tap-to-reveal full-screen player, an end screen and a share card. The content follows the team's list in [wrap_category.md](../../wrap_category.md) and can still change. The rules that outlast this PR are in the [Wrapped note](CONTEXT.md). This note covers what was built and what is still open.
 
 ## Decision
 
@@ -21,7 +21,7 @@ Branch `claude/end-cards` (draft PR #8) adds the Cheater Wrapped cards, a tap-to
 4. **Full screen.** Cards fill the window on every device. Landscape screens put the question on the left and the reveal on the right; portrait screens stack them. A card scrolls only when its content is taller than the screen, which so far happens only for the summary at 320×568 and 844×390.
 5. **End screen.** Opened from the last card. It shows both scores, a numbered list of every result, the locked Premium rows and the profile, with Replay, Edit profile and Start over.
 6. **Share card.** Drawn on a canvas in the tab in Story (9:16), Portrait (4:5) or Square (1:1). The name is shown by default and the photo is opt-in. Share and Copy link point to the site, never to a page of results.
-7. **Premium.** Physiological tests, couple prediction and the Hinge extension each show their label over blurred placeholder bars. Unlock only says "Premium is coming soon."
+7. **Premium.** Seven locked rows, each a label over blurred placeholder bars: physiological tests, couple prediction, how many fish are in their sea, what kind of feature, how they'll get caught, sticky situation, and the Hinge extension. Unlock only says "Premium is coming soon."
 
 ### Where it lives
 
@@ -42,7 +42,7 @@ To change content, edit the pools in `app/story.ts`. Each card is one entry in t
 
 - **Renamed archetypes:** "crystal bitch" became The Crystal Girl, "lababdu" The Labubu Guy, "disord mod" The Discord Mod and "Matcha dubai influencer" The Dubai Matcha Influencer.
 - **Results per run:** results are random for each run and stay fixed only through Replay and profile edits. They could be made stable per name instead.
-- **Premium:** no payment flow exists yet.
+- **Premium:** no payment flow exists yet. The Hinge extension row came from the first list and is missing from `wrap_category.md`; keep it or drop it. "What kinda feature" is shown as "What kind of feature" until its meaning is clear.
 
 ### Before merge
 
