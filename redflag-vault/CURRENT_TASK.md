@@ -10,7 +10,7 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: intro-home
-- Revision: 6
+- Revision: 7
 - Owner: Codex
 - Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
 - Scope: Design guide, homepage, animated questionnaire and optional local portrait.
@@ -20,13 +20,13 @@ tags: [task, workflow]
 
 - Base branch: main (`ba0a01c`)
 - Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
-- PR: Homepage prerequisite [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1). Onboarding draft pending.
+- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
 
 ## Consequences
 
-- Checks: Verified the supplied design bible and added responsive acceptance criteria. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
 - Blockers: None for draft review.
-- Next action: Implement and verify the homepage and questionnaire at phone and desktop widths.
+- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
 
 ## Affected files
 

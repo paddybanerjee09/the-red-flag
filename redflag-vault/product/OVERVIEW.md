@@ -17,7 +17,7 @@ Use fictional verdicts for built-in characters and image-only jokes for real upl
 
 ## Consequences
 
-The introductory home page presents the logo, “Don't get your hopes up.” and the dating-filter joke. The question button stays disabled. Interactive features are specified in [SPEC.md](../../SPEC.md).
+The name card launches an animated questionnaire. The user can personalize their own or another subject’s Cheater Wrapped profile and edit it before starting over. The portrait is optional. See [SPEC.md](../../SPEC.md) for subsequent work.
 
 ## Affected files
 

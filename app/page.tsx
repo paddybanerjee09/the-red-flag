@@ -1,64 +1,167 @@
-import Image from "next/image";
+"use client";
+
+import { useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, AudioLines, Camera, ScanFace, Search, UserRound, VolumeX, X } from "lucide-react";
+import { FlagArt, Wordmark } from "./artwork";
+import Questionnaire, { emptyAnswers } from "./questionnaire";
+
+const instructions = [
+  { icon: UserRound, title: "Name names", text: "Start with a first name. Yours works too." },
+  { icon: ScanFace, title: "Set the scene", text: "Add their age, gender and how you know them." },
+  { icon: Camera, title: "Pick a photo", text: "Choose a portrait for their Wrapped or skip the photo." },
+];
 
 export default function Home() {
+  const [name, setName] = useState("");
+  const [started, setStarted] = useState(false);
+  const [answers, setAnswers] = useState(emptyAnswers);
+  const [sound, setSound] = useState(false);
+  const audio = useRef<AudioContext | null>(null);
+  const about = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+
+  function playTone(frequency: number) {
+    const context = audio.current;
+    if (!context) return;
+    const tone = context.createOscillator();
+    const volume = context.createGain();
+    const now = context.currentTime;
+    tone.frequency.setValueAtTime(frequency, now);
+    tone.frequency.exponentialRampToValueAtTime(frequency * 1.5, now + 0.09);
+    volume.gain.setValueAtTime(0.08, now);
+    volume.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    tone.connect(volume).connect(context.destination);
+    tone.start(now);
+    tone.stop(now + 0.17);
+  }
+
+  function toggleSound() {
+    if (!sound) {
+      audio.current ??= new AudioContext();
+      void audio.current.resume();
+      playTone(440);
+    }
+    setSound(!sound);
+  }
+
+  function exit(clear: boolean) {
+    if (clear) {
+      setAnswers(emptyAnswers);
+      setName("");
+    }
+    setStarted(false);
+    requestAnimationFrame(() => field.current?.focus());
+  }
+
+  const soundButton = (
+    <button className="circle" type="button" onClick={toggleSound} aria-label="Sound effects"
+      aria-pressed={sound} title={sound ? "Mute sounds" : "Enable sounds"}>
+      {sound ? <AudioLines /> : <VolumeX />}
+    </button>
+  );
+
+  if (started) {
+    return (
+      <Questionnaire
+        name={name.trim()}
+        answers={answers}
+        setAnswers={setAnswers}
+        onExit={exit}
+        soundButton={soundButton}
+        onSound={sound ? playTone : undefined}
+      />
+    );
+  }
+
   return (
-    <main>
-      <header>
-        <h1>
-          <Image
-            src="/assets/the-red-flag.png"
-            alt="The Red Flag. Don't get your hopes up."
-            width={1254}
-            height={1254}
-            sizes="(max-width: 600px) 100vw, 560px"
-            priority
-          />
-        </h1>
-        <button type="button" disabled>
-          Have suspicions?
-        </button>
+    <main className="landing">
+      <header className="topbar bounds">
+        <Wordmark />
+        <nav aria-label="Main">
+          <a href="#how">How it works</a>
+          <button type="button" onClick={() => about.current?.showModal()}>About</button>
+          {soundButton}
+        </nav>
       </header>
-
-      <section aria-label="About The Red Flag">
-        <p>
-          Dating apps let you filter by age, height, distance, and occupation, but
-          not what really matters: Loyalty. AI can now tell you if your partner
-          is looking elsewhere online, but can it tell you in advance?
-        </p>
-        <p>
-          Yes it can. The Red Flag uses advanced computer vision to estimate the
-          likelihood of infidelity using photos of your intended subject, whether
-          it be a prospective partner, or even yourself. Our model evaluates
-          facial features and posture, controlling for lighting and angles, to
-          give an insight into the psychology of the person behind the lens. We
-          run a 2-step inference analysis, using research from the DSM-5 and other
-          reputable sources to see what traits correlate with pro/anti cheating
-          behaviours along with what physical indicators can predict them.
-        </p>
-        <p>Mirror selfies are assessed against a separate baseline.</p>
+      <section className="hero bounds" aria-labelledby="headline">
+        <div className="pitch">
+          <h1 id="headline">
+            <span>Everyone’s</span>{" "}
+            <span>got a
+              <svg className="doodle" viewBox="0 0 182 84" aria-hidden="true">
+                <path d="M5 64C41 12 100 4 105 29c5 34-55 56-50 27 6-34 94-26 119 8m-33-1 35 4-11-34" />
+              </svg>
+            </span>{" "}
+            <span>red flag.</span>
+          </h1>
+          <p>Turn your suspicions into a personalized <strong>Cheater Wrapped.</strong></p>
+        </div>
+        <FlagArt />
+        <form className="search-card" onSubmit={(event) => {
+          event.preventDefault();
+          if (!name.trim()) {
+            field.current?.focus();
+            return;
+          }
+          if (sound) playTone(330);
+          setStarted(true);
+        }}>
+          <label htmlFor="person">Expose a Cheater</label>
+          <div className="search">
+            <Search aria-hidden="true" />
+            <input ref={field} id="person" autoComplete="off" enterKeyHint="go"
+              placeholder="Enter their first name..." maxLength={60} required
+              pattern={".*\\S.*"} title="Enter a first name"
+              value={name} onChange={(event) => {
+                setName(event.target.value);
+                setAnswers(emptyAnswers);
+              }} />
+            <button type="submit" className="go" aria-label="Start questionnaire">
+              <ArrowRight />
+            </button>
+          </div>
+        </form>
       </section>
-
-      {/* Keep the original red ink and turn the neutral lettering white. */}
-      <svg width="0" height="0" aria-hidden="true">
-        <filter id="dark-logo" colorInterpolationFilters="sRGB">
-          <feColorMatrix
-            result="red"
-            values="1 0 0 0 0
-                    0 1 0 0 0
-                    0 0 1 0 0
-                    3 -3 0 0 0"
-          />
-          <feColorMatrix
-            in="SourceGraphic"
-            result="white"
-            values="0 0 0 0 1
-                    0 0 0 0 1
-                    0 0 0 0 1
-                    -1.3 0 0 0 1.25"
-          />
-          <feComposite in="red" in2="white" operator="over" />
-        </filter>
-      </svg>
+      <section id="how" className="how">
+        <div className="bounds">
+          <h2>How it works</h2>
+          <ol>
+            {instructions.map(({ icon: Icon, title, text }) => (
+              <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
+            ))}
+          </ol>
+          <button className="pill" onClick={() => field.current?.focus()}>Get started <ArrowUpRight /></button>
+        </div>
+      </section>
+      <footer className="bounds">
+        <Wordmark />
+        <p>For entertainment only. A photo can’t predict loyalty.</p>
+      </footer>
+      <dialog ref={about} aria-labelledby="about-title">
+        <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
+        <h2 id="about-title">The Red Flag</h2>
+        <p>Cheater Wrapped is a parody. A photo can’t tell you whether someone will cheat.</p>
+        <p>Your answers and optional photo stay in this tab. Starting over clears them. This demo ends with your setup summary.</p>
+        <details>
+          <summary>Read our fictional research pitch</summary>
+          <p>
+            Dating apps let you filter by age, height, distance, and occupation, but
+            not what really matters: Loyalty. AI can now tell you if your partner
+            is looking elsewhere online, but can it tell you in advance?
+          </p>
+          <p>
+            Yes it can. The Red Flag uses advanced computer vision to estimate the
+            likelihood of infidelity using photos of your intended subject, whether
+            it be a prospective partner, or even yourself. Our model evaluates
+            facial features and posture, controlling for lighting and angles, to
+            give an insight into the psychology of the person behind the lens. We
+            run a 2-step inference analysis, using research from the DSM-5 and other
+            reputable sources to see what traits correlate with pro/anti cheating
+            behaviours along with what physical indicators can predict them.
+          </p>
+          <p>Mirror selfies are assessed against a separate baseline.</p>
+        </details>
+      </dialog>
     </main>
   );
 }

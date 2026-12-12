@@ -4,9 +4,16 @@
 
 The joke is that an absurd scoring system treats lighting, camera angle, expression, and pose as evidence. Every result must identify itself as satire even when shown alone. Real photo runs describe the photo. Fictional relationship verdicts belong exclusively to built-in fictional subjects.
 
-## Introductory home page
+## Cheater Wrapped onboarding
 
-Open with the dark-mode logo and “Don't get your hopes up.” Show just the red word “Red” and flag in the browser tab. A red “Have suspicions?” button stays disabled. The introduction connects dating filters to loyalty and delivers the computer vision premise in a deadpan research tone. This page performs no analysis.
+Use a split desktop hero and a stacked phone layout. The “Expose a Cheater” card starts the questionnaire with a first name via Enter or the arrow. Keep the original satirical introduction in About.
+
+1. Ask for age in whole years.
+2. Offer Male, Female and Other with he/him, she/her and they/them respectively.
+3. Show a reaction for the selected relationship. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
+4. Accept an optional local portrait via file picker or drop. Allow preview, replacement, removal and skipping.
+
+Show progress, support Back and reduced motion, and finish with an editable profile. Changing the name, exiting or starting over clears prior answers. Playback and analysis are future work.
 
 ## Subsequent feature work and acceptance criteria
 

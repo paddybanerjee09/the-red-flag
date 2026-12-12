@@ -48,6 +48,13 @@ Player, Wrapped, MediaPipe, and OpenAI checks remain planned.
 
 The canonical guide retains all 22 supplied sections. Section 5.4 adds responsive criteria for the desktop split layout, mobile flow, tablet widths, zoom and touch. The guide passed `git diff --check`.
 
+### 2026-12-12 · Cheater Wrapped onboarding
+
+- Passed `npm run lint`, `npm run build` and `npm run typecheck` on the redesigned app.
+- Chrome exercised the homepage at 320, 390, 720, 768, 844, 1024, 1440 and 1920 CSS px. Checked a landscape viewport, keyboard navigation, reduced motion, long names and an emulated phone touch walkthrough.
+- Verified name and age validation, all seven relationship reactions, all three gender mappings, second-person wording, Back, summary edits, exit and reset.
+- Tested corrupt file recovery, file chooser, drop replacement, preview URL revocation, removal and skipping with synthetic inputs. Observed no HTTP requests during portrait selection through profile review.
+
 ## Affected files
 
 app/ and the vault

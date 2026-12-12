@@ -9,11 +9,11 @@ tags: [architecture, nextjs, privacy]
 
 ## Context
 
-Use the Next.js App Router and TypeScript. The introduction is a server component with a static tab icon and a dark treatment of the supplied PNG. It loads no vision models.
+Use the Next.js App Router and TypeScript. The prerendered homepage hydrates an interactive questionnaire. The browser holds answers and the optional portrait in React state for the active run.
 
 ## Decision
 
-Future client components own preview, MediaPipe inference, Player interaction, Wrapped playback, and deterministic scoring. Load inference assets only when needed. The browser sends only validated coarse cue enums and precomputed joke values to the report endpoint. The server owns OpenAI access, request and response validation, and the server-only OPENAI_API_KEY.
+The photo picker decodes local files and creates temporary preview URLs. Future client components own MediaPipe inference, Player interaction, Wrapped playback, and deterministic scoring. Load inference assets only when needed. The browser sends only validated coarse cue enums and precomputed joke values to the report endpoint. The server owns OpenAI access, request and response validation, and the server-only OPENAI_API_KEY.
 
 ## Consequences
 
