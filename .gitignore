@@ -9,3 +9,10 @@ next-env.d.ts
 *.pem
 *.key
 npm-debug.log*
+
+# Obsidian: share vault settings, keep per-user state local
+redflag-vault/.obsidian/*
+!redflag-vault/.obsidian/app.json
+!redflag-vault/.obsidian/core-plugins.json
+!redflag-vault/.obsidian/templates.json
+redflag-vault/.trash/
