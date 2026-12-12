@@ -9,7 +9,7 @@ export function Portrait({ file }: { file: File }) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  // User-selected images stay in the browser, outside Next's image optimizer.
+  // Previews use local object URLs, outside Next's image optimizer.
   // eslint-disable-next-line @next/next/no-img-element
   return <img ref={image} alt="Selected portrait" />;
 }
@@ -17,7 +17,7 @@ export function Portrait({ file }: { file: File }) {
 const limit = 5;
 
 async function readable(file: File) {
-  if (!/^image\/(png|jpeg|webp|avif)$/i.test(file.type)) return false;
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) return false;
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -34,10 +34,9 @@ async function readable(file: File) {
 type PhotoPickerProps = {
   files: File[];
   onChange: (files: File[]) => void;
-  subject: string;
 };
 
-export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
+export function PhotoPicker({ files, onChange }: PhotoPickerProps) {
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
   const [dragging, setDragging] = useState(false);
@@ -61,7 +60,7 @@ export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
       const valid = await readable(file);
       if (!pending.current) return;
       if (!valid) {
-        setError("Some files couldn’t open. Choose JPG, PNG, WebP or AVIF photos.");
+        setError("Choose a still JPG, PNG or WebP up to 8 MB.");
       } else if (replace === undefined) {
         next.push(file);
       } else {
@@ -75,9 +74,9 @@ export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
 
   return (
     <>
-      <p className="hint">Upload one to five clear photos of the same person. A variety of <strong>poses and angles</strong> can help with the prediction. Include a clear view of their face and outfit.</p>
+      <p className="hint">Choose up to five photos. Each gets its own style cards.</p>
       <div className="privacy">
-        <span>For {subject} Wrapped. Photos stay in this tab.</span>
+        <span>Still JPG, PNG or WebP · 8 MB and 16 MP each</span>
         <strong aria-live="polite">{files.length}/5</strong>
       </div>
       <div className="gallery">
@@ -88,7 +87,7 @@ export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
               <label title="Replace photo">
                 <RefreshCw size={17} />
                 <input type="file" disabled={checking} aria-label={"Replace photo " + (index + 1)}
-                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={(event) => {
                     void choose(Array.from(event.target.files ?? []), index);
                     event.target.value = "";
@@ -121,14 +120,14 @@ export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
           <small>{dragging ? "Drop here" : "or drag and drop here"}</small>
         </button>
       )}
-      <input hidden multiple ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+      <input hidden multiple ref={input} type="file" accept="image/jpeg,image/png,image/webp"
         onChange={(event) => {
           void choose(Array.from(event.target.files ?? []));
           event.target.value = "";
         }} />
       {error && <p role="alert">{error}</p>}
       <button className="pill next" type="submit" disabled={checking || !files.length}>
-        {checking ? "Opening photos…" : "Continue"}
+        {checking ? "Opening photos…" : "Analyze photos"}
       </button>
     </>
   );

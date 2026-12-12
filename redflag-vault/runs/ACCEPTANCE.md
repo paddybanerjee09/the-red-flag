@@ -71,6 +71,14 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 
 The five calibration tests and seven service integration tests passed with harmless fixtures and a mock destination. The service tests cover both pinned assets, reviewed fallback, invalid inputs, disabled uploads, consent, blocked and uncertain verdicts, timeout, retry, exact artifact binding, metadata removal, hostile text, refusal and session limits. Six decoder and verdict tests passed in isolation. No live API key, evaluated safety provider or public upload authorization was present.
 
+### 2026-12-12 · Onboarding and independent Wrapped
+
+- All 21 tests passed, including every story path with three seeds. ESLint passed. The initial typecheck found stale generated routes from the vision lab. The production build refreshed them, passed and included the demo files and isolated decoder. A subsequent typecheck passed.
+- The local production server reported both upload and live vision capabilities off. Each reviewed ID returned the expected card labels. Forged approval, unknown IDs and a direct image request returned 422.
+- Browser checks at 320, 390, 1024 and 1280 CSS pixels covered image selection, replacement, review, editing, keyboard playback, replay, summary, square poster preview, reset and skipping. With choices held constant, the fictional score remained 53 after dropping the two cat-photo cards. No browser errors appeared in that run.
+- A temporary loopback fixture simulated slow safety and analysis responses, a rejection and an unavailable service. Verified neutral rejection without a preview, replacement, cancellation and a story-only finish. External sharing and live OpenAI accuracy were not exercised.
+- [Draft #7](https://github.com/paddybanerjee09/theredflag/pull/7) targets main at d12baa6. GitHub reported main unprotected and no active rules. Require PR review before merging. The older drafts overlap in memory and should be reconciled separately.
+
 ## Affected files
 
 app/ and the vault

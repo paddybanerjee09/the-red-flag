@@ -1,39 +1,21 @@
 # The Red Flag specification
 
-## Product
+## Onboarding
 
-The joke is that an absurd scoring system treats lighting, camera angle, expression, and pose as evidence. Every result must identify itself as satire even when shown alone. Real photo runs describe the photo. Fictional relationship verdicts belong exclusively to built-in fictional subjects.
+Enter a fictional character’s name. Ask age, gender and relationship, keeping the existing animated replies, sound toggle and back navigation. Offer an optional photo edition at question four. On confirmation, show visual observations immediately before the editable profile. The story-only path needs no photo, account or external service.
 
-## Cheater Wrapped onboarding
+## Photo edition
 
-Use a split desktop hero and a stacked phone layout. The “Expose a Cheater” card starts the questionnaire with a first name via Enter or the arrow. Present the research pitch in How it works. Keep the public copy deadpan.
+Use reviewed synthetic demos by default. Verify the selected server-owned file against its known digest. Never accept client-provided URLs. Without a key, present labeled reviewed observations. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
 
-1. Ask for age in whole years.
-2. Offer Male, Female and Other with he/him, she/her and they/them respectively.
-3. After Continue, show the selection and an animated response on a separate screen. Leave Talking Stage/Situationship silent. Self switches subsequent references to second person.
-4. Require one to five valid local photos via file picker or drop. Allow preview, replacement and removal.
+Keep arbitrary uploads disabled until the [safety gates](redflag-vault/features/photo-analysis/CONTEXT.md) are provisioned. Check consent before file selection. Support one to five still photos in the provisioned picker. Show validation, safety and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or a story without photos. No automatic retry.
 
-Show progress, support Back and reduced motion, and finish with an editable profile. Changing the name, exiting or starting over clears prior answers. Playback and analysis are future work.
+## Fictional storyline
 
-## Subsequent feature work and acceptance criteria
+Choose the setting, reaction and next move for a fictional date. The setting changes the second prompt. Only those choices and an independently generated random seed set game points and story text. Changing a photo cannot change the game. Changing choices cannot affect observations.
 
-| Area | Requirements and acceptance |
-| --- | --- |
-| Presets | Show a two-column grid of built-in fictional subjects before upload. Each preset opens the result with “fictional” adjacent to the mock percentage. Identical preset cues and scoring version reproduce the same value. |
-| Player | Show the weighted signals in a selectable tracklist. Highlight the active row and show its explanation beside the list on desktop or below it on mobile. Verify keyboard, touch, independent scrolling, and long labels against the UI guide. |
-| Wrapped | Replay a brief portrait sequence for each completed run. Verify progress segments, one oversized number and short deadpan line per slide, visible controls, keyboard shortcuts, edge tap zones, instant reduced-motion cuts, and satire labels on each isolated slide. |
-| Photo analysis | Preview and analyze locally with MediaPipe Face Landmarker for facial landmarks and expression cues and Pose Landmarker for visible posture such as shoulder alignment and body angle. Produce a labeled image gag such as “Suspicious Camera Angle” with explanations about the image. Identity matching and biometric profiles are out of scope. Verify that image and raw landmark arrays never enter network payloads and are released when the run is cleared or replaced. |
-| Reports | A server endpoint validates request and response shapes and calls OpenAI using a server-only key. Allowlist coarse cues and precomputed joke values. Exclude photos, raw landmarks, names, and user identifiers. The model phrases short deadpan lines. Application code computes all scores and weights. Presets and photo runs render a local fallback on generation failure. |
-| Screenshot context | Verify that a cropped result, slide, or signal row still reads as satire through a visible label or subtitle. Provide no share-card or poster export. Verify a one-click explanation from the bottom verdict bar. |
+## Playback and export
 
-## Runtime states
+Keep the two editions visibly distinct on slides, in the static summary and in PNG exports. Use manual controls, arrows and swipe navigation. Respect reduced motion. Allow replay, poster preview, sharing and reset. Exclude names and source photos from exports. Keep all answers in memory and discard stale work on cancellation.
 
-| State | Expected behavior |
-| --- | --- |
-| Empty | Offer fictional presets first and an upload entry point below. |
-| Loading | Show local analysis or report progress, and keep clear or replace available. Ignore completions from superseded runs. |
-| Unsupported image | Explain the issue and let the user choose another photo. |
-| Missing landmarks | Explain which cue could not be read and omit unavailable signals. If no cues are usable, ask for another image without producing a value. |
-| Report error | Keep the result available and display the local fallback with a short status. |
-
-Follow the [canonical UI guide](redflag-vault/design/UI_GUIDE.md) and [system boundary](redflag-vault/architecture/SYSTEM.md). See [acceptance evidence](redflag-vault/runs/ACCEPTANCE.md) for what currently runs.
+See the [UI guide](redflag-vault/design/UI_GUIDE.md), [system boundary](redflag-vault/architecture/SYSTEM.md) and [acceptance evidence](redflag-vault/runs/ACCEPTANCE.md).

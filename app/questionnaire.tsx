@@ -4,7 +4,8 @@ import {
   Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, X,
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
-import { PhotoPicker, Portrait } from "./portrait";
+import PhotoStep, { type PhotoResult } from "./PhotoStep";
+import Wrapped from "./Wrapped";
 
 const genders = [
   { label: "Male", icon: Mars, pronouns: "he/him" },
@@ -26,11 +27,11 @@ type Answers = {
   age: string;
   gender: string;
   relationship: string;
-  photos: File[];
+  photo?: PhotoResult;
 };
 
 export const emptyAnswers: Answers = {
-  age: "", gender: "", relationship: "", photos: [],
+  age: "", gender: "", relationship: "",
 };
 
 type Props = {
@@ -47,8 +48,9 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const [step, setStep] = useState(1);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
+  const [seed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0]);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { age, gender, relationship, photos } = answers;
+  const { age, gender, relationship, photo } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
@@ -77,7 +79,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     <>How old {self ? "are" : "is"} <em>{subject}?</em></>,
     <>What is <em>{possessive}</em> gender?</>,
     <>What is your relationship with <em>{name}?</em></>,
-    <>Upload <em>photos</em></>,
+    null,
     <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
   ];
 
@@ -85,8 +87,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["Age", Number(age)],
     ["Gender", gender + " · " + pronouns],
     ["Relationship", self ? "You" : relationship],
-    ["Photos", <span className="thumbnails" key="photos">{photos.map((file, index) => <Portrait key={index} file={file} />)}</span>],
+    ["Photo edition", photo?.label ?? "Skipped"],
   ] as const;
+
+  if (step === 6) return (
+    <Wrapped name={name} seed={seed} photoCards={photo?.cards ?? []}
+      onBack={() => move(5)} onExit={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
+  );
 
   return (
     <main className="onboarding" data-step={step} data-back={backwards}>
@@ -110,12 +117,23 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
             move(editing ? 5 : 4);
             setEditing(undefined);
           }} />
+      ) : step === 4 ? (
+        <PhotoStep previous={photo} onSound={onSound}
+          onBack={() => {
+            move(editing ? 5 : 3);
+            setEditing(undefined);
+          }}
+          onDone={result => {
+            setAnswers({ ...answers, photo: result });
+            move(5);
+            setEditing(undefined);
+          }} />
       ) : (
         <section key={step} className="question bounds">
           <StepArt step={step} />
           <form className="panel" onSubmit={(event) => {
             event.preventDefault();
-            if (step === 5 || (step === 4 && !photos.length)) return;
+            if (step === 5) return;
             if (step === 3 && reply) {
               setResponding(true);
               onSound?.(310);
@@ -150,11 +168,9 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 ))}
               </div>
             )}
-            {step === 4 && <PhotoPicker files={photos} subject={possessive}
-              onChange={(photos) => setAnswers({ ...answers, photos })} />}
             {step === 5 && (
               <>
-                <p className="hint">Setup complete. Your answers stay in this tab.</p>
+                <p className="hint">Next, write a fictional date in three scenes. Only your scene choices and a random bonus shape the story score.</p>
                 <div className="summary">
                   {summary.map(([label, value], index) => (
                     <button type="button" key={label} onClick={() => {
@@ -165,7 +181,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" onClick={() => onExit(true)}>Start over</button>
+                <button className="pill next" type="button" onClick={() => move(6)}>Start the story <ArrowRight size={20} /></button>
+                <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}
             {step < 4 && (

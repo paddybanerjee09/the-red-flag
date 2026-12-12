@@ -9,16 +9,16 @@ tags: [product, satire]
 
 ## Context
 
-The app parodies confident claims about relationships made from photos.
+The game parodies confident conclusions drawn from photographs.
 
 ## Decision
 
-Use fictional verdicts for built-in characters and image-only jokes for real uploads. Put satire in result labels, headlines, and signal subtitles.
+The optional photo edition describes only what is visible. A fictional character’s choices and an independent seed generate a separate comedy storyline.
 
 ## Consequences
 
-The name card launches an animated questionnaire. The user can personalize their own or another subject’s Cheater Wrapped profile and edit it before starting over. The portrait is required. See [SPEC.md](../../SPEC.md) for subsequent work.
+Onboarding proceeds to an editable profile, three scenes, Wrapped, summary and poster export. No photo or live model is needed to play.
 
 ## Affected files
 
-app/page.tsx and SPEC.md
+app/page.tsx and [specification](../../SPEC.md)

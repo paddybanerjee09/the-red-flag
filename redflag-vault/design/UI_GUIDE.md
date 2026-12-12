@@ -417,7 +417,7 @@ Do not use it between every ordinary questionnaire question.
 
 The primary user journey:
 
-Landing page → Start → Introduction → Questionnaire → Required portrait → Intermission → Wrapped → Summary → Share or replay.
+Landing page → Start → Introduction → Questionnaire → Optional photo review → Fictional scenes → Wrapped → Summary → Share or replay.
 
 Recommended routes:
 
@@ -566,7 +566,7 @@ Suggested headline:
 
 **Let's make this personal.**
 
-Collect the first name on the homepage and require a photo to finish onboarding.
+Collect a fictional first name on the homepage and offer an optional photo edition after the relationship reply.
 
 ## 9.1 Portrait interface
 
@@ -589,9 +589,9 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Cheater Wrapped requires one to five valid local photos after the relationship reply.
+Show reviewed demos and a skip action. Only offer personal selection when the server has the required safety controls. Review visible details before the editable profile.
 
-Prefer processing the portrait locally and using it only in the user's personalized visual compositions.
+Disclose external processing before submission. Keep Photo edition and Fictional storyline labels visible through playback and export.
 
 Do not use facial geometry, body posture, perceived attractiveness or other physical characteristics to assign behavioural or personality judgments.
 

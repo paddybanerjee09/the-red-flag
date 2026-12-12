@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, AudioLines, Camera, ScanFace, Search, UserRound, VolumeX, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, AudioLines, Camera, Clapperboard, Search, UserRound, VolumeX, X } from "lucide-react";
 import { FlagArt, Wordmark } from "./artwork";
 import Questionnaire, { emptyAnswers } from "./questionnaire";
 
 const instructions = [
-  { icon: UserRound, title: "Name names", text: "Start with a first name. Yours works too." },
-  { icon: ScanFace, title: "Set the scene", text: "Add their age, gender and how you know them." },
-  { icon: Camera, title: "Pick your photos", text: "Upload one to five clear photos from different angles." },
+  { icon: UserRound, title: "Cast the lead", text: "Give your fictional character a first name." },
+  { icon: Clapperboard, title: "Set the scene", text: "Build a profile, then pick what happens on the date." },
+  { icon: Camera, title: "Try a photo card", text: "Pick a demo photo or skip straight to the story." },
 ];
 
 export default function Home() {
@@ -92,7 +92,7 @@ export default function Home() {
             </span>{" "}
             <span>red flag.</span>
           </h1>
-          <p>Turn your suspicions into a personalized <strong>Cheater Wrapped.</strong></p>
+          <p>Write a fictional date. Get a very dramatic <strong>Cheater Wrapped.</strong></p>
         </div>
         <FlagArt />
         <form className="search-card" onSubmit={(event) => {
@@ -104,11 +104,11 @@ export default function Home() {
           if (sound) playTone(330);
           setStarted(true);
         }}>
-          <label htmlFor="person">Expose a Cheater</label>
+          <label htmlFor="person">Name your character</label>
           <div className="search">
             <Search aria-hidden="true" />
             <input ref={field} id="person" autoComplete="off" enterKeyHint="go"
-              placeholder="Enter their first name..." maxLength={60} required
+              placeholder="Enter a fictional first name..." maxLength={60} required
               pattern={".*\\S.*"} title="Enter a first name"
               value={name} onChange={(event) => {
                 setName(event.target.value);
@@ -125,33 +125,13 @@ export default function Home() {
           <h2>How it works</h2>
           <div className="pitch-copy">
             <div className="premise">
-              <p>
-                Dating apps let you filter by age, height, distance, and occupation,
-                but not what really matters: <strong>Loyalty.</strong>
-              </p>
-              <p>
-                AI can now tell you if your partner is looking elsewhere online,
-                but can it tell you <strong>in advance?</strong>
-              </p>
+              <p>Can a mirror selfie predict the future of a relationship? <strong>No.</strong></p>
+              <p>Can it get its own awards ceremony? Absolutely.</p>
             </div>
             <div className="method">
-              <p>
-                Yes it can. The Red Flag uses <strong>advanced computer vision</strong> to
-                estimate the likelihood of infidelity using photos of your intended
-                subject, whether it be a prospective partner, or even yourself.
-              </p>
-              <p>
-                Our model evaluates <strong>facial features and posture</strong>, controlling
-                for lighting and angles, to give an insight into the psychology of
-                the person behind the lens.
-              </p>
-              <p>
-                We run a <strong>2-step inference analysis</strong>, using research from
-                the DSM-5 and other reputable sources to see what traits correlate
-                with pro/anti cheating behaviours along with what physical indicators
-                can predict them.
-              </p>
-              <p className="baseline"><strong>Mirror selfies</strong> are assessed against a separate baseline.</p>
+              <p>Pick a demo shot for the <strong>Photo edition</strong>. We give style points for things you can see, like dramatic lighting or a red jacket.</p>
+              <p>In the <strong>Fictional storyline</strong>, you direct a first date. Your choices and a random bonus set the Cheater Index.</p>
+              <p className="baseline">It’s a game. Photos never affect the story or predict anyone’s behaviour.</p>
             </div>
           </div>
           <ol>
@@ -169,7 +149,8 @@ export default function Home() {
       <dialog ref={about} aria-labelledby="about-title">
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
-        <p>Your answers and photos stay in this tab. Starting over clears them.</p>
+        <p>This is a fictional dating game. Your answers stay in this tab. Starting over clears them.</p>
+        <p>Photo cards describe visible details. When vision is enabled, approved pictures go to OpenAI. You can skip photos entirely.</p>
       </dialog>
     </main>
   );
