@@ -74,6 +74,7 @@ Chrome verified the enabled initial state, first interaction cue, silent navigat
 - Installed and locked Tasks Vision 1.4.0 match. All four public WASM runtime files match the package byte for byte. Both binaries validate. Model archive checks passed for six entries including five TFLite networks, ZIP CRCs and face geometry metadata.
 - Branch creation from main, first commit, push and [draft #4](https://github.com/paddybanerjee09/theredflag/pull/4) creation succeeded. Six asset tests passed with Node 24.18.
 - Five geometry tests passed for synthetic points, aspect correction, rotation, statistics, degenerate inputs and non-finite values.
+- Seven [measurement tests](../../tests/measurements.test.ts) passed for all 19 rows, unavailable inputs, ambiguous groups, frame bounds, exposure, transform decomposition, real zeros, medians, angle wrap and valid counts.
 
 ## Affected files
 

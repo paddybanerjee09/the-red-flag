@@ -30,6 +30,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [features/presets-and-player/CONTEXT.md](features/presets-and-player/CONTEXT.md) | Fictional presets and signal inspection | active | feature presets player |
 | [features/wrapped/CONTEXT.md](features/wrapped/CONTEXT.md) | Wrapped playback and accessibility | active | feature playback |
 | [features/photo-analysis/CONTEXT.md](features/photo-analysis/CONTEXT.md) | Local photo preview and inference | active | feature mediapipe privacy |
+| [features/photo-analysis/MEASUREMENTS.md](features/photo-analysis/MEASUREMENTS.md) | Landmark indices, frames, validity gates, formulas and aggregation | active | feature geometry validation |
 | [features/report-generation/CONTEXT.md](features/report-generation/CONTEXT.md) | Server report phrasing and local fallback | active | feature openai validation |
 | [workflows/GIT_WORKFLOW.md](workflows/GIT_WORKFLOW.md) | Branch, commit, review, and merge workflow | active | git review workflow |
 | [workflows/LOCAL_SETUP.md](workflows/LOCAL_SETUP.md) | Local environment and checks | active | workflow setup verification |
