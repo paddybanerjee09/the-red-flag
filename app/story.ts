@@ -5,7 +5,7 @@ import { demo } from "./demo";
 
 type Pronoun = "he" | "she";
 
-export type Spot = "vacation" | "work" | "bar" | "ex" | "party" | "club" | "frat" | "library";
+export type Spot = "vacation" | "work" | "bar" | "ex" | "party" | "club" | "frat" | "library" | "custom";
 
 export type Story = {
   score: number;
@@ -154,7 +154,14 @@ export function makeStory(seed: number, gender: string, into: string): Story {
   const knownType = types.find((item) => typeTitle(item) === demo.type);
   const type = demo.type === null ? randomType
     : { title: demo.type, line: demo.typeLine ?? knownType?.line ?? "" };
-  const spot = spots.find((item) => item.id === demo.spot) ?? randomSpot;
+  const knownSpot = spots.find((item) => item.id === demo.spot);
+  const spot: Story["spot"] = demo.spot === null ? randomSpot : knownSpot ?? {
+    id: "custom",
+    place: demo.spot,
+    time: demo.spotTime ?? "Late",
+    alibi: demo.spotAlibi ?? "—",
+    line: demo.spotLine ?? "",
+  };
   const everyone = [
     ...pool,
     ...guys.map((item) => ({ ...item, pronoun: "he" as const })),

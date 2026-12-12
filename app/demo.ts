@@ -6,8 +6,8 @@
 
 export const demo = {
   // Numbers, 0–100.
-  score: 87, //    Cheater Score
-  caught: 64, //   Odds of getting caught (%)
+  score: 98, //    Cheater Score
+  caught: 99, //   Odds of getting caught (%)
   lavender: 23, // Lavender relationship probability (%)
 
   // Text under each number. null picks the usual line for the number above.
@@ -20,15 +20,19 @@ export const demo = {
 
   // Cheater type. Use a title from the list in story.ts, e.g. "The Serial
   // Cheater" or "The Playboy", or write your own and fill in typeLine.
-  type: "The Serial Cheater" as string | null,
+  type: "The family man gone wrong" as string | null,
   typeLine: null as string | null,
 
-  // Cheat where: vacation, work, bar, ex, party, club, frat or library.
-  spot: "club" as "vacation" | "work" | "bar" | "ex" | "party" | "club" | "frat" | "library" | null,
+  // Cheat where: vacation, work, bar, ex, party, club, frat or library, or
+  // write your own place and fill in the three fields below it.
+  spot: "Family GC" as string | null,
+  spotTime: null as string | null, //  e.g. "11:52 p.m."
+  spotAlibi: null as string | null, // e.g. "“Just sending memes”"
+  spotLine: null as string | null, //  the one-liner under the card
 
   // Cheating with. Use a title from the guy or girl lists in story.ts, e.g.
   // "The Pilates Princess" or "The Tech Bro", or write your own and fill in
   // partnerLine.
-  partner: "The Pilates Princess" as string | null,
-  partnerLine: null as string | null,
+  partner: "Mistress" as string | null,
+  partnerLine: "(Your family abroad)" as string | null,
 };
