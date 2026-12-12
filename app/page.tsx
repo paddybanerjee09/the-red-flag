@@ -8,7 +8,7 @@ import Questionnaire, { emptyAnswers } from "./questionnaire";
 const instructions = [
   { icon: UserRound, title: "Name names", text: "Start with a first name. Yours works too." },
   { icon: ScanFace, title: "Set the scene", text: "Add their age, gender and how you know them." },
-  { icon: Camera, title: "Pick a photo", text: "Upload a clear portrait for computer vision." },
+  { icon: Camera, title: "Pick your photos", text: "Upload one to five clear photos from different angles." },
 ];
 
 export default function Home() {
@@ -126,22 +126,35 @@ export default function Home() {
         <div className="bounds">
           <h2>How it works</h2>
           <div className="pitch-copy">
-          <p>
-            Dating apps let you filter by age, height, distance, and occupation, but
-            not what really matters: Loyalty. AI can now tell you if your partner
-            is looking elsewhere online, but can it tell you in advance?
-          </p>
-          <p>
-            Yes it can. The Red Flag uses advanced computer vision to estimate the
-            likelihood of infidelity using photos of your intended subject, whether
-            it be a prospective partner, or even yourself. Our model evaluates
-            facial features and posture, controlling for lighting and angles, to
-            give an insight into the psychology of the person behind the lens. We
-            run a 2-step inference analysis, using research from the DSM-5 and other
-            reputable sources to see what traits correlate with pro/anti cheating
-            behaviours along with what physical indicators can predict them.
-          </p>
-          <p>Mirror selfies are assessed against a separate baseline.</p>
+            <div className="premise">
+              <p>
+                Dating apps let you filter by age, height, distance, and occupation,
+                but not what really matters: <strong>Loyalty.</strong>
+              </p>
+              <p>
+                AI can now tell you if your partner is looking elsewhere online,
+                but can it tell you <strong>in advance?</strong>
+              </p>
+            </div>
+            <div className="method">
+              <p>
+                Yes it can. The Red Flag uses <strong>advanced computer vision</strong> to
+                estimate the likelihood of infidelity using photos of your intended
+                subject, whether it be a prospective partner, or even yourself.
+              </p>
+              <p>
+                Our model evaluates <strong>facial features and posture</strong>, controlling
+                for lighting and angles, to give an insight into the psychology of
+                the person behind the lens.
+              </p>
+              <p>
+                We run a <strong>2-step inference analysis</strong>, using research from
+                the DSM-5 and other reputable sources to see what traits correlate
+                with pro/anti cheating behaviours along with what physical indicators
+                can predict them.
+              </p>
+              <p className="baseline"><strong>Mirror selfies</strong> are assessed against a separate baseline.</p>
+            </div>
           </div>
           <ol>
             {instructions.map(({ icon: Icon, title, text }) => (
@@ -158,7 +171,7 @@ export default function Home() {
       <dialog ref={about} aria-labelledby="about-title">
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
-        <p>Your answers and photo stay in this tab. Starting over clears them.</p>
+        <p>Your answers and photos stay in this tab. Starting over clears them.</p>
       </dialog>
     </main>
   );

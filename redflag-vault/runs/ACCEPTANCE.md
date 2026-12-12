@@ -59,6 +59,10 @@ The canonical guide retains all 22 supplied sections. Section 5.4 adds responsiv
 
 Lint, production build and typecheck passed. Chrome verified the research copy in How it works, all seven relationship paths, timed and manual transitions, and the photo requirement for empty, corrupt, valid and removed portraits. This supersedes the earlier skip path.
 
+### 2026-12-12 · Research layout and photo gallery
+
+Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading order at 320 and 390 px without horizontal overflow. Verified multi-selection, dropping additional files, the five-photo cap, replacement, removal and a five-thumbnail summary with generated images. TypeScript passed.
+
 ## Affected files
 
 app/ and the vault

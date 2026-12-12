@@ -14,89 +14,121 @@ export function Portrait({ file }: { file: File }) {
   return <img ref={image} alt="Selected portrait" />;
 }
 
+const limit = 5;
+
+async function readable(file: File) {
+  if (!/^image\/(png|jpeg|webp|avif)$/i.test(file.type)) return false;
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 type PhotoPickerProps = {
-  file: File | null;
-  onChange: (file: File | null) => void;
+  files: File[];
+  onChange: (files: File[]) => void;
   subject: string;
 };
 
-export function PhotoPicker({ file, onChange, subject }: PhotoPickerProps) {
+export function PhotoPicker({ files, onChange, subject }: PhotoPickerProps) {
   const input = useRef<HTMLInputElement>(null);
-  const pending = useRef<HTMLImageElement | null>(null);
+  const pending = useRef(false);
   const [dragging, setDragging] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => () => { pending.current = null; }, []);
+  useEffect(() => () => { pending.current = false; }, []);
 
-  async function choose(photo: File) {
-    pending.current = null;
-    setChecking(false);
-    setError("");
-    if (!/^image\/(png|jpeg|webp|avif)$/i.test(photo.type)) {
-      setError("Choose a JPG, PNG, WebP or AVIF photo.");
+  async function choose(selected: File[], replace?: number) {
+    if (pending.current || !selected.length) return;
+    const available = replace === undefined ? limit - files.length : 1;
+    if (selected.length > available) {
+      setError("You can add up to five photos. Select fewer files or remove a photo first.");
       return;
     }
-    const image = new Image();
-    const url = URL.createObjectURL(photo);
-    pending.current = image;
+    pending.current = true;
     setChecking(true);
-    try {
-      image.src = url;
-      await image.decode();
-      if (pending.current === image) onChange(photo);
-    } catch {
-      if (pending.current === image) setError("This photo couldn’t open. Try another image.");
-    } finally {
-      URL.revokeObjectURL(url);
-      if (pending.current === image) {
-        setChecking(false);
-        pending.current = null;
+    setError("");
+    const next = [...files];
+    for (const file of selected) {
+      const valid = await readable(file);
+      if (!pending.current) return;
+      if (!valid) {
+        setError("Some files couldn’t open. Choose JPG, PNG, WebP or AVIF photos.");
+      } else if (replace === undefined) {
+        next.push(file);
+      } else {
+        next[replace] = file;
       }
     }
+    onChange(next);
+    pending.current = false;
+    setChecking(false);
   }
 
   return (
     <>
-      <p className="hint">A clear photo showing the subject’s face, posture (optional), and outfit improves your results.</p>
-      <input hidden ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+      <p className="hint">Upload one to five clear photos of the same person. A variety of <strong>poses and angles</strong> can help with the prediction. Include a clear view of their face and outfit.</p>
+      <div className="privacy">
+        <span>For {subject} Wrapped. Photos stay in this tab.</span>
+        <strong aria-live="polite">{files.length}/5</strong>
+      </div>
+      <div className="gallery">
+        {files.map((file, index) => (
+          <div className="photo-frame" key={index}>
+            <Portrait file={file} />
+            <div>
+              <label title="Replace photo">
+                <RefreshCw size={17} />
+                <input type="file" disabled={checking} aria-label={"Replace photo " + (index + 1)}
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={(event) => {
+                    void choose(Array.from(event.target.files ?? []), index);
+                    event.target.value = "";
+                  }} />
+              </label>
+              <button type="button" disabled={checking} aria-label={"Remove photo " + (index + 1)}
+                onClick={() => {
+                  setError("");
+                  onChange(files.filter((_, position) => position !== index));
+                }}><Trash2 size={17} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {files.length < limit && (
+        <button type="button" className="dropzone" data-dragging={dragging} disabled={checking}
+          onClick={() => input.current?.click()}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            void choose(Array.from(event.dataTransfer.files));
+          }}>
+          <ImagePlus size={36} />
+          <span>{files.length ? "Add more photos" : "Choose photos"}</span>
+          <small>{dragging ? "Drop here" : "or drag and drop here"}</small>
+        </button>
+      )}
+      <input hidden multiple ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif"
         onChange={(event) => {
-          const photo = event.target.files?.[0];
-          if (photo) void choose(photo);
+          void choose(Array.from(event.target.files ?? []));
           event.target.value = "";
         }} />
-      <button type="button" className="dropzone" data-dragging={dragging}
-        onClick={() => input.current?.click()}
-        onDragOver={(event) => {
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "copy";
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          const photo = event.dataTransfer.files[0];
-          if (photo) void choose(photo);
-        }}>
-        {file ? (
-          <div className="photo-frame"><Portrait file={file} /></div>
-        ) : <ImagePlus size={42} />}
-        <span>{file && <RefreshCw size={18} />}{file ? "Replace photo" : "Choose a photo"}</span>
-        <small>{dragging ? "Drop here" : "or drag and drop here"}</small>
-      </button>
-      <div className="privacy">
-        <span>For {subject} Wrapped. Stays in this tab.</span>
-        {file && <button type="button" onClick={() => {
-          pending.current = null;
-          setChecking(false);
-          setError("");
-          onChange(null);
-        }}><Trash2 size={16} /> Remove</button>}
-      </div>
       {error && <p role="alert">{error}</p>}
-      <button className="pill next" type="submit" disabled={checking || !file}>
-        {checking ? "Opening photo…" : "Use this photo"}
+      <button className="pill next" type="submit" disabled={checking || !files.length}>
+        {checking ? "Opening photos…" : "Continue"}
       </button>
     </>
   );

@@ -26,11 +26,11 @@ type Answers = {
   age: string;
   gender: string;
   relationship: string;
-  portrait: File | null;
+  photos: File[];
 };
 
 export const emptyAnswers: Answers = {
-  age: "", gender: "", relationship: "", portrait: null,
+  age: "", gender: "", relationship: "", photos: [],
 };
 
 type Props = {
@@ -48,7 +48,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const { age, gender, relationship, portrait } = answers;
+  const { age, gender, relationship, photos } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
@@ -77,7 +77,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     <>How old {self ? "are" : "is"} <em>{subject}?</em></>,
     <>What is <em>{possessive}</em> gender?</>,
     <>What is your relationship with <em>{name}?</em></>,
-    <>Upload a <em>photo</em></>,
+    <>Upload <em>photos</em></>,
     <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
   ];
 
@@ -85,7 +85,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["Age", Number(age)],
     ["Gender", gender + " · " + pronouns],
     ["Relationship", self ? "You" : relationship],
-    ["Photo", portrait && <Portrait key="portrait" file={portrait} />],
+    ["Photos", <span className="thumbnails" key="photos">{photos.map((file, index) => <Portrait key={index} file={file} />)}</span>],
   ] as const;
 
   return (
@@ -115,7 +115,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           <StepArt step={step} />
           <form className="panel" onSubmit={(event) => {
             event.preventDefault();
-            if (step === 5 || (step === 4 && !portrait)) return;
+            if (step === 5 || (step === 4 && !photos.length)) return;
             if (step === 3 && reply) {
               setResponding(true);
               onSound?.(310);
@@ -150,8 +150,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 ))}
               </div>
             )}
-            {step === 4 && <PhotoPicker file={portrait} subject={possessive}
-              onChange={(file) => setAnswers({ ...answers, portrait: file })} />}
+            {step === 4 && <PhotoPicker files={photos} subject={possessive}
+              onChange={(photos) => setAnswers({ ...answers, photos })} />}
             {step === 5 && (
               <>
                 <p className="hint">Setup complete. Your answers stay in this tab.</p>

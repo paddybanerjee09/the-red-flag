@@ -589,7 +589,7 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Cheater Wrapped requires a valid local portrait after the relationship reply.
+Cheater Wrapped requires one to five valid local photos after the relationship reply.
 
 Prefer processing the portrait locally and using it only in the user's personalized visual compositions.
 
