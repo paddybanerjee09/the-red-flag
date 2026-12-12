@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: intro-home
-- Revision: 9
+- Task ID: vision-onboarding
+- Revision: 15
 - Owner: Codex
-- Objective: Extend the introduction with responsive Cheater Wrapped onboarding.
-- Scope: Deadpan homepage, responsive research pitch, animated relationship replies and one to five local photos.
+- Objective: Connect a safe photo edition to onboarding immediately after image selection.
+- Scope: Reviewed demos, fail-closed upload gate, literal observations, independent scenario quiz and Wrapped.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`ba0a01c`)
-- Feature branch: `codex/wrapped-onboarding`, based on the introduction in `codex/intro-home` at `5db52a8`.
-- PR: [Onboarding draft #2](https://github.com/paddybanerjee09/theredflag/pull/2) targets the homepage branch from [draft #1](https://github.com/paddybanerjee09/theredflag/pull/1).
+- Base branch: main (`d12baa6`)
+- Feature branch: `codex/vision-onboarding`
+- PR: Pending first implementation commit. This iteration continues from main revision 9, reserving revisions 10–14 for [cleanup #3](https://github.com/paddybanerjee09/theredflag/pull/3) and [lab #4](https://github.com/paddybanerjee09/theredflag/pull/4).
 
 ## Consequences
 
-- Checks: Lint, build, typecheck and Chrome desktop and emulated mobile flows passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review.
-- Next action: Review the draft stack. The onboarding demo ends at the editable profile.
+- Checks: In progress. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: Public uploads require evaluated safety and specialist child-protection controls.
+- Next action: Verify both photo and skip paths. Keep the lab separate. Reconcile task revisions before merging overlapping drafts.
 
 ## Affected files
 
-app/, public/assets/, README.md, SPEC.md and supporting vault notes.
+app/, lib/, tests/, public/assets/, runtime configuration and supporting notes.

@@ -67,6 +67,10 @@ Chrome verified the two-column pitch at 1024 and 1856 CSS px and stacked reading
 
 Chrome verified the enabled initial state, first interaction cue, silent navigation after muting and a new tone on re-enable. TypeScript passed.
 
+### 2026-12-12 · Reviewed image service
+
+The five calibration tests and seven service integration tests passed with harmless fixtures and a mock destination. The service tests cover both pinned assets, reviewed fallback, invalid inputs, disabled uploads, consent, blocked and uncertain verdicts, timeout, retry, exact artifact binding, metadata removal, hostile text, refusal and session limits. Six decoder and verdict tests passed in isolation. No live API key, evaluated safety provider or public upload authorization was present.
+
 ## Affected files
 
 app/ and the vault
