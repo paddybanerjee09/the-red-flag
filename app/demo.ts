@@ -26,8 +26,8 @@ export const demo = {
   // Cheat where: vacation, work, bar, ex, party, club, frat or library, or
   // write your own place and fill in the three fields below it.
   spot: "Family GC" as string | null,
-  spotTime: null as string | null, //  e.g. "11:52 p.m."
-  spotAlibi: null as string | null, // e.g. "“Just sending memes”"
+  spotTime: "Sunday, 9:47 p.m." as string | null, //  e.g. "11:52 p.m."
+  spotAlibi: "“Wishing Auntie happy birthday”" as string | null, // e.g. "“Just sending memes”"
   spotLine: null as string | null, //  the one-liner under the card
 
   // Cheating with. Use a title from the guy or girl lists in story.ts, e.g.
