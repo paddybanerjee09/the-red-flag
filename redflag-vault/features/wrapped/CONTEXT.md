@@ -9,11 +9,11 @@ tags: [feature, playback]
 
 ## Context
 
-The editable profile leads to three date scenarios.
+The last successful photo analysis opens the first photo card directly.
 
 ## Decision
 
-Generate an independent seed once per questionnaire. Build the assessment from choices and seed, then prepend any photo cards. Use the Wrapped text endpoint for a personalized closing line with a local fallback. Keep edition labels in summaries and exports. Export one poster at a time without photos or names.
+Require one to five complete Gemini results. Show photo cards and visible details in selection order. Preserve photo numbers on every poster. Replay and sharing reuse the current results. Export one poster at a time without photos or names. Keep profile edits available from the first slide and the summary.
 
 ## Consequences
 

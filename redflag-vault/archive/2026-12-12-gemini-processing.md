@@ -1,7 +1,8 @@
 ---
 id: gemini-processing
 date: 2026-12-12
-status: accepted
+status: superseded
+superseded_by: 2026-12-12-photo-results
 decision_key: browser-server-boundary
 tags: [architecture, privacy, reports]
 ---

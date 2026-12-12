@@ -1,61 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ArrowLeft, ArrowRight, Camera, Check, Clapperboard, Download, HeartCrack, Link2,
-  MessageCircleHeart, PartyPopper, RotateCcw, Share2, Sparkles, Ticket, X,
-} from "lucide-react";
-import type { PhotoCard } from "../lib/photo/calibration";
-import { buildWrapped, points, posters, scenes, type Slide } from "../lib/story";
+import { ArrowLeft, ArrowRight, Camera, Download, Link2, RotateCcw, Share2, Ticket, X } from "lucide-react";
+import type { PhotoResult } from "../lib/photo/edition";
+import { buildWrapped, points, posters, type Slide } from "../lib/story";
 import { Wordmark } from "./artwork";
 import styles from "./Wrapped.module.css";
 
 type Props = {
   possessive: string;
-  self: boolean;
-  attraction: string;
-  photoCards: PhotoCard[];
-  seed: number;
+  photos: PhotoResult;
   onBack: () => void;
   onExit: () => void;
   soundButton: ReactNode;
   onSound?: (frequency: number) => void;
 };
 
-export default function Wrapped({ possessive, self, attraction, photoCards, seed, onBack, onExit, soundButton, onSound }: Props) {
-  const [choices, setChoices] = useState<number[]>([]);
-  const [step, setStep] = useState(0);
-  const [back, setBack] = useState(false);
+export default function Wrapped({ possessive, photos, onBack, onExit, soundButton, onSound }: Props) {
   const [position, setPosition] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const questions = scenes(choices[0], possessive);
-  const question = questions[step];
-  const playing = step === questions.length;
-  const [closingLine, setClosingLine] = useState("");
-
-  useEffect(() => {
-    if (!playing) return;
-    const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
-
-    async function personalize() {
-      try {
-        const response = await fetch("/api/wrapped", {
-          method: "POST", signal, cache: "no-store",
-          headers: { "Content-Type": "application/json", "X-Wrapped-Request": "1" },
-          body: JSON.stringify({ attraction, choices }),
-        });
-        if (response.status !== 200) return;
-        const result = await response.json();
-        if (!signal.aborted && typeof result.detail === "string") setClosingLine(result.detail);
-      } catch {
-        // The authored ending is already available, even offline.
-      }
-    }
-    void personalize();
-    return () => controller.abort();
-  }, [playing, attraction, choices]);
+  const slides = buildWrapped(photos);
 
   const tools = (
     <div className="tools">
@@ -67,70 +32,12 @@ export default function Wrapped({ possessive, self, attraction, photoCards, seed
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
-  }, [step, position]);
+  }, [position]);
 
-  function move(next: number) {
-    if (next < 0) return onBack();
-    if (next === questions.length) setClosingLine("");
-    setBack(next < step);
-    setStep(next);
-    onSound?.(next < step ? 230 : 420);
-  }
-
-  if (question) {
-    const Icon = [Clapperboard, HeartCrack, MessageCircleHeart][step];
-    return (
-      <main className="onboarding" data-step={step + 4} data-back={back}>
-        <header className="topbar bounds">
-          <Wordmark />
-          <div className="progress">
-            <span>Scene {step + 1} of {questions.length}</span>
-            <div>{questions.map((_, i) => <i key={i} data-filled={i <= step} />)}</div>
-          </div>
-          {tools}
-        </header>
-        <section className="question bounds" key={step}>
-          <div className="step-art" aria-hidden="true">
-            <div className="echoes">{[0, 1, 2, 3].map(i => <span key={i}>0{step + 1}</span>)}</div>
-            <div className="stamp"><Icon /></div>
-          </div>
-          <form className="panel" onSubmit={event => {
-            event.preventDefault();
-            if (choices[step] !== undefined) move(step + 1);
-          }}>
-            <p className={styles.category}>Dating assessment</p>
-            <h1 ref={heading} id="scene" tabIndex={-1}>{question.prompt}</h1>
-            {step === questions.length - 1 && <p className="hint">When enabled, Google Gemini uses these three responses and the date partner’s pronouns to write the closing line.</p>}
-            <div className="options" role="radiogroup" aria-labelledby="scene">
-              {question.answers.map((answer, i) => (
-                <label key={answer}>
-                  <input type="radio" name="scene" required checked={choices[step] === i}
-                    onChange={() => {
-                      setChoices([...choices.slice(0, step), i]);
-                      onSound?.(510);
-                    }} />
-                  <em aria-hidden="true">{String.fromCharCode(65 + i)}</em>
-                  <span>{answer}</span>
-                  {choices[step] === i && <Check className="check" aria-hidden="true" size={20} />}
-                </label>
-              ))}
-            </div>
-            <button type="submit" className="pill next" disabled={choices[step] === undefined}>
-              {step + 1 === questions.length ? "Play Wrapped" : "Continue"} <ArrowRight size={20} />
-            </button>
-            <button type="button" className="back" onClick={() => move(step - 1)}><ArrowLeft size={18} /> Back</button>
-          </form>
-        </section>
-      </main>
-    );
-  }
-
-  const slides = buildWrapped(photoCards, choices, seed);
-  if (closingLine) slides[slides.length - 1].detail = closingLine;
   const slide = slides[position];
   function show(index: number) {
     touch.current = null;
-    if (index < 0) return move(questions.length - 1);
+    if (index < 0) return onBack();
     setPosition(index);
     onSound?.(index < position ? 250 : 480);
   }
@@ -140,25 +47,23 @@ export default function Wrapped({ possessive, self, attraction, photoCards, seed
       <header className="topbar bounds"><Wordmark />{tools}</header>
       <section className={`bounds ${styles.summary}`}>
         <div>
-          <h1 ref={heading} tabIndex={-1}>{self ? "Your" : possessive} Wrapped</h1>
-          {(["Photo edition", "Dating assessment"] as const).map(edition => {
-            const group = slides.filter(item => item.edition === edition);
-            return group.length > 0 && (
-              <section className={styles.group} key={edition}>
-                <h2>{edition}</h2>
-                {group.map((item, i) => (
-                  <article key={i}>
-                    <h3>{item.title}</h3>
-                    {item.score !== undefined && <strong>{points(item)}</strong>}
-                    {item.lines && <ol>{item.lines.map(line => <li key={line}>{line}</li>)}</ol>}
-                    <p>{item.detail}</p>
-                  </article>
-                ))}
-              </section>
-            );
-          })}
+          <h1 ref={heading} tabIndex={-1}>{possessive} Wrapped</h1>
+          {photos.map((photo, i) => (
+            <section className={styles.group} key={i}>
+              <h2>Photo {i + 1}</h2>
+              {photo.observations.length > 0 && <p>{photo.observations.join(" · ")}</p>}
+              {slides.filter(slide => slide.kind === "photo" && slide.photoNumber === i + 1).map((item, j) => (
+                <article key={j}>
+                  <h3>{item.title}</h3>
+                  {item.score !== undefined && <strong>{points(item)}</strong>}
+                  <p>{item.detail}</p>
+                </article>
+              ))}
+            </section>
+          ))}
           <div className={styles.actions}>
             <button className="pill" onClick={() => show(0)}><RotateCcw size={18} /> Replay Wrapped</button>
+            <button onClick={onBack}>Edit profile</button>
             <button onClick={onExit}>Start over</button>
           </div>
         </div>
@@ -167,9 +72,9 @@ export default function Wrapped({ possessive, self, attraction, photoCards, seed
     </main>
   );
 
-  const Motif = { photo: Camera, opening: Clapperboard, receipt: Ticket, index: Sparkles, role: HeartCrack, finale: PartyPopper }[slide.kind];
+  const Motif = slide.kind === "photo" ? Camera : Ticket;
   return (
-    <main className={styles.player} data-kind={slide.kind} onKeyDown={event => {
+    <main className={styles.player} data-kind={slide.kind} data-theme={position % 4} onKeyDown={event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "ArrowLeft") show(position - 1);
       if (event.key === "ArrowRight") show(position + 1);
@@ -197,19 +102,19 @@ export default function Wrapped({ possessive, self, attraction, photoCards, seed
           }}>
           <span className={styles.badge} aria-hidden="true"><Motif strokeWidth={2.4} /></span>
           <h1 ref={heading} tabIndex={-1}>
-            <span className={styles.label}>{slide.edition}</span>
+            <span className={styles.label}>{possessive} Wrapped · Photo {slide.photoNumber}</span>
             {slide.title}
           </h1>
           {slide.score !== undefined && (
             <p className={styles.metric}>
-              <strong>{slide.score}</strong> / 100 {slide.kind === "photo" ? "photo style points" : "index points"}
+              <strong>{slide.score}</strong> / 100 photo style points
             </p>
           )}
           {slide.lines && <ol>{slide.lines.map(line => <li key={line}>{line}</li>)}</ol>}
           <p>{slide.detail}</p>
         </article>
         <div className={styles.controls}>
-          <button onClick={() => show(position - 1)} aria-label="Previous"><ArrowLeft /></button>
+          <button onClick={() => show(position - 1)} aria-label={position ? "Previous" : "Edit profile"}><ArrowLeft /></button>
           <button onClick={() => show(slides.length)}>Summary</button>
           <button onClick={() => show(position + 1)} aria-label={position + 1 === slides.length ? "View summary" : "Next"}><ArrowRight /></button>
         </div>
@@ -224,7 +129,7 @@ function drawPoster(canvas: HTMLCanvasElement, poster: Poster) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const height = canvas.height;
-  const accent = poster.edition === "Photo edition" ? "#56f5b2" : "#e5fa45";
+  const accent = "#56f5b2";
   ctx.fillStyle = accent;
   ctx.fillRect(0, 0, 1080, height);
   ctx.fillStyle = "#090909";
@@ -306,7 +211,7 @@ function Export({ slides }: { slides: Slide[] }) {
       <p>Only the poster below is included. Names and photos stay out.</p>
       <div className={styles.formats}>
         {options.length > 1 && <select aria-label="Poster" value={index} onChange={event => setIndex(Number(event.target.value))}>
-          {options.map((option, i) => <option value={i} key={i}>{option.edition} · {option.title}</option>)}
+          {options.map((option, i) => <option value={i} key={i}>{option.metric} · {option.title}</option>)}
         </select>}
         <select aria-label="Export format" value={height} onChange={event => setHeight(Number(event.target.value))}>
           <option value={1080}>Square (1∶1)</option>

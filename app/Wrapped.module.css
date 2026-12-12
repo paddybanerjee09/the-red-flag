@@ -1,11 +1,10 @@
-.category, .label {
+.label {
   display: block;
   font: 700 .875rem/1.3 var(--display);
   text-transform: uppercase;
   letter-spacing: .09em;
   margin-bottom: 16px;
 }
-.category { color: var(--accent); }
 
 .player {
   --surface: #56f5b2;
@@ -17,11 +16,10 @@
   background-color: color-mix(in srgb, var(--surface) 30%, var(--ink));
   background-image: repeating-linear-gradient(115deg, transparent 0 9vw, #0001 9vw 10vw);
 }
-.player[data-kind="opening"] { --surface: #c50018; --text: #fff1d6; }
-.player[data-kind="receipt"] { --surface: #fff1d6; }
-.player[data-kind="index"] { --surface: var(--lime); }
-.player[data-kind="role"] { --surface: #ff479e; --text: #370b20; }
-.player[data-kind="finale"] { --surface: #680d2b; --text: #fff1d6; }
+.player[data-theme="1"] { --surface: #c50018; --text: #fff1d6; }
+.player[data-theme="2"] { --surface: var(--lime); }
+.player[data-theme="3"] { --surface: #ff479e; --text: #370b20; }
+.player[data-kind="receipt"] { --surface: #fff1d6; --text: #090909; }
 
 .stage {
   display: flex;
@@ -122,16 +120,6 @@
   animation: unfold .65s var(--entrance);
 }
 .scene li::marker { font-family: var(--display); color: #bd0018; }
-.player[data-kind="index"] .badge { display: none; }
-.player[data-kind="index"] .metric strong {
-  display: block;
-  font-size: clamp(6rem, min(42vw, 24dvh), 14rem);
-  margin-bottom: 12px;
-  animation: burst .6s var(--spring);
-}
-.player:is([data-kind="role"], [data-kind="finale"]) .scene { text-align: center; align-items: center; }
-.player[data-kind="role"] .badge { width: min(44vw, 24dvh); }
-.player[data-kind="finale"] .scene { border-block: 3px double; margin-block: 20px; }
 @keyframes reveal { from { opacity: 0; transform: translateY(36px); } }
 @keyframes swirl { from { transform: rotate(-25deg) scale(1.3); } }
 @keyframes burst { from { transform: scale(.15) rotate(34deg); } }
@@ -152,7 +140,6 @@
 .group:first-of-type:not(:last-of-type) h2 { color: #56f5b2; }
 .group article { padding-block: 20px; border-bottom: 1px solid #414141; }
 .group h3 { font-size: 1.35rem; letter-spacing: -.03em; }
-.group ol { margin-top: 14px; padding-left: 20px; }
 .group strong { display: block; margin-top: 8px; }
 .summary p { color: #c3c2c0; margin-top: 10px; }
 .summary .actions {

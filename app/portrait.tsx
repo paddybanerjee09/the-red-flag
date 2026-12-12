@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 import { CameraButton } from "./Camera";
+import { photoLimit as limit } from "../lib/photo/edition";
 
 export function Portrait({ file }: { file: File }) {
   const image = useRef<HTMLImageElement>(null);
@@ -14,8 +15,6 @@ export function Portrait({ file }: { file: File }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img ref={image} alt="Selected portrait" />;
 }
-
-const limit = 5;
 
 async function readable(file: File) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) return false;

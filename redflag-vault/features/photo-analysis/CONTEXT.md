@@ -9,7 +9,7 @@ tags: [feature, uploads, privacy]
 
 ## Context
 
-Review visible details from one to five uploaded photos before confirming the profile. The assessment requires a completed photo review. Cancelling a replacement keeps the prior result.
+Analyze one to five photos. Open Wrapped only after every photo returns a valid result. Cancelling a replacement keeps the prior result.
 
 ## Decision
 

@@ -10,10 +10,10 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 28
+- Revision: 29
 - Owner: Codex
-- Objective: Allow camera capture alongside file selection in the required photo review.
-- Scope: Name and self wording, age before birthday, attraction options, required uploads, Gemini vision and Wrapped captions.
+- Objective: Open Wrapped directly after Gemini returns results for all selected photos.
+- Scope: Personalized onboarding, required uploads or camera capture, validated Gemini findings, playback, replay and sharing.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
@@ -24,7 +24,7 @@ tags: [task, workflow]
 
 ## Consequences
 
-- Checks: All 25 tests, lint, production build, typecheck, upload route and browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Checks: All 23 tests, lint, production build, typecheck, partial batch checks and live Gemini browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
 - Blockers: None for draft review. Completing onboarding requires working Gemini photo analysis.
 - Next action: Review with the dependent onboarding drafts before merging.
 

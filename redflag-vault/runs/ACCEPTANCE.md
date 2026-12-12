@@ -124,6 +124,13 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - All 25 tests, production build and typecheck passed. The local homepage returned HTTP 200 and served the camera controls.
 - Simulated video streams verified JPEG capture, scaling, video-only requests, denied permission and cleanup after cancellation during startup. No physical camera was used.
 
+### 2026-12-12 · Direct Gemini photo results
+
+- All 23 tests, lint, production build and typecheck passed. A service test held the input constant, changed the Gemini findings and verified the cards and posters changed with them.
+- A simulated batch check covered empty selection, missing credentials, rejection or outage after one successful image, malformed results and two completed photos. Only the completed batch advanced.
+- The local production app processed two synthetic graphics via live Gemini. The first result opened directly. Verified separate photo numbers, observations, style points, summary, replay, profile edits and poster selection. External sharing was not invoked.
+- The existing draft targets the photo upload branch. Main advanced to `28e88bd` with a separate design note. GitHub reported no main protection or effective rules. Require PR review before merging.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault

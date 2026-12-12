@@ -417,7 +417,7 @@ Do not use it between every ordinary questionnaire question.
 
 The primary user journey:
 
-Landing page → Start → Introduction → Questionnaire → Photo review → Dating assessment → Wrapped → Summary → Share or replay.
+Landing page → Start → Questionnaire → Photo analysis → Wrapped → Summary → Share or replay.
 
 Recommended routes:
 
@@ -589,9 +589,9 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Require one to five photos from files or the camera. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress. Offer **Continue** only after successful analysis. Keep Back and retry available on failure.
+Require one to five photos from files or the camera. Keep local selection and previews available without credentials. Request permission to send selected photos to Google Gemini after preview and before analysis. Clear consent on selection changes. Show file validation and analysis progress. Open the first result directly after all photos succeed. Keep Back and retry available on failure.
 
-Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
+Disclose external processing before submission. Identify each photo by number through playback and export. Keep profile editing accessible from the first result and summary.
 
 Do not use facial geometry, body posture, perceived attractiveness or other physical characteristics to assign behavioural or personality judgments.
 
@@ -861,7 +861,7 @@ Introduce the final title, summarize the experience and generate a shareable car
 
 # 13. Wrapped Storyboard
 
-The following storyboard establishes the default Wrapped sequence. All example results are illustrative.
+The current flow uses only the photo cards and visible observations returned after Gemini analysis. The storyboard below is a design reference for future formats. It does not add questions, scores or slides to this flow.
 
 ## Slide 01 — The Opening
 
@@ -1105,10 +1105,9 @@ Include:
 
 - TheRedFlag branding.
 - Display name, if selected.
-- Dating archetype.
-- Cheater Index.
-- Signature red flag.
-- Romantic era.
+- Photo numbers and visible observations.
+- Photo style points where applicable.
+- Profile edits, replay and poster sharing.
 
 Use a coordinated colour palette derived from the user's Wrapped.
 

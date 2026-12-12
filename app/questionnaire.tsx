@@ -4,7 +4,8 @@ import {
   Mars, MessageCircle, Orbit, Gem, UserRound, UsersRound, Venus, VenusAndMars, X,
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
-import PhotoStep, { type PhotoResult } from "./PhotoStep";
+import PhotoStep from "./PhotoStep";
+import { isPhotoResult, type PhotoResult } from "../lib/photo/edition";
 import Wrapped from "./Wrapped";
 import { BirthdayFields, ZodiacReveal } from "./Zodiac";
 import { months, zodiacSign } from "../lib/zodiac";
@@ -56,13 +57,14 @@ type Props = {
 
 export default function Questionnaire({ name, answers, setAnswers, onExit, soundButton, onSound }: Props) {
   const [responding, setResponding] = useState(false);
-  const [step, setStep] = useState<Step>("age");
+  const [requestedStep, setStep] = useState<Step>("age");
+  const photo = isPhotoResult(answers.photo) ? answers.photo : undefined;
+  const step = !photo && (requestedStep === "profile" || requestedStep === "wrapped") ? "photo" : requestedStep;
   const index = steps.indexOf(step);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
-  const [seed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0]);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { age, month, day, gender, attraction, relationship, photo } = answers;
+  const { age, month, day, gender, attraction, relationship } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
@@ -106,12 +108,11 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["gender", "Gender", gender],
     ["attraction", "Attracted to", attraction],
     ["relationship", "Relationship", self ? "You" : relationship],
-    ["photo", "Photo edition", photo?.label ?? "Required"],
+    ["photo", "Photo edition", !photo ? "Required" : photo.length === 1 ? "1 photo" : `${photo.length} photos`],
   ] as const;
 
   if (step === "wrapped") return photo && (
-    <Wrapped possessive={possessive} self={self} attraction={attraction}
-      seed={seed} photoCards={photo.cards}
+    <Wrapped possessive={self ? "Your" : possessive} photos={photo}
       onBack={() => move("profile")} onExit={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
   );
 
@@ -142,7 +143,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           }}
           onDone={result => {
             setAnswers({ ...answers, photo: result });
-            advance();
+            setEditing(undefined);
+            move("wrapped");
           }} />
       ) : (
         <section key={step} className="question bounds">
@@ -189,7 +191,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
             )}
             {step === "profile" && (
               <>
-                <p className="hint">Review the profile before the three-part dating assessment.</p>
+                <p className="hint">Select a detail to edit it.</p>
                 <div className="summary">
                   {summary.map(([field, label, value]) => (
                     <button type="button" key={label} onClick={() => {
@@ -200,8 +202,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" disabled={!photo?.cards.length}
-                  onClick={() => move("wrapped")}>Start assessment <ArrowRight size={20} /></button>
+                <button className="pill next" type="button" disabled={!photo}
+                  onClick={() => move("wrapped")}>View Wrapped <ArrowRight size={20} /></button>
                 <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}

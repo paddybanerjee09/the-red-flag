@@ -1,8 +1,7 @@
 .step { --accent: var(--lime); }
-.step[data-state="complete"] { --accent: #56f5b2; }
 .step[data-state="rejected"], .step[data-state="unavailable"] { --accent: #ff6473; }
 
-.eyebrow, .findings p {
+.eyebrow {
   text-transform: uppercase;
   font: 700 .75rem/1.35 "Inter Variable", sans-serif;
   letter-spacing: .11em;
@@ -15,10 +14,6 @@
 .footer :is(button, a):hover { color: var(--accent); }
 .consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; cursor: pointer; font-size: .95rem; line-height: 1.45; }
 .consent input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
-.findings { padding: 20px 0; border-block: 1px solid #484848; }
-.findings p { color: var(--accent); }
-.findings h2 { font-size: clamp(1.65rem, 3vw, 2.8rem); margin: 10px 0; }
-.findings span { color: #d5d4d2; }
 @media (max-width: 767px) {
   .step[data-state="select"] > :first-child { display: none; }
 }

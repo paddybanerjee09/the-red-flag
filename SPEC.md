@@ -12,8 +12,8 @@ Enter a first name and ask six questions in order.
 2. Ask for birth month and day. Accept February 29. Continue reveals the Western zodiac sign with an animated glyph, a Next control and automatic advancement. With reduced motion, present the sign immediately and wait for Next.
 3. Ask for gender using Male, Female and Other.
 4. Offer Male, Female, Both and Other for attraction, independently of the subject’s gender.
-5. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, scenarios and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
-6. Require one to five photos from the camera, file picker or both. Review the analysis before the editable profile.
+5. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, playback and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
+6. Require one to five photos from the camera, file picker or both. Open Wrapped immediately after the last successful analysis. Keep profile editing accessible from the results.
 
 Keep the sound toggle, Back navigation and profile edits. Recalculate the sign whenever the birthday changes. Starting over clears the profile.
 
@@ -23,14 +23,12 @@ Accept only files selected by the uploader. Reject URLs and image IDs. Without a
 
 Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Preview files locally and obtain consent for Google Gemini before submission. Reset consent when the selection changes. Show file validation and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or Back. No automatic retry. Cancelling a profile edit keeps the previous result.
 
-## Dating assessment and Wrapped
+## Photo results
 
-Choose a setting, reaction and next move. The venue changes the second prompt. Only the three choices and an independent random seed set the Cheater Index. Photo observations remain separate.
-
-For the closing line, POST only the attraction choice and three scenario indices to /api/wrapped. The server maps these to date partner pronouns and anonymous scene text for Google Gemini. Use he/him for Male, she/her for Female and they/them for Both or Other. Keep names, birthdays, images and other profile fields out of this request. Use the local closing line if generation is unavailable.
+Every selected photo requires a validated response from Gemini. Without a server key, or if any request fails, withhold the entire new report. A valid analysis with no qualifying details yields an unscored card. Show only the photo themes, style points and observations supported by each response, in selection order. Do not ask further questions, generate random scores or infer fidelity.
 
 ## Playback and export
 
-Keep the two editions visibly distinct on slides, in the static summary and in PNG exports. Use manual controls, arrows and swipe navigation. Respect reduced motion. Allow replay, poster preview, sharing and reset. Exclude names and source photos from exports. Keep all answers in memory and discard stale work on cancellation.
+Identify each photo by number on slides, in the static summary and in PNG exports. Use manual controls, arrows and swipe navigation. Respect reduced motion. Allow replay, poster preview, sharing and reset. Exclude names and source photos from exports. Keep all answers in memory and discard stale work on cancellation.
 
 See the [UI guide](redflag-vault/design/UI_GUIDE.md), [system boundary](redflag-vault/architecture/SYSTEM.md) and [acceptance evidence](redflag-vault/runs/ACCEPTANCE.md).

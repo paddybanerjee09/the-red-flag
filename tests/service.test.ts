@@ -3,6 +3,7 @@ import test from "node:test";
 import sharp from "sharp";
 import { visionPrompt, visionSchema } from "../lib/photo/calibration.ts";
 import { createPhotoService } from "../lib/photo/service.ts";
+import { buildWrapped, posters } from "../lib/story.ts";
 
 const endpoint = "https://example.test/api/photo";
 const consent = { "x-photo-consent": "permission,gemini" };
@@ -151,6 +152,26 @@ test("a Gemini key enables direct uploads and sends a normalized PNG with a clos
   assert.equal(metadata.exif, undefined);
   assert.equal(metadata.icc, undefined);
   assert.deepEqual(await image.raw().toBuffer(), await sharp(bytes).removeAlpha().raw().toBuffer());
+});
+
+test("the same input produces different Wrapped cards only when the Gemini findings change", async () => {
+  const { post, replies, sent } = setup();
+  const bytes = await fixture();
+  const submit = async () => {
+    const result = await outcome(await post(bytes, "image/png", consent));
+    assert.equal(result.state, "complete");
+    return buildWrapped([result.edition]);
+  };
+  const first = await submit();
+  assert.equal(first[0].title, "Cozy Composition");
+  replies.push(Response.json({ candidates: [candidate({
+    ...analysis, features: [{ ...analysis.features[0], id: "red_clothing" }],
+  })] }));
+  const second = await submit();
+  assert.equal(second[0].title, "A Literal Red Flag");
+  assert.notDeepEqual(posters(first), posters(second));
+  assert.deepEqual(await submit(), first);
+  assert.equal(sent.length, 3);
 });
 
 test("refusals, incomplete responses and invalid model output never yield photo cards", async () => {

@@ -13,11 +13,11 @@ Cheater Wrapped uses a deadpan research voice throughout the experience.
 
 ## Decision
 
-The required photo edition describes only what is visible. The dating assessment uses three scenario choices and an independent seed. Attraction informs the date partner’s pronouns for the closing line.
+Gemini's validated visual findings determine the photo results. The questionnaire ends with the required photo submission.
 
 ## Consequences
 
-After at least one photo is analyzed, onboarding proceeds to an editable profile, three scenes, Wrapped, summary and poster export.
+After all submitted photos are analyzed, onboarding proceeds directly to Wrapped, summary and poster export. Profile edits are available from the results.
 
 ## Affected files
 
