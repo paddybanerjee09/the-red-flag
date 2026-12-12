@@ -44,6 +44,10 @@ Player, Wrapped, MediaPipe, and OpenAI checks remain planned.
 - Headless Chrome loaded the production homepage at 390 × 844 and 1440 × 900. At both sizes it loaded the filtered logo and SVG favicon, showed all three intro paragraphs and the disabled button below the logo, and had no horizontal overflow.
 - GitHub confirmed homepage commit `768c05f` on `codex/intro-home` and opened [draft PR #1](https://github.com/paddybanerjee09/theredflag/pull/1) against `main`. GitHub reported `main` unprotected with no active branch rules.
 
+### 2026-12-12 · Onboarding art direction
+
+The canonical guide retains all 22 supplied sections. Section 5.4 adds responsive criteria for the desktop split layout, mobile flow, tablet widths, zoom and touch. The guide passed `git diff --check`.
+
 ## Affected files
 
 app/ and the vault
