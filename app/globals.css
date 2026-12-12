@@ -362,3 +362,48 @@ dialog p { margin-top: 20px; color: #ccc; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep the pin upright while the city moves beneath it. */
+.location-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #b3e2ca;
+  pointer-events: none;
+}
+.location-map .map-camera {
+  transform-origin: 0 0;
+  transform: scale(2.8) translateY(20px) rotate(-8deg) translate(var(--pan-x), var(--pan-y));
+}
+.location-map[data-phase="hidden"] .map-camera { transform: rotate(-18deg); }
+.location-map .map-pin { transform-origin: 0 56px; }
+.location-map .map-ring { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .location-map[data-phase="hidden"] .map-pin { animation: map-float 2.2s ease-in-out infinite; }
+  .location-map[data-phase="building"] .map-camera { animation: map-dive 1.15s cubic-bezier(.53,0,.18,1) both; }
+  .location-map[data-phase="building"] .map-block { animation: map-fade-in .24s .68s backwards; }
+  .location-map[data-phase="building"] .map-shadow { animation: map-fade-in .18s 1.04s backwards; }
+  .location-map[data-phase="building"] .map-pin { animation: map-drop .54s .96s both; }
+  .location-map[data-phase="building"] .map-ring { animation: map-arrival .32s 1.18s ease-out both; }
+}
+
+@keyframes map-float {
+  50% { transform: translateY(-12px) rotate(4deg); }
+}
+@keyframes map-fade-in { from { opacity: 0; } }
+@keyframes map-dive {
+  from { transform: scale(1) translateY(0) rotate(-18deg) translate(0, 0); }
+  75% { transform: scale(2.2) translateY(14px) rotate(3deg) translate(var(--pan-x), var(--pan-y)); }
+}
+@keyframes map-drop {
+  0% { transform: translateY(-240px) rotate(18deg); opacity: 0; }
+  42% { transform: scale(1.12, .84); opacity: 1; }
+  68% { transform: scale(.94, 1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes map-arrival {
+  from { transform: scale(.2, .1); opacity: 1; }
+  to { transform: scale(1.8, .9); opacity: 0; }
+}

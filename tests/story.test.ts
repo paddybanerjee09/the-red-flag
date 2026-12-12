@@ -81,12 +81,12 @@ test("malformed, incomplete and out-of-range picks never yield a story", () => {
   assert.throws(() => parsePicks(picks, ""));
 });
 
-test("Premium includes seven unique locked categories with labels and teasers only", () => {
-  assert.deepEqual(premium.map(item => item.id), ["physiology", "couple", "fish", "feature", "howcaught", "sticky", "apps"]);
-  for (const item of premium) {
-    assert.ok(item.title.trim() && item.teaser.trim());
-    assert.deepEqual(Object.keys(item).sort(), ["id", "teaser", "title"]);
-  }
+test("Premium lists three labels without promises or results", () => {
+  assert.deepEqual(premium, [
+    { id: "physiology", title: "Physiological tests" },
+    { id: "couple", title: "Couple prediction" },
+    { id: "apps", title: "Hinge extension" },
+  ]);
 });
 
 test("Wrapped requires one to five completed photo results, including unscored photos", () => {

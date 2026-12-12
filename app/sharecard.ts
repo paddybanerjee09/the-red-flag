@@ -9,7 +9,7 @@ export const formats = {
 
 export type Format = keyof typeof formats;
 
-type Card = { story: Story; title: string; format: Format; photo?: File; site: string };
+type Card = { story: Story; title: string; format: Format; photo?: File; site: string; result?: string };
 
 const ink = "#090909";
 const cream = "#fff1d6";
@@ -17,6 +17,25 @@ const red = "#e60019";
 const muted = "#5c5048";
 const poster = '"Barlow Condensed", Impact, sans-serif';
 const display = '"Space Grotesk Variable", sans-serif';
+
+// The track list and individual exports use identical text and ordering.
+export function resultRows(story: Story) {
+  return [
+    { id: "score", label: "Cheater Score", value: `${story.score}/100`, line: story.scoreLine, color: "#e5fa45" },
+    { id: "excuse", label: "Go-to excuse", value: `“${story.excuse}”`, line: "Read 2:14 a.m.", color: "#ff479e" },
+    { id: "caught", label: "Odds of getting caught", value: `${story.caught}%`, line: story.caughtLine, color: "#405cff" },
+    {
+      id: "lavender", label: "Lavender relationship probability", value: `${story.lavender}%`,
+      line: story.lavenderLine, color: "#c9b6ff",
+    },
+    { id: "type", label: "Cheater type", value: story.type.title, line: story.type.line, color: "#8957ff" },
+    {
+      id: "spot", label: "Cheat where", value: story.spot.place, color: "#ff7433",
+      line: `${story.spot.time.replace(/\.$/, "")}. Alibi: ${story.spot.alibi}. ${story.spot.line}`,
+    },
+    { id: "partner", label: "Cheating with", value: story.partner.title, line: story.partner.line, color: "#fff1d6" },
+  ];
+}
 
 const scale = {
   story: { title: 172, big: 236, value: 52, label: 28, gap: 72, details: 4, quote: true },
@@ -28,6 +47,20 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
+    // An unbroken 60-character name would otherwise reduce the entire
+    // headline to fine print. Keep each grapheme intact across lines.
+    if (word.length > 16 && ctx.measureText(word).width > max && Intl.Segmenter) {
+      if (line) lines.push(line);
+      line = "";
+      for (const { segment } of new Intl.Segmenter().segment(word)) {
+        if (line && ctx.measureText(line + segment).width > max) {
+          lines.push(line);
+          line = "";
+        }
+        line += segment;
+      }
+      continue;
+    }
     const next = line ? line + " " + word : word;
     if (line && ctx.measureText(next).width > max) {
       lines.push(line);
@@ -58,27 +91,29 @@ async function drawPhoto(ctx: CanvasRenderingContext2D, file: File, x: number, y
   image.close();
 }
 
-export async function drawShareCard({ story, title, format, photo, site }: Card) {
+export async function drawShareCard({ story, title, format, photo, site, result }: Card) {
   await Promise.all([
     document.fonts.load(`900 100px ${poster}`),
     document.fonts.load(`700 40px ${display}`),
   ]);
   const { width, height } = formats[format];
-  const size = { ...scale[format] };
+  const size = scale[format];
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d")!;
   ctx.textBaseline = "top";
 
-  // Brand-red ground with outlined repeating type.
-  ctx.fillStyle = red;
+  // No unrevealed results on a cover shared before the answer is unlocked.
+  const track = resultRows(story).find(item => item.id === result);
+  const accent = track?.color ?? red;
+  ctx.fillStyle = accent;
   ctx.fillRect(0, 0, width, height);
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.rotate((-12 * Math.PI) / 180);
   ctx.font = `900 210px ${poster}`;
-  ctx.strokeStyle = "rgba(255, 241, 214, .25)";
+  ctx.strokeStyle = track ? "rgba(9, 9, 9, .22)" : "rgba(255, 241, 214, .25)";
   ctx.lineWidth = 3;
   for (let y = -height; y < height; y += 220) {
     ctx.strokeText("RED FLAG ✦ RED FLAG ✦ RED FLAG ✦ RED FLAG ✦", -width * 1.3, y);
@@ -88,7 +123,7 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
   const margin = format === "square" ? 48 : 64;
   const pad = format === "square" ? 48 : 60;
   const panel = { x: margin, y: margin, w: width - margin * 2, h: height - margin * 2 };
-  ctx.fillStyle = cream;
+  ctx.fillStyle = track ? ink : cream;
   ctx.beginPath();
   ctx.roundRect(panel.x, panel.y, panel.w, panel.h, 40);
   ctx.fill();
@@ -102,7 +137,19 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
   ctx.letterSpacing = "-2px";
   let x = left;
   for (const [part, color] of [["The", ink], ["Red", red], ["Flag", ink]] as const) {
-    ctx.fillStyle = color;
+    if (part === "Red") {
+      ctx.save();
+      ctx.translate(x + 3, top - size.label);
+      ctx.scale(size.label / 28, size.label / 28);
+      ctx.fillStyle = "#f21c2a";
+      ctx.fill(new Path2D("M1 32 5 5 21 1 38 11 53 8 35 25H19L5 31Z"));
+      ctx.fillStyle = "#ff5351";
+      ctx.fill(new Path2D("M5 5 21 1 17 14Z"));
+      ctx.fillStyle = "#910010";
+      ctx.fill(new Path2D("M17 14 19 25 5 31Z"));
+      ctx.restore();
+    }
+    ctx.fillStyle = !track || color === red ? color : cream;
     ctx.fillText(part, x, top);
     x += ctx.measureText(part).width;
   }
@@ -115,14 +162,78 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
   const footerY = panel.y + panel.h - pad - size.label;
   ctx.font = `700 ${size.label}px ${display}`;
   ctx.letterSpacing = "4px";
-  ctx.fillStyle = red;
+  ctx.fillStyle = track ? cream : red;
   ctx.fillText("DON’T GET YOUR HOPES UP.", left, footerY);
+  const sloganWidth = ctx.measureText("DON’T GET YOUR HOPES UP.").width;
   ctx.letterSpacing = "0px";
-  ctx.fillStyle = ink;
+  ctx.fillStyle = track ? cream : ink;
   ctx.textAlign = "right";
-  ctx.fillText(site, left + inner, footerY);
+  ctx.fillText(site, left + inner, footerY, inner - sloganWidth - 24);
   ctx.textAlign = "left";
 
+  const available = footerY - size.gap - headerBottom;
+  const layout = { title, format, left, inner, top: headerBottom, available };
+  if (result) drawSpotlight(ctx, { ...layout, track });
+  else drawSummary(ctx, { ...layout, story });
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Card export failed"))), "image/png"));
+}
+
+type Layout = { title: string; format: Format; left: number; inner: number; top: number; available: number };
+
+// Shrink the whole block together. Re-wrapping at each step also handles names
+// with spaces, non-Latin glyphs, and a single word occupying the entire line.
+function fitBlock(ctx: CanvasRenderingContext2D, text: string, width: number, height: number, maxSize: number) {
+  let min = 1;
+  let max = maxSize;
+  while (min < max) {
+    const px = Math.ceil((min + max) / 2);
+    ctx.font = `900 ${px}px ${poster}`;
+    const lines = wrap(ctx, text, width);
+    if (lines.length * px <= height && lines.every(line => ctx.measureText(line).width <= width)) {
+      min = px;
+    } else {
+      max = px - 1;
+    }
+  }
+  ctx.font = `900 ${min}px ${poster}`;
+  return { px: min, lines: wrap(ctx, text, width) };
+}
+
+function drawSpotlight(ctx: CanvasRenderingContext2D, {
+  title, track, format, left, inner, top, available,
+}: Layout & { track?: ReturnType<typeof resultRows>[number] }) {
+  const size = scale[format];
+  const heading = fitBlock(ctx, title.toUpperCase(), inner, available * .26, size.title);
+  ctx.fillStyle = track ? cream : red;
+  heading.lines.forEach((line, index) => ctx.fillText(line, left, top + index * heading.px));
+  const divider = top + heading.lines.length * heading.px + size.gap * .35;
+  ctx.fillRect(left, divider, inner, 4);
+  const labelHeight = size.label * 1.15;
+  ctx.font = `700 ${labelHeight}px ${display}`;
+  ctx.letterSpacing = "3px";
+  ctx.fillText(track?.label.toUpperCase() ?? "ASSESSMENT", left, divider + 18, inner);
+  ctx.letterSpacing = "0px";
+
+  ctx.font = `700 ${size.value}px ${display}`;
+  ctx.fillStyle = track ? cream : ink;
+  const lines = wrap(ctx, track?.line ?? "We have a lot to unpack.", inner);
+  const baseline = top + available - lines.length * size.value * 1.2;
+  lines.forEach((line, index) => ctx.fillText(line, left, baseline + index * size.value * 1.2));
+
+  const start = divider + labelHeight + 38;
+  const height = baseline - start;
+  const answer = fitBlock(ctx, track?.value.toUpperCase() ?? "?", inner, height, Math.floor(height));
+  ctx.fillStyle = track?.color ?? red;
+  const offset = start + (height - answer.px * answer.lines.length) / 2;
+  ctx.textAlign = "center";
+  answer.lines.forEach((line, index) => ctx.fillText(line, left + inner / 2, offset + index * answer.px));
+}
+
+function drawSummary(ctx: CanvasRenderingContext2D, {
+  story, title, format, left, inner, top, available,
+}: Layout & { story: Story }) {
+  const size = { ...scale[format] };
   // Content: measured once, then painted, centred between header and footer.
   const half = (inner - 40) / 2;
   const details = [
@@ -132,11 +243,8 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
     ["Cheat spot", story.spot.place],
   ].slice(0, size.details);
 
-  // A long name is one unbreakable word: shrink the title until its widest word fits.
   const heading = title.toUpperCase();
-  ctx.font = `900 ${size.title}px ${poster}`;
-  const widest = Math.max(...heading.split(" ").map((word) => ctx.measureText(word).width));
-  const titleSize = Math.min(size.title, Math.floor((size.title * inner) / widest));
+  const titleSize = fitBlock(ctx, heading, inner, available * .33, size.title).px;
 
   const layout = (paint: boolean, start: number) => {
     let y = start;
@@ -155,7 +263,7 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
       ctx.fillRect(at, y, w, 4);
     };
 
-    y += text(heading, `900 ${titleSize}px ${poster}`, red, left, inner, titleSize * 0.88);
+    y += text(heading, `900 ${titleSize}px ${poster}`, red, left, inner, titleSize);
     y += size.gap;
 
     const stats = [[story.score, "/100", "Cheater Score"], [story.caught, "%", "Getting caught"]] as const;
@@ -169,11 +277,14 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
       ctx.fillText(label.toUpperCase(), at, y + 18);
       ctx.letterSpacing = "0px";
       ctx.font = `900 ${size.big}px ${poster}`;
+      const width = ctx.measureText(String(value)).width + ctx.measureText(suffix).width * .36;
+      const px = size.big * Math.min(1, (half - 6) / width);
+      ctx.font = `900 ${px}px ${poster}`;
       ctx.fillStyle = ink;
       ctx.fillText(String(value), at, y + 18 + size.label * 1.6);
       const numberWidth = ctx.measureText(String(value)).width;
-      ctx.font = `900 ${size.big * 0.36}px ${poster}`;
-      ctx.fillText(suffix, at + numberWidth + 6, y + 18 + size.label * 1.6 + size.big * 0.56);
+      ctx.font = `900 ${px * 0.36}px ${poster}`;
+      ctx.fillText(suffix, at + numberWidth + 6, y + 18 + size.label * 1.6 + px * 0.56);
     });
     y += 18 + size.label * 1.6 + size.big * 0.86 + size.gap;
 
@@ -205,15 +316,17 @@ export async function drawShareCard({ story, title, format, photo, site }: Card)
     return y - start;
   };
 
-  const available = footerY - size.gap - headerBottom;
   let contentHeight = layout(false, 0);
   // Long excuses or titles can crowd the footer: drop the one-liner first.
   if (contentHeight > available && size.quote) {
     size.quote = false;
     contentHeight = layout(false, 0);
   }
-  layout(true, headerBottom + Math.max(0, (available - contentHeight) / 2));
-
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Card export failed"))), "image/png"));
+  while (contentHeight > available && size.value > 24) {
+    size.value -= 2;
+    size.gap *= .9;
+    size.big *= .95;
+    contentHeight = layout(false, 0);
+  }
+  layout(true, top + Math.max(0, (available - contentHeight) / 2));
 }
