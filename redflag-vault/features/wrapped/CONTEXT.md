@@ -15,13 +15,15 @@ Photo submission opens the full-screen player once the [Gemini report](../report
 
 Play ten cards in order. Start with the intro, then reveal Cheater Score, go-to excuse, getting caught, lavender relationship probability, cheater type, location and partner. Finish with the locked Premium categories and summary poster. **See everything & share** opens the end screen with all seven results, the profile and sharing controls.
 
-Use visible progress, buttons, tap zones and keyboard controls. On a hidden result, the first forward action reveals the answer and the next advances. Previous preserves reveals. Replay hides them and reuses the same story. Honor reduced motion. Close or Escape in the player returns to the editable profile.
+Use visible progress, buttons, edge taps and keyboard controls. In portrait, stack the question and result. In landscape, split them across the screen. A forward action starts the reveal and a subsequent action advances after it completes. Holding the background pauses the animation and its cues. Reduced motion skips the sequence. Close or Escape restores focus to **View Wrapped**. Previous preserves revealed answers. Replay clears all guesses and interactions while retaining the report.
+
+Cheater Score and getting caught offer optional range estimates. Clear six individual lavender patches, or use forward controls once per patch. Zoom into the catalog location on a local SVG map. Drag the mystery piece to join the first uploaded photo and the archetype emblem. Select the piece then its outline for a non-drag alternative. Forward controls also join the pieces. The three Premium labels have no result data or payment action.
 
 ## Consequences
 
-The in-app summary uses the first photo. Draw a separate PNG preview on a local canvas. Offer Story (9:16), Portrait (4:5) and Square (1:1). **Show name** starts on, with “My” for self. **Show photo** starts off and adds the first photo when selected. Disable Share and Save during redraw.
+The intro, summary and conclusion show all submitted files via local object URLs. Share a cover before a result, a dedicated poster after a reveal or the summary at the end. Draw a PNG in a local canvas. Offer Story (9:16), Portrait (4:5) and Square (1:1). **Show name** starts on with the entered name, including for self. **Show photo** starts off and adds the first photo when selected. Disable Share and Save during redraw.
 
-Share the PNG and score text through the device when supported. Otherwise offer score text with the site URL or copy the site address. Never publish a results page. See the [implementation handoff](HANDOFF.md).
+Share the preview PNG with the website origin through the device when supported. Otherwise share or copy only the website origin. Never publish a results page. See the [implementation handoff](HANDOFF.md).
 
 ## Affected files
 

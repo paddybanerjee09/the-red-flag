@@ -802,8 +802,8 @@ Mobile:
 
 Desktop:
 
-- Centred portrait presentation with a dynamically coloured surrounding canvas.
-- Optional expanded presentation mode.
+- Fill the dynamic viewport. Split the question and reveal in landscape and stack them in portrait.
+- Keep progress and navigation reachable while taller content scrolls between them.
 - Decorative background graphics derived from the current slide.
 
 ## 12.2 Story controls
@@ -819,7 +819,7 @@ Provide:
 - Optional sound toggle.
 - A static results alternative.
 
-Manual advancement should be the default. Optional autoplay may use durations based on slide content.
+Use manual advancement for the live [ten-card sequence](../features/wrapped/CONTEXT.md). Hold the background to pause a reveal. Reduced motion shows the result immediately after the required interaction.
 
 Do not advance while the user is interacting with sharing controls.
 

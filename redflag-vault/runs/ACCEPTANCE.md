@@ -150,6 +150,12 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - All 36 unit tests passed, including the exact three Premium labels. Lint, typecheck and the production build passed on the integrated working tree.
 - Inspected Chrome renders of the conclusion and share dialog with up to five synthetic photos, a 60-character name and maximum scores. Checked all three PNG sizes, the spoiler-free cover and the seven result variants. No personal photos or external sharing were used.
 
+### 2026-12-12 · Interactive player
+
+- Retained the consented Gemini generation flow from #8 by owner direction. Estimates, tile clears, map movement and the puzzle stay local. Checked all eight map sites in Chrome, including their final pin alignment and instantaneous reduced-motion state.
+- The production Chrome run passed at 390 × 844, 844 × 390, 768 × 1024, 1024 × 768, 900 × 1440 and 1440 × 900 with motion enabled and reduced. Checked all ten cards, earlier reveals, keyboard and pointer input, holding during the zoom, replay, profile focus, edits and reset.
+- Exercised five synthetic files, a 60-character name, three maximum scores and a long destination across eight sizes from 320 × 568 through 1920 × 1080. Adjusted long headings, the landscape ticket and the puzzle release transition after inspecting the results.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault
