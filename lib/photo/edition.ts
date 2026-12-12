@@ -10,4 +10,4 @@ export type PhotoEdition = {
   observations: string[];
   cards: PhotoCard[];
 };
-export const rejection = "This image cannot be processed. Please choose a different, non-explicit image you have permission to use.";
+export const rejection = "This image could not be processed. Choose another still JPG, PNG or WebP.";

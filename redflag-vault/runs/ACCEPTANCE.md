@@ -90,6 +90,13 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Verified a keyless response, a simulated caption, summary, replay and PNG canvas output at all three poster sizes. The caption request contained just the attraction selection and three choice indices.
 - [Draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) builds on #7 at 2c37006. GitHub reported main at d12baa6 unprotected. Require PR review before merging.
 
+### 2026-12-12 · Photo processing without a local content verdict
+
+- `npm test` passed all 23 tests. `npm run lint`, `npm run build` and `npm run typecheck` passed. The build needed write access to the linked checkout. All 16 active vault notes are indexed and their relative links resolve.
+- Exercised the built photo route with all four combinations of the upload flag and a mock vision key. Only a consented still with both settings enabled reached the mock, which received a metadata-free PNG. The response advanced from analysis to completion. Keyless demos returned reviewed descriptions.
+- Synthetic fixtures covered orientation, invalid input, animation, missing consent and provider refusal. No live provider calls or personal photos were used. The built client no longer contains the image safety progress step.
+- Verified `origin/main` at `9cfa4ec` with no branch protection or effective rules. Require PR review before merging. The feature branch includes the onboarding work from [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9).
+
 ## Affected files
 
-app/ and the vault
+app/, lib/photo/, tests/ and the vault

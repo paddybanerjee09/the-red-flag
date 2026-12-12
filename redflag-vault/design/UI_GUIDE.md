@@ -589,7 +589,7 @@ Label this interaction as portrait preparation, not behavioural analysis.
 
 ## 9.2 Privacy
 
-Show reviewed demos and a skip action. Only offer personal selection when the server has the required safety controls. Review visible details before the editable profile.
+Show reviewed demos and a skip action. Offer personal selection when the server reports uploads enabled. Obtain consent to send photos to OpenAI before opening the picker. Show file validation and analysis progress, then review visible details before the editable profile.
 
 Disclose external processing before submission. Keep Photo edition and Dating assessment labels visible through playback and export.
 

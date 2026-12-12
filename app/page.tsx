@@ -171,7 +171,7 @@ export default function Home() {
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
         <p>When enabled, OpenAI writes the closing line using the date partner’s pronouns and three scenario responses. Names and birthdays stay in this tab.</p>
-        <p>Photo analysis runs separately. When vision is enabled, approved pictures go to OpenAI for a description of visible details. You can skip photos entirely.</p>
+        <p>Photo analysis runs separately. When vision is enabled, the photos you submit go to OpenAI for a description of visible details. You can skip photos entirely.</p>
         <p>Starting over clears your answers from this tab.</p>
       </dialog>
     </main>

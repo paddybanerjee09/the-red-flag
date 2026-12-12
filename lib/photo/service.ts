@@ -3,9 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema, type PhotoAnalysis } from "./calibration.ts";
 import { demos, type DemoId, type PhotoEdition } from "./edition.ts";
-import { authorizePhoto, MAX_ENCODED_BYTES, type SafetyCheck } from "./safety.ts";
+import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
 
-// Only these exact, reviewed synthetic assets can run without a public upload provider.
+// Only these exact demo assets have authored observations for keyless use.
 const reviewed = {
   studio: {
     hash: "76c72cc801f06e9ab02d0f5ffad6c3ce1c4e4c8b750db27e4e108c356204d3e3",
@@ -19,7 +19,6 @@ const reviewed = {
 
 type Config = {
   publicUploads: boolean;
-  check?: SafetyCheck;
   key?: string;
   model: string;
   transport?: typeof fetch;
@@ -58,14 +57,13 @@ async function readBounded(request: Request, max: number) {
   }
 }
 
-type Approved = { bytes: Buffer; mime: "image/webp"; demo: DemoId } | { bytes: Buffer; mime: "image/png"; demo?: never };
+type Photo = { bytes: Buffer; mime: "image/webp"; demo: DemoId } | { bytes: Buffer; mime: "image/png"; demo?: never };
 
 function edition(analysis: PhotoAnalysis, source: PhotoEdition["source"]): PhotoEdition {
   return { source, observations: observations(analysis), cards: photoCards(analysis) };
 }
 
-// Keep vision requests private. It receives server-owned bytes from the current request.
-async function describe(image: Approved, config: Config, session: string, signal: AbortSignal) {
+async function describe(image: Photo, config: Config, session: string, signal: AbortSignal) {
   if (config.key) {
     const response = await (config.transport ?? fetch)("https://api.openai.com/v1/responses", {
       method: "POST", redirect: "error", cache: "no-store",
@@ -94,13 +92,13 @@ async function describe(image: Approved, config: Config, session: string, signal
     return edition(parseAnalysis(JSON.parse(message.content[0].text)), "vision");
   }
   if (!image.demo) throw new Error("Vision unavailable");
-  // Authored observations for a known demo, never a simulated safety/model result.
   const features = reviewed[image.demo].details.map(id => ({ id, state: "present", visibility_confidence: 1, evidence: id }));
   return edition(parseAnalysis({ schema_version: "2.0", image_quality: "adequate", features }), "reviewed");
 }
 
 export function createPhotoService(config: Config) {
-  const enabled = Boolean(config.publicUploads && config.check && config.key);
+  // A vision key alone never opts a deployment into personal photo transfers.
+  const uploads = config.publicUploads === true && Boolean(config.key);
   // Per-instance bounds, including a shared ceiling if cookies are discarded.
   const attempts = new Map<string, number>();
   let windowEnd = 0;
@@ -114,12 +112,12 @@ export function createPhotoService(config: Config) {
   function GET(request: Request) {
     const session = sessionFor(request) ?? randomUUID();
     const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-    return Response.json({ uploads: enabled, vision: Boolean(config.key) }, { headers: {
+    return Response.json({ uploads, vision: Boolean(config.key) }, { headers: {
       ...noStore, "Set-Cookie": "photo_session=" + session + "; HttpOnly; Path=/api/photo; SameSite=Strict; Max-Age=1800" + secure,
     } });
   }
 
-  async function approve(request: Request): Promise<Approved | undefined> {
+  async function readPhoto(request: Request): Promise<Photo | undefined> {
     const mime = request.headers.get("content-type")?.toLowerCase();
     if (mime === "application/json") {
       const body = await readBounded(request, 128);
@@ -132,12 +130,12 @@ export function createPhotoService(config: Config) {
       if (createHash("sha256").update(bytes).digest("hex") !== reviewed[demo].hash) return;
       return { bytes, demo, mime: "image/webp" };
     }
-    if (!enabled || !config.check || !mime || !["image/png", "image/jpeg", "image/webp"].includes(mime)
+    if (!uploads || !mime || !["image/png", "image/jpeg", "image/webp"].includes(mime)
       || request.headers.get("x-photo-consent") !== "adults,permission,external-ai") return;
     const raw = await readBounded(request, MAX_ENCODED_BYTES);
     if (!raw) return;
     try {
-      const bytes = await authorizePhoto(raw, mime, config.check);
+      const bytes = await normalizePhoto(raw, mime);
       if (bytes) return { bytes, mime: "image/png" };
     } finally {
       raw.fill(0);
@@ -159,20 +157,15 @@ export function createPhotoService(config: Config) {
     attempts.set(session, count + 1);
     total++;
     active++;
-    let approved: Approved | undefined;
-    try {
-      approved = await approve(request);
-    } catch {
-      // Never echo request contents or provider errors.
-    }
-    if (!approved || request.signal.aborted) {
-      approved?.bytes.fill(0);
+    // Never echo request contents or decoder errors.
+    const image = await readPhoto(request).catch(() => undefined);
+    if (!image || request.signal.aborted) {
+      image?.bytes.fill(0);
       active--;
       return rejected();
     }
 
-    // Flush the approval stage before inference so the client can show genuine progress.
-    const image = approved;
+    // Signal the end of validation before starting inference.
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();

@@ -14,6 +14,6 @@ Without credentials, two hash-pinned synthetic images use labeled, authored obse
 
 The separate Wrapped text route uses the same key and defaults to `gpt-4.1-mini`. Set `OPENAI_WRAPPED_MODEL` to override it. It sends the date partner’s pronouns and the three selected scenarios for a closing line. Playback uses a local ending if the key is missing or the request fails.
 
-**Personal uploads are disabled.** A flag alone cannot enable them. There is no evaluated safety provider in this repository. See the [release prerequisites](redflag-vault/features/photo-analysis/CONTEXT.md) before integrating one. Report UI bugs without attaching photos or personal information. Never submit suspected abuse material through a public issue.
+**Personal uploads are opt-in.** Set `PUBLIC_IMAGE_UPLOADS_ENABLED=true` alongside `OPENAI_API_KEY` in `.env.local` and restart. After consent, each [valid still](redflag-vault/features/photo-analysis/CONTEXT.md) goes to OpenAI as a PNG with metadata removed. The app does no local content screening. Report UI bugs without attaching photos or personal information.
 
 [Specification](SPEC.md) · [Observed checks](redflag-vault/runs/ACCEPTANCE.md) · [Project index](redflag-vault/_INDEX.md)

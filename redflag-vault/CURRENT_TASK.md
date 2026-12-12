@@ -10,24 +10,24 @@ tags: [task, workflow]
 ## Context
 
 - Task ID: vision-onboarding
-- Revision: 18
+- Revision: 21
 - Owner: Codex
-- Objective: Personalize the existing onboarding and Cheater Wrapped flow.
-- Scope: Birthday, sign reveal, attraction, closing line, deadpan voice and homepage proposal.
+- Objective: Remove the local content verdict from image detection on the existing opt-in upload path.
+- Scope: Remove the local content check and its progress step. Retain consent, file validation and vision response handling.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`d12baa6`)
-- Feature branch: `codex/zodiac-wrapped`, including `codex/vision-onboarding` at `2c37006`.
-- PR: [Draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) targets the branch of [draft #7](https://github.com/paddybanerjee09/theredflag/pull/7).
+- Base branch: main (`9cfa4ec`)
+- Feature branch: `codex/photo-uploads`, including `codex/zodiac-wrapped` at `e91c47c`.
+- PR: Pending on top of [draft #9](https://github.com/paddybanerjee09/theredflag/pull/9) and [draft #7](https://github.com/paddybanerjee09/theredflag/pull/7).
 
 ## Consequences
 
-- Checks: All 26 tests, lint, production build, typecheck and desktop and mobile Chrome checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: Public uploads require evaluated safety and specialist child-protection controls. No live OpenAI key was configured.
-- Next action: Review #9 with #7. Check overlapping work in #6 and #8 before merging.
+- Checks: All 23 tests, lint, production build, typecheck and built route checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: Live vision was not exercised. Tests used synthetic stills and a mock provider.
+- Next action: Review the upload change alongside #9 and #7. Check overlapping work in #6 and #8 before merging.
 
 ## Affected files
 
-app/, lib/, tests/, public/assets/, runtime configuration and supporting notes.
+app/, lib/photo/, tests/, runtime configuration and supporting notes.

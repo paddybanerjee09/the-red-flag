@@ -21,7 +21,7 @@ Keep the sound toggle, Back navigation and profile edits. Recalculate the sign w
 
 Use reviewed synthetic demos by default. Verify the selected server-owned file against its known digest. Never accept client-provided URLs. Without a key, present labeled reviewed observations. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
 
-Keep arbitrary uploads disabled until the [safety gates](redflag-vault/features/photo-analysis/CONTEXT.md) are provisioned. Check consent before file selection. Support one to five still photos in the provisioned picker. Show validation, safety and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or a story without photos. No automatic retry.
+Offer [personal uploads](redflag-vault/features/photo-analysis/CONTEXT.md) when the server opts in and has a vision key. Obtain consent to send photos to OpenAI before file selection. Support one to five still photos. Show file validation and analysis progress. Each valid image proceeds directly to analysis. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or a story without photos. No automatic retry.
 
 ## Dating assessment and Wrapped
 

@@ -15,10 +15,9 @@ type Props = {
   onSound?: (frequency: number) => void;
 };
 type Mode = { uploads: boolean; vision: boolean };
-type Stage = "select" | "validating" | "checking_safety" | "analyzing" | "complete" | "rejected" | "unavailable";
+type Stage = "select" | "validating" | "analyzing" | "complete" | "rejected" | "unavailable";
 const progress = {
   validating: "Validating the selection…",
-  checking_safety: "Checking image safety…",
   analyzing: "Looking for visible details…",
 };
 
@@ -106,7 +105,6 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
     if (!mode || run.current || (personal ? !mode.uploads || !consent || !files.length : !demo)) return;
     const controller = new AbortController();
     run.current = controller;
-    setStage("validating");
     onSound?.(540);
     const sources = personal ? files : [demo!];
     setFiles([]);
@@ -117,7 +115,7 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
           setStage("rejected");
           return;
         }
-        setStage("checking_safety");
+        setStage("validating");
         const edition = await analyze(source, AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
           () => { if (!controller.signal.aborted) setStage("analyzing"); });
         if (controller.signal.aborted) return;
@@ -150,8 +148,8 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
             complete ? <>In the <em>frame.</em></> : <>One <em>moment.</em></>}
         </h1>
         {selecting && <>
-          <p className="hint">{mode?.uploads
-            ? "Use a non-explicit image you have permission to submit. Approved images may be processed by an external AI service."
+          <p className="hint">{!mode ? "Choose a demo or continue to your profile." : mode.uploads
+            ? "Choose a demo or submit your own photos. OpenAI will describe the visible details."
             : "Personal uploads are off. Pick a demo for a photo card or continue to your profile."}</p>
           <div className={styles.demos} role="group" aria-label="Choose a demo image">
             {demos.map(item => (
@@ -177,7 +175,7 @@ export default function PhotoStep({ previous, onBack, onDone, onSound }: Props) 
                 setConsent(event.target.checked);
                 setFiles([]);
               }} />
-              I’m an adult, everyone pictured is an adult and has given permission, and I agree to external AI processing.
+              I’m an adult. Every person pictured is an adult and has given permission. I agree to send these photos to OpenAI for analysis.
             </label>
             {consent && <PhotoPicker files={files} onChange={setFiles} />}
           </> : <>
