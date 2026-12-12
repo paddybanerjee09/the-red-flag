@@ -1,23 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ScanLine } from "lucide-react";
-import { isPhotoEdition, isPhotoResult, rejection, type PhotoEdition, type PhotoResult } from "../lib/photo/edition";
+import { isPhotoEdition, rejection } from "../lib/photo/edition";
+import type { PhotoReceipt, QuizSummary, ReportInput } from "../lib/photo/context";
+import { analyzeFrames } from "../lib/vision/client";
+import { makeStory, type Story } from "./story";
 import { StepArt } from "./artwork";
 import { PhotoPicker } from "./portrait";
 import styles from "./PhotoStep.module.css";
 
 type Props = {
+  quiz: QuizSummary;
+  initialFiles?: File[];
   onBack: () => void;
-  onDone: (photo: PhotoResult) => void;
+  onDone: (report: { story: Story; files: File[]; quiz: QuizSummary }) => void;
   onSound?: (frequency: number) => void;
 };
 type Mode = { vision: boolean };
-type Stage = "select" | "validating" | "analyzing" | "rejected" | "unavailable";
+type Stage = "select" | "framing" | "validating" | "analyzing" | "reporting" | "rejected" | "unavailable" | "localFailure";
 const progress = {
+  framing: "Checking framing on this device…",
   validating: "Validating the selection…",
   analyzing: "Looking for visible details…",
+  reporting: "Preparing Wrapped…",
 };
 
-async function analyze(file: File, signal: AbortSignal, analyzing: () => void): Promise<PhotoEdition | null> {
+async function analyze(file: File, signal: AbortSignal, analyzing: () => void): Promise<PhotoReceipt | null> {
   const response = await fetch("/api/photo", {
     method: "POST", signal, cache: "no-store",
     headers: {
@@ -40,7 +47,9 @@ async function analyze(file: File, signal: AbortSignal, analyzing: () => void): 
       for (const line of lines) {
         const event = JSON.parse(line);
         if (event.state === "analyzing") analyzing();
-        else if (event.state === "complete" && isPhotoEdition(event.edition)) return event.edition;
+        else if (event.state === "complete" && isPhotoEdition(event.edition) && typeof event.proof === "string") {
+          return { observations: event.edition.observations, proof: event.proof };
+        }
         else throw new Error();
       }
     }
@@ -49,17 +58,32 @@ async function analyze(file: File, signal: AbortSignal, analyzing: () => void): 
   }
 }
 
-export default function PhotoStep({ onBack, onDone, onSound }: Props) {
+async function requestStory(input: ReportInput, signal: AbortSignal) {
+  const response = await fetch("/api/photo", {
+    method: "POST", cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
+    headers: {
+      "X-Photo-Request": "wrapped",
+      "Content-Type": "application/json",
+      "X-Photo-Consent": "permission,gemini,quiz",
+    },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw new Error();
+  const { picks } = await response.json();
+  return makeStory(picks, input.quiz.gender, input.quiz.attraction);
+}
+
+export default function PhotoStep({ quiz, initialFiles, onBack, onDone, onSound }: Props) {
   const [mode, setMode] = useState<Mode>();
   const [availabilityCheck, setAvailabilityCheck] = useState(0);
   const [stage, setStage] = useState<Stage>("select");
   const [consent, setConsent] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(initialFiles ?? []);
   const [checking, setChecking] = useState(false);
   const run = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const selecting = stage === "select";
-  const failed = stage === "rejected" || stage === "unavailable";
+  const failed = stage === "rejected" || stage === "unavailable" || stage === "localFailure";
   const busy = !selecting && !failed;
 
   useEffect(() => {
@@ -96,22 +120,27 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
     run.current = controller;
     onSound?.(540);
     setFiles([]);
-    const editions: PhotoEdition[] = [];
+    setStage("framing");
+    const frames = await analyzeFrames(files, controller.signal).catch(() => null);
+    if (controller.signal.aborted) return;
+    if (!frames) return setStage("localFailure");
+    const photos: ReportInput["photos"] = [];
     try {
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
         if (!file.size || file.size > 8 * 1024 * 1024) {
           setStage("rejected");
           return;
         }
         setStage("validating");
-        const edition = await analyze(file, AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
+        const receipt = await analyze(file, AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
           () => { if (!controller.signal.aborted) setStage("analyzing"); });
         if (controller.signal.aborted) return;
-        if (!edition) return setStage("rejected");
-        editions.push(edition);
+        if (!receipt) return setStage("rejected");
+        photos.push({ frame: frames[index], receipt });
       }
-      if (!isPhotoResult(editions)) return setStage("unavailable");
-      onDone(editions);
+      setStage("reporting");
+      const story = await requestStory({ photos, quiz }, controller.signal);
+      if (!controller.signal.aborted) onDone({ story, files, quiz });
     } catch {
       if (!controller.signal.aborted) setStage("unavailable");
     }
@@ -138,7 +167,8 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
               <label className={styles.consent}>
                 <input type="checkbox" required checked={consent}
                   onChange={event => setConsent(event.target.checked)} />
-                I have permission to share these photos and agree to send them to Google Gemini for analysis.
+                I have permission to send these photos, framing, brightness, face and pose counts, age range,
+                zodiac sign, gender, attraction and relationship to Google Gemini for analysis.
               </label>
               <button className="pill next" type="submit" disabled={checking || !consent}>
                 Analyze photos <ArrowRight size={20} />
@@ -156,7 +186,8 @@ export default function PhotoStep({ onBack, onDone, onSound }: Props) {
         </>}
         {busy && <p role="status" className="hint">{progress[stage]}</p>}
         {failed && <>
-          <p role="alert">{stage === "rejected" ? rejection :
+          <p role="alert">{stage === "rejected" ? rejection : stage === "localFailure"
+            ? "This device couldn’t process the selection. Try a smaller photo or a browser with WebGL." :
             "Photo analysis is unavailable. Please try again in a moment."}</p>
           <button type="button" className="pill next" onClick={reset}>Choose photos</button>
         </>}

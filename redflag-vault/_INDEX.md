@@ -29,18 +29,21 @@ Maintain this table with every active note addition, rename, or retirement.
 | [product/OVERVIEW.md](product/OVERVIEW.md) | Product intent and current scope | active | product onboarding |
 | [features/presets-and-player/CONTEXT.md](features/presets-and-player/CONTEXT.md) | Fictional presets and signal inspection | active | feature presets player |
 | [features/wrapped/CONTEXT.md](features/wrapped/CONTEXT.md) | Wrapped playback and accessibility | active | feature playback |
+| [features/wrapped/HANDOFF.md](features/wrapped/HANDOFF.md) | Ten cards, end screen and export handoff | active | feature wrapped handoff |
 | [features/photo-analysis/CONTEXT.md](features/photo-analysis/CONTEXT.md) | Photo edition and upload validation | active | feature uploads privacy |
-| [features/report-generation/CONTEXT.md](features/report-generation/CONTEXT.md) | Gemini observations and photo cards | active | feature gemini validation |
+| [features/report-generation/CONTEXT.md](features/report-generation/CONTEXT.md) | Gemini photo analysis and report generation | active | feature gemini validation |
 | [workflows/GIT_WORKFLOW.md](workflows/GIT_WORKFLOW.md) | Branch, commit, review, and merge workflow | active | git review workflow |
 | [workflows/LOCAL_SETUP.md](workflows/LOCAL_SETUP.md) | Local environment and checks | active | workflow setup verification |
 | [workflows/MEMORY_PROTOCOL.md](workflows/MEMORY_PROTOCOL.md) | Selective retrieval and task lifecycle | active | workflow memory decisions |
 | [templates/NOTE.md](templates/NOTE.md) | Template for durable notes | active | template notes decisions |
 | [templates/TASK.md](templates/TASK.md) | Template for the single task record | active | template task workflow |
-| [CURRENT_TASK.md](CURRENT_TASK.md) | Questionnaire and Gemini review status | active | task workflow |
+| [CURRENT_TASK.md](CURRENT_TASK.md) | Wrapped integration review status | active | task workflow |
 | [runs/ACCEPTANCE.md](runs/ACCEPTANCE.md) | Observed check results and blockers | active | checks evidence |
 | [design/UI_GUIDE.md](design/UI_GUIDE.md) | Canonical interface and interaction guide | active | design ui accessibility copy |
-| [decisions/2026-12-12-photo-results.md](decisions/2026-12-12-photo-results.md) | Required Gemini results and direct playback | accepted | architecture privacy reports |
+| [decisions/2026-12-12-wrapped-report.md](decisions/2026-12-12-wrapped-report.md) | Consented inputs and Gemini report validation | accepted | architecture privacy reports |
 | [wrap_category.md](wrap_category.md) | Wrapped category ideas | draft | product wrapped |
+| [interactive_wrapped_ppl.md](interactive_wrapped_ppl.md) | Proposed Wrapped interactions | draft | product wrapped |
+| [wrapped_instuctions.md](wrapped_instuctions.md) | Proposed ten-card Wrapped sequence | draft | product wrapped |
 
 ## Affected files
 

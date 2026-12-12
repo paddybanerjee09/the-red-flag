@@ -1,7 +1,8 @@
 ---
 id: photo-results
 date: 2026-12-12
-status: accepted
+status: superseded
+superseded_by: 2026-12-12-wrapped-report
 decision_key: browser-server-boundary
 tags: [architecture, privacy, reports]
 ---

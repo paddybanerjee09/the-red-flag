@@ -5,8 +5,9 @@ import {
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
 import PhotoStep from "./PhotoStep";
-import { isPhotoResult, type PhotoResult } from "../lib/photo/edition";
-import Wrapped from "./Wrapped";
+import { ageGroup, type QuizSummary } from "../lib/photo/context";
+import type { Story } from "./story";
+import Wrapped from "./wrapped";
 import { BirthdayFields, ZodiacReveal } from "./Zodiac";
 import { months, zodiacSign } from "../lib/zodiac";
 
@@ -39,7 +40,7 @@ type Answers = {
   gender: string;
   attraction: string;
   relationship: string;
-  photo?: PhotoResult;
+  report?: { story: Story; files: File[]; quiz: QuizSummary };
 };
 
 export const emptyAnswers: Answers = {
@@ -58,8 +59,8 @@ type Props = {
 export default function Questionnaire({ name, answers, setAnswers, onExit, soundButton, onSound }: Props) {
   const [responding, setResponding] = useState(false);
   const [requestedStep, setStep] = useState<Step>("age");
-  const photo = isPhotoResult(answers.photo) ? answers.photo : undefined;
-  const step = !photo && (requestedStep === "profile" || requestedStep === "wrapped") ? "photo" : requestedStep;
+  const { report } = answers;
+  const step = !report && (requestedStep === "profile" || requestedStep === "wrapped") ? "photo" : requestedStep;
   const index = steps.indexOf(step);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
@@ -73,6 +74,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const options = step === "relationship" ? relationships : step === "attraction" ? attractions : genders;
   const choice = choiceField && answers[choiceField];
   const sign = zodiacSign(month, day);
+  const quiz = { ageGroup: ageGroup(Number(age)), sign, gender, attraction, relationship };
+  const needsUpdate = report && (Object.keys(quiz) as (keyof QuizSummary)[]).some(key => quiz[key] !== report.quiz[key]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -108,12 +111,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["gender", "Gender", gender],
     ["attraction", "Attracted to", attraction],
     ["relationship", "Relationship", self ? "You" : relationship],
-    ["photo", "Photo edition", !photo ? "Required" : photo.length === 1 ? "1 photo" : `${photo.length} photos`],
+    ["photo", "Photo edition", !report ? "Required" : report.files.length === 1 ? "1 photo" : `${report.files.length} photos`],
   ] as const;
 
-  if (step === "wrapped") return photo && (
-    <Wrapped possessive={self ? "Your" : possessive} photos={photo}
-      onBack={() => move("profile")} onExit={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
+  if (step === "wrapped") return report && (
+    <Wrapped name={name} self={self} story={report.story}
+      profile={{ age, gender, into: attraction, relationship, photos: report.files }}
+      onClose={() => move("profile")} onRestart={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
   );
 
   return (
@@ -136,13 +140,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
       ) : responding && reply ? (
         <Reaction reply={reply} answer={self ? "I am " + name : relationship} onNext={advance} />
       ) : step === "photo" ? (
-        <PhotoStep onSound={onSound}
+        <PhotoStep onSound={onSound} quiz={quiz} initialFiles={report?.files}
           onBack={() => {
             move(editing ? "profile" : "relationship");
             setEditing(undefined);
           }}
-          onDone={result => {
-            setAnswers({ ...answers, photo: result });
+          onDone={report => {
+            setAnswers({ ...answers, report });
             setEditing(undefined);
             move("wrapped");
           }} />
@@ -202,8 +206,13 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" disabled={!photo}
-                  onClick={() => move("wrapped")}>View Wrapped <ArrowRight size={20} /></button>
+                <button className="pill next" type="button" disabled={!report}
+                  onClick={() => {
+                    if (needsUpdate) {
+                      setEditing(answers);
+                      move("photo");
+                    } else move("wrapped");
+                  }}>{needsUpdate ? "Update Wrapped" : "View Wrapped"} <ArrowRight size={20} /></button>
                 <button className="back" type="button" onClick={() => onExit(true)}>Start over</button>
               </>
             )}

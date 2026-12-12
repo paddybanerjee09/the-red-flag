@@ -1,20 +1,24 @@
 # The Red Flag
 
-Enter a name, age and birthday to reveal a zodiac sign. Add gender, attraction and relationship, then take or upload one to five photos. Wrapped opens directly after Gemini analyzes the entire selection.
+Enter a name, age and birthday to reveal a zodiac sign. Add gender, attraction and relationship, then take or upload one to five photos. Gemini uses the photo findings, local MediaPipe summaries and quiz answers to prepare a ten-card Cheater Wrapped.
 
 ## Local setup
 
-Use Node 22.18+ or 24. Run `npm ci` and `npm run dev`, then open <http://localhost:3000>. For verification use `npm test`, `npm run lint`, `npm run build` and `npm run typecheck`. Run `npm start` after a successful production build.
+Use Node 22.18+ or 24. Run `npm ci`, copy the blank [.env.example](.env.example) to ignored `.env.local` and set `GEMINI_API_KEY` there. The server defaults to `gemini-3.6-flash`. Use `GEMINI_VISION_MODEL` to override it. Start with `npm run dev` and open <http://localhost:3000>. Restart after changing the environment.
+
+Use a browser with Web Workers, OffscreenCanvas and WebGL. Serve the bundled MediaPipe models and runtime from `/models` and `/wasm`. Local previews work without a key. Completing Wrapped requires both local processing and successful Gemini responses.
+
+For verification use `npm test`, `npm run lint`, `npm run build` and `npm run typecheck`. Run `npm start` after a successful production build.
 
 ## Try the photo step
 
 On localhost or HTTPS, choose **Take a photo** and allow camera access. Use **Flip** to switch cameras when available, then **Capture** to add a local preview. Camera shots and selected files share the five-photo limit.
 
-After the relationship question, select or drop one to five [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the local previews and confirm permission to send the selection to Google Gemini. Choose **Analyze photos** to submit. Changing the selection clears permission. Use **Summary** to edit the profile, replay the results or share a card.
+After the relationship question, select or drop [still images](redflag-vault/features/photo-analysis/CONTEXT.md). Review the previews, confirm permission and choose **Analyze photos**. Changing the selection clears permission.
 
-Copy the blank [.env.example](.env.example) to ignored `.env.local`, set `GEMINI_API_KEY` there and restart. The model defaults to `gemini-3.6-flash`. Override it with `GEMINI_VISION_MODEL`. Local previews work without a key. Results require a successful Gemini response for every submitted photo.
+The server sends each photo to Gemini as a PNG with metadata removed. A final request combines visible details with framing, brightness, face and pose counts, age range, zodiac sign, gender, attraction and relationship. The entered name, exact age, birthday and landmark coordinates stay out of those requests. See [how the report is generated](redflag-vault/features/report-generation/CONTEXT.md).
 
-The server strips metadata and sends uploaded images to Gemini as PNGs using [image input](https://ai.google.dev/gemini-api/docs/image-understanding) and [structured outputs](https://ai.google.dev/gemini-api/docs/structured-output). Questionnaire answers stay out of the image request. The server maps validated visual observations to card text and photo style points. Replaying and exporting reuse the completed results.
+Wrapped opens directly. Tap to reveal each answer, then tap again to advance. Choose **See everything & share** on the last card to review the results, edit the profile, replay or export a PNG. Check the preview before sharing. **Show name** starts on and **Show photo** starts off. **Copy link** copies the site address.
 
 Report UI bugs without attaching photos or personal information.
 

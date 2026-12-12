@@ -1,75 +1,100 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observations, parseAnalysis, photoCards } from "../lib/photo/calibration.ts";
+import { makeStory, parsePicks, premium, storyCatalog, storySchema, type StoryPicks } from "../app/story.ts";
 import { isPhotoEdition, isPhotoResult, type PhotoEdition } from "../lib/photo/edition.ts";
-import { buildWrapped, points, posters } from "../lib/story.ts";
 
-function fixture(...ids: string[]): PhotoEdition {
-  const analysis = parseAnalysis({
-    schema_version: "2.0",
-    image_quality: "adequate",
-    features: ids.map(id => ({
-      id, state: "present", visibility_confidence: .95, evidence: "Unpublished model evidence",
-    })),
+const picks: StoryPicks = { score: 0, caught: 60, lavender: 100, type: 1, spot: "library", excuse: 0, partner: 0 };
+
+test("Gemini picks determine the full story and replay preserves the same results", () => {
+  const story = makeStory(parsePicks(picks, "Both"), "Other", "Both");
+  assert.deepEqual(story, {
+    score: 0, scoreLine: "Suspiciously low. We’d still check the phone.",
+    caught: 60, caughtLine: "Leaves read receipts on. Brave.",
+    lavender: 100, lavenderLine: "Matching outfits. Separate bedrooms.",
+    type: { title: "The Player", line: "Has a rotation. Calls it a social life." },
+    spot: {
+      id: "library", place: "In the library", time: "9:15 p.m.", alibi: "“Studying”", line: "Quiet section. Not that quiet.",
+    },
+    excuse: "He’s just a friend.",
+    partner: { title: "The Tech Bro", line: "Pitched his startup on the first date. Still pre-revenue." },
   });
-  return { source: "vision", observations: observations(analysis), cards: photoCards(analysis) };
-}
-
-test("each photo retains its cards, scores and position on replay and export", () => {
-  const photos = [
-    fixture("book_visible", "sunglasses"), fixture("red_clothing"), fixture("peace_sign"),
-    fixture("pet_visible"), fixture("mirror_selfie"),
-  ];
-  const expected = photos.flatMap((photo, i) => photo.cards.map(card => ({
-    photoNumber: i + 1, title: card.title, detail: card.detail, score: card.score,
-  })));
-  assert.ok(isPhotoResult(photos));
-  const slides = buildWrapped(photos);
-  const frames = slides.filter(slide => slide.kind === "photo");
-  assert.deepEqual(frames.map(({ photoNumber, title, detail, score }) => ({
-    photoNumber, title, detail, score,
-  })), expected);
-  assert.ok(slides.every(slide => slide.edition === "Photo edition"));
-  assert.deepEqual(buildWrapped(photos), slides);
-
-  const exports = posters(slides);
-  assert.deepEqual(exports.map(poster => poster.title), expected.map(card => card.title));
-  for (const [i, frame] of frames.entries()) {
-    assert.equal(exports[i].edition, "Photo edition");
-    assert.equal(points(frame), frame.score === undefined ? "" : frame.score + " / 100 photo style points");
-    if (frame.score !== undefined) assert.equal(exports[i].caption, points(frame));
+  assert.deepEqual(makeStory(picks, "Other", "Both"), story);
+  for (const [gender, title] of [["Male", "The Playboy"], ["Female", "The Playgirl"]]) {
+    assert.deepEqual(makeStory(picks, gender, "Both"), { ...story, type: { ...story.type, title } });
   }
-  assert.deepEqual(posters(buildWrapped(photos)), exports);
-  assert.doesNotMatch(JSON.stringify([slides, exports]),
-    /Cheater (Index|Score)|Dating assessment|index points|first date|scenario|will cheat|probability|likelihood/i);
+  const updated = makeStory({ ...picks, score: 30, spot: "work", type: 5, excuse: 6 }, "Other", "Both");
+  assert.equal(updated.score, 30);
+  assert.equal(updated.scoreLine, "Sitting on the fence. Facing the neighbour’s yard.");
+  assert.equal(updated.spot.place, "At work");
+  assert.equal(updated.type.title, "The Dopamine Cheater");
+  assert.equal(updated.excuse, "It’s only human nature.");
 });
 
-test("an analyzed image with no qualifying details still has one unscored card", () => {
-  const photo = fixture();
-  assert.ok(isPhotoEdition(photo));
-  const slides = buildWrapped([photo]);
-  const frames = slides.filter(slide => slide.kind === "photo");
-  assert.equal(frames.length, 1);
-  assert.equal(frames[0].title, photo.cards[0].title);
-  assert.equal(frames[0].score, undefined);
-  assert.equal(points(frames[0]), "");
-  const exports = posters(slides);
-  assert.equal(exports.length, 1);
-  assert.doesNotMatch(exports[0].caption, /points|\/ 100|%/i);
+test("the catalog, Gemini schema and parser agree for every attraction and location", () => {
+  for (const [attraction, count] of Object.entries({ Male: 20, Female: 13, Both: 33, Other: 33 })) {
+    const catalog = storyCatalog(attraction);
+    const schema = storySchema(attraction);
+    assert.equal(schema.additionalProperties, false);
+    assert.deepEqual(schema.required.sort(), Object.keys(picks).sort());
+    assert.equal(catalog.partner.length, count);
+    for (const key of ["type", "excuse", "partner"] as const) {
+      const maximum = catalog[key].length - 1;
+      assert.deepEqual(schema.properties[key], { type: "integer", minimum: 0, maximum });
+      assert.equal(parsePicks({ ...picks, [key]: maximum }, attraction)[key], maximum);
+      assert.throws(() => parsePicks({ ...picks, [key]: maximum + 1 }, attraction));
+    }
+    assert.deepEqual(schema.properties.spot.enum, catalog.spot);
+    for (const spot of catalog.spot) {
+      assert.equal(makeStory({ ...picks, spot }, "Other", attraction).spot.id, spot);
+    }
+  }
 });
 
-test("Wrapped excludes raw evidence, names and source images from slides and posters", () => {
-  const photo = fixture("red_clothing");
-  const privateFields = { name: "Morgan", image: "data:image/png;base64,AAAA", evidence: "Raw observation" };
-  const input = { ...photo, ...privateFields, cards: photo.cards.map(card => ({ ...card, ...privateFields })) };
-  const slides = buildWrapped([input]);
-  const exports = posters(slides);
-  assert.deepEqual(Object.keys(exports[0]).sort(), ["caption", "edition", "metric", "note", "title"]);
-  assert.doesNotMatch(JSON.stringify([slides, exports]), /Unpublished model evidence|Morgan|data:image|Raw observation/);
+test("excuses use the selected partner’s pronouns in single and mixed pools", () => {
+  for (const attraction of ["Male", "Female", "Both", "Other"]) {
+    const partners = storyCatalog(attraction).partner;
+    for (const [partner, label] of partners.entries()) {
+      const female = attraction === "Female" || partner >= 20;
+      const story = makeStory({ ...picks, partner }, "Other", attraction);
+      assert.equal(label, story.partner.title + (female ? " (she)" : " (he)"));
+      assert.equal(story.excuse, female ? "She’s just a friend." : "He’s just a friend.");
+      const reply = makeStory({ ...picks, partner, excuse: 1 }, "Other", attraction);
+      assert.equal(reply.excuse, female ? "I’ve known her forever." : "I’ve known him forever.");
+    }
+  }
 });
 
-test("Wrapped rejects missing photos, more than five photos and any malformed result", () => {
-  const valid = fixture("sunglasses");
+test("malformed, incomplete and out-of-range picks never yield a story", () => {
+  for (const input of [null, [], [picks], "{}", {}, { ...picks, line: "Extra text" }, { ...picks, spot: "unknown" }]) {
+    assert.throws(() => parsePicks(input, "Both"));
+  }
+  for (const key of Object.keys(picks)) {
+    const partial = { ...picks } as Record<string, unknown>;
+    delete partial[key];
+    assert.throws(() => parsePicks(partial, "Both"));
+    for (const value of [null, false, "0", -1, 0.1, 101, NaN, Infinity]) {
+      assert.throws(() => parsePicks({ ...picks, [key]: value }, "Both"));
+    }
+  }
+  assert.throws(() => makeStory({ ...picks, partner: 13 }, "Male", "Female"));
+  assert.throws(() => makeStory(picks, "", "Both"));
+  assert.throws(() => parsePicks(picks, ""));
+});
+
+test("Premium includes seven unique locked categories with labels and teasers only", () => {
+  assert.deepEqual(premium.map(item => item.id), ["physiology", "couple", "fish", "feature", "howcaught", "sticky", "apps"]);
+  for (const item of premium) {
+    assert.ok(item.title.trim() && item.teaser.trim());
+    assert.deepEqual(Object.keys(item).sort(), ["id", "teaser", "title"]);
+  }
+});
+
+test("Wrapped requires one to five completed photo results, including unscored photos", () => {
+  const valid: PhotoEdition = {
+    source: "vision", observations: [], cards: [{ title: "Photo", detail: "No qualifying details." }],
+  };
+  assert.ok(isPhotoResult([valid]));
+  assert.ok(isPhotoResult(Array(5).fill(valid)));
   const card = valid.cards[0];
   const invalid = [
     null, { ...valid, source: "unknown" }, { ...valid, observations: [42] }, { ...valid, cards: [] },
@@ -80,6 +105,5 @@ test("Wrapped rejects missing photos, more than five photos and any malformed re
   for (const photo of invalid) assert.equal(isPhotoEdition(photo), false);
   for (const photos of [[], Array(6).fill(valid), ...invalid.map(photo => [valid, photo])]) {
     assert.equal(isPhotoResult(photos), false);
-    assert.throws(() => buildWrapped(photos as PhotoEdition[]));
   }
 });

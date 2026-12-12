@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: vision-onboarding
-- Revision: 29
+- Task ID: wrapped-integration
+- Revision: 30
 - Owner: Codex
-- Objective: Open Wrapped directly after Gemini returns results for all selected photos.
-- Scope: Personalized onboarding, required uploads or camera capture, validated Gemini findings, playback, replay and sharing.
+- Objective: Present one Gemini report in the full-screen Wrapped player after photo submission.
+- Scope: Keep main's questionnaire and camera, combine local MediaPipe summaries, validated photo findings and quiz context, and use the ten cards and share screen from PR #8.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`2e88e83`)
-- Feature branch: `codex/gemini-questionnaire`, including `codex/photo-uploads` at `69d5bf8`.
-- PR: [Draft #11](https://github.com/paddybanerjee09/theredflag/pull/11) targets [draft #10](https://github.com/paddybanerjee09/theredflag/pull/10).
+- Base branch: main (`e3344b7`)
+- Feature branch: `claude/end-cards`, integrated on `codex/wrapped-integration` from main.
+- PR: [#8](https://github.com/paddybanerjee09/theredflag/pull/8) targets main.
 
 ## Consequences
 
-- Checks: All 23 tests, lint, production build, typecheck, partial batch checks and live Gemini browser checks passed. See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: None for draft review. Completing onboarding requires working Gemini photo analysis.
-- Next action: Review with the dependent onboarding drafts before merging.
+- Checks: See [acceptance evidence](runs/ACCEPTANCE.md).
+- Blockers: A Gemini key and a browser capable of running the MediaPipe worker are required for live reports.
+- Next action: Confirm the merged revision of #8 before clearing this record. The separate cleanup for #11 concerns revision 29 only.
 
 ## Affected files
 
-app/, lib/, public/assets/, tests/, runtime configuration and supporting notes.
+app/, lib/, public/models/, public/wasm/, tests/, dependencies and project notes.

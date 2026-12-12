@@ -13,22 +13,26 @@ Enter a first name and ask six questions in order.
 3. Ask for gender using Male, Female and Other.
 4. Offer Male, Female, Both and Other for attraction, independently of the subject’s gender.
 5. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, playback and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
-6. Require one to five photos from the camera, file picker or both. Open Wrapped immediately after the last successful analysis. Keep profile editing accessible from the results.
+6. Require one to five photos from the camera, file picker or both. Open Wrapped directly once the complete report passes validation. Keep profile editing accessible from the results.
 
 Keep the sound toggle, Back navigation and profile edits. Recalculate the sign whenever the birthday changes. Starting over clears the profile.
 
 ## Photo edition
 
-Accept only files selected by the uploader. Reject URLs and image IDs. Without a key, allow local previews and offer **Check again**. With a key, request only observable features from the server. Validate the closed feature schema and display only authored labels and cards. Never infer identity, mental state, character, relationships or fidelity from an image.
+Accept only files selected by the uploader. Reject URLs and image IDs. Without a key, allow local previews and offer **Check again**. Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Preview files locally. Explain what goes to Google Gemini and obtain permission before analysis. Reset consent when the selection changes.
 
-Show [the file picker](redflag-vault/features/photo-analysis/CONTEXT.md) immediately. Preview files locally and obtain consent for Google Gemini before submission. Reset consent when the selection changes. Show file validation and analysis progress. On rejection, timeout, refusal or unsupported input, discard the active run and offer another selection or Back. No automatic retry. Cancelling a profile edit keeps the previous result.
+Run MediaPipe locally. Retain only framing, brightness and counts of faces and poses per image. Accept zero detections. Send each still to the server for validation, normalization and Gemini analysis of visible details. Keep landmark coordinates, the entered name, exact age and birthday out of the requests.
 
-## Photo results
+## Wrapped report
 
-Every selected photo requires a validated response from Gemini. Without a server key, or if any request fails, withhold the entire new report. A valid analysis with no qualifying details yields an unscored card. Show only the photo themes, style points and observations supported by each response, in selection order. Do not ask further questions, generate random scores or infer fidelity.
+For the [final Gemini request](redflag-vault/decisions/2026-12-12-wrapped-report.md), combine validated observations and frame summaries with age range, zodiac sign, gender, attraction and relationship. Accept only three integer scores from 0 to 100 and four valid selections from the writing catalog. Use authored wording throughout. Never infer identity, mental state, character, relationships or fidelity from appearance or demographic traits.
+
+Show progress. Require a completed analysis for every photo and a valid final response. On cancellation or failure, discard the new run. Offer another selection or Back without automatic retries or substitute scores. End the questionnaire at photo submission. Changes to the quiz summary require fresh consent and analysis through **Update Wrapped**.
 
 ## Playback and export
 
-Identify each photo by number on slides, in the static summary and in PNG exports. Use manual controls, arrows and swipe navigation. Respect reduced motion. Allow replay, poster preview, sharing and reset. Exclude names and source photos from exports. Keep all answers in memory and discard stale work on cancellation.
+Show the [ten full-screen cards](redflag-vault/features/wrapped/CONTEXT.md) with manual reveal, visible controls and keyboard navigation. Respect reduced motion. Replay the completed results without another request. Provide a static summary, profile editing and reset.
+
+Draw and preview the PNG in the browser. Offer Story, Portrait and Square sizes. Enable the name by default and require explicit selection to include the first photo. Share or save only the current preview. Copy only the site address. Keep answers and files in memory and clear them on restart.
 
 See the [UI guide](redflag-vault/design/UI_GUIDE.md), [system boundary](redflag-vault/architecture/SYSTEM.md) and [acceptance evidence](redflag-vault/runs/ACCEPTANCE.md).
