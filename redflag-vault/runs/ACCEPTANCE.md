@@ -162,6 +162,11 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Verified 1080 × 1920, 1080 × 1350 and 1080 × 1080 images. SHA-256 hashes of the preview, download and file handed to the share target matched. File sharing, link fallback and clipboard checks used the site origin. No public page was created.
 - The browser run exercised permission reset, unchanged and changed age groups, touch drag and retry, keyboard-only replay, and return of focus after both sharing and closing the player. Live provider and native share sheet behavior were outside this run.
 
+### 2026-12-12 · Interactive Wrapped merged
+
+- GitHub confirmed [PR #13](https://github.com/paddybanerjee09/theredflag/pull/13) merged at `a9e1cef` after approval. The entire merged tree matched tested revision `df57b4b`. Local main fast-forwarded to the same commit as origin/main.
+- Verified `interactive-wrapped` at revision 33 on merged main before returning the record to idle at revision 34. GitHub reported no main protection, effective rules or CI checks. Require review before merging.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault
