@@ -144,6 +144,24 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - At 1440 x 900, replay reused the score without another request. Changing attraction required new consent. Starting over cleared the profile. At 1024 x 768, simulated a failed second photo, malformed report and cancellation. None opened Wrapped.
 - GitHub reported no main protection or effective rules during verification. Require PR review before merging.
 
+### 2026-12-12 · Local photo conclusion and share composer
+
+- Verified the merge of [#8](https://github.com/paddybanerjee09/theredflag/pull/8) at `c583a28`. GitHub reported no protection or effective rules on main. Require review before merging.
+- All 36 unit tests passed, including the exact three Premium labels. Lint, typecheck and the production build passed on the integrated working tree.
+- Inspected Chrome renders of the conclusion and share dialog with up to five synthetic photos, a 60-character name and maximum scores. Checked all three PNG sizes, the spoiler-free cover and the seven result variants. No personal photos or external sharing were used.
+
+### 2026-12-12 · Interactive player
+
+- Retained the consented Gemini generation flow from #8 by owner direction. Estimates, tile clears, map movement and the puzzle stay local. Checked all eight map sites in Chrome, including their final pin alignment and instantaneous reduced-motion state.
+- The production Chrome run passed at 390 × 844, 844 × 390, 768 × 1024, 1024 × 768, 900 × 1440 and 1440 × 900 with motion enabled and reduced. Checked all ten cards, earlier reveals, keyboard and pointer input, holding during the zoom, replay, profile focus, edits and reset.
+- Exercised five synthetic files, a 60-character name, three maximum scores and a long destination across eight sizes from 320 × 568 through 1920 × 1080. Adjusted long headings, the landscape ticket and the puzzle release transition after inspecting the results.
+
+### 2026-12-12 · Browser regression suite
+
+- Run `npm run test:browser` against the local production server. The suite uses Playwright with installed Chrome, synthetic uploads, a simulated frame worker, intercepted photo and report responses, and stand-ins for device sharing and the clipboard.
+- Verified 1080 × 1920, 1080 × 1350 and 1080 × 1080 images. SHA-256 hashes of the preview, download and file handed to the share target matched. File sharing, link fallback and clipboard checks used the site origin. No public page was created.
+- The browser run exercised permission reset, unchanged and changed age groups, touch drag and retry, keyboard-only replay, and return of focus after both sharing and closing the player. Live provider and native share sheet behavior were outside this run.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault

@@ -65,6 +65,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
   const heading = useRef<HTMLHeadingElement>(null);
+  const reopen = useRef<HTMLButtonElement>(null);
+  const restorePlayerFocus = useRef(false);
   const { age, month, day, gender, attraction, relationship } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
@@ -79,6 +81,11 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (step === "profile" && restorePlayerFocus.current) {
+      restorePlayerFocus.current = false;
+      reopen.current?.focus();
+      return;
+    }
     const target = step === "age" ? document.getElementById("age") : heading.current;
     target?.focus({ preventScroll: true });
   }, [step, responding]);
@@ -100,7 +107,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     age: self ? <>How old are <em>you?</em></> : <>How old is <em>{name}?</em></>,
     birthday: <>When is <em>{possessive}</em> birthday?</>,
     gender: <>What is <em>{possessive}</em> gender?</>,
-    attraction: <>What gender {self ? "are" : "is"} <em>{subject}</em> attracted to?</>,
+    attraction: <>Who {self ? "are" : "is"} <em>{subject}</em> into?</>,
     relationship: <>Who is <em>{name}?</em></>,
     profile: <><em>{self ? "Your" : possessive}</em> Wrapped profile</>,
   };
@@ -116,8 +123,9 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
 
   if (step === "wrapped") return report && (
     <Wrapped name={name} self={self} story={report.story}
-      profile={{ age, gender, into: attraction, relationship, photos: report.files }}
-      onClose={() => move("profile")} onRestart={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
+      profile={{ age, birthday: `${months[month - 1].name} ${day} · ${sign}`, gender, into: attraction, relationship, photos: report.files }}
+      onClose={() => { restorePlayerFocus.current = true; move("profile"); }}
+      onRestart={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
   );
 
   return (
@@ -206,7 +214,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                     </button>
                   ))}
                 </div>
-                <button className="pill next" type="button" disabled={!report}
+                <button ref={reopen} className="pill next" type="button" disabled={!report}
                   onClick={() => {
                     if (needsUpdate) {
                       setEditing(answers);
