@@ -96,6 +96,8 @@
   font-variant-numeric: tabular-nums;
   margin-left: -.04em;
 }
+/* "100%" is one glyph wider than the two-digit sizing allows. */
+.number.wide { font-size: min(39cqw, 30cqh); }
 .out-of { font: 900 min(9cqw, 5cqh)/1 var(--poster); margin-top: -1cqh; opacity: .7; }
 .title {
   font: 900 min(16cqw, 11cqh)/.86 var(--poster);
@@ -336,6 +338,7 @@
   .card .prompt { font-size: clamp(1.8rem, min(4.6cqw, 8.4cqh), 5.2rem); max-width: 13ch; }
   .line { font-size: clamp(1.05rem, min(1.8cqw, 3.4cqh), 1.9rem); max-width: 30ch; }
   .number { font-size: min(30cqw, 50cqh); }
+  .number.wide { font-size: min(19cqw, 50cqh); }
   .out-of { font-size: min(4.4cqw, 8cqh); }
   .title { font-size: min(8.6cqw, 15cqh); }
   .mystery { height: min(52cqh, 460px); }

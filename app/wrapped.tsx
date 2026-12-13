@@ -118,7 +118,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   const is = self ? "are you" : "is " + name;
   const percentHero = (value: number, extra?: ReactNode) => (
     <>
-      <p className="number" aria-label={value + " percent"}><CountUp value={value} suffix="%" /></p>
+      <p className={value >= 100 ? "number wide" : "number"} aria-label={value + " percent"}><CountUp value={value} suffix="%" /></p>
       {extra}
     </>
   );
