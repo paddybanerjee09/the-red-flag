@@ -16,12 +16,12 @@ export const demo: { enabled: boolean; story: Story } = {
     scoreLine: "Confessed in a staff memo. Saved us the analysis.",
     caught: 100,
     caughtLine: "Not caught by his wife. Reportedly caught by U.S. intelligence.",
-    lavender: 3,
-    lavenderLine: "Very real marriage. Very real memo.",
+    lavender: 81,
+    lavenderLine: "The marriage survived the memo. Draw your own conclusions.",
     excuse: "It was ordinary business contact.",
     type: {
-      title: "The Unsecured Endpoint",
-      line: "Export controls on every chip. None on the CEO.",
+      title: "The Serial Cheater",
+      line: "Keeps it in-house. Reportedly.",
     },
     spot: {
       id: "custom",
@@ -31,8 +31,8 @@ export const demo: { enabled: boolean; story: Story } = {
       line: "Record demand from China. Some of it personal.",
     },
     partner: {
-      title: "The Chinese Entrepreneur",
-      line: "Placed a bulk GPU order. Allegedly took notes.",
+      title: "The Chinese “Spy”",
+      line: "Doesn’t discriminate.",
     },
   },
 };
