@@ -1,6 +1,6 @@
 ---
 id: current-task
-date: 2026-12-12
+date: 2026-12-13
 status: active
 tags: [task, workflow]
 ---
@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: interactive-wrapped
-- Revision: 33
-- Owner: Codex
-- Objective: Turn the ten-card Gemini report into an interactive, photo-led Wrapped.
-- Scope: Manual reveals, accessible tasks, guesses, local posters, the conclusion and three Premium placeholders. Preserve Gemini and consent per owner direction.
+- Task ID: continuous-wrapped
+- Revision: 34
+- Owner: Claude
+- Objective: Play Wrapped card changes as one continuous scene, without the demo branch content.
+- Scope: Scene transitions, swipe navigation, round controls and 100% sizing in the player. The Jensen demo stays on `claude/demo-jensen` and is never merged.
 - Repository: paddybanerjee09/theredflag
 
 ## Decision
 
-- Base branch: main (`c583a28`), including merged [#8](https://github.com/paddybanerjee09/theredflag/pull/8).
-- Feature branch: `codex/interactive-wrapped`
-- PR: [Draft #13](https://github.com/paddybanerjee09/theredflag/pull/13) targets main.
+- Base branch: main (`a9e1cef`), including merged [#13](https://github.com/paddybanerjee09/theredflag/pull/13).
+- Feature branch: `claude/continuous-wrapped`
+- PR: draft against main.
 
 ## Consequences
 
 - Checks: See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: A Gemini key and a browser capable of running the MediaPipe worker are required for live reports.
-- Next action: Review the interactive player and sharing in #13. Require explicit approval and passing checks before merging.
+- Blockers: Live reports need a Gemini key the API accepts. The local `AQ.` key returns 401.
+- Next action: Review the draft PR. Require explicit approval and passing checks before merging.
 
 ## Affected files
 
-app/, tests/, dependencies and project notes.
+app/wrapped.tsx, app/wrapped.css, tests/wrapped.browser.mjs and project notes.

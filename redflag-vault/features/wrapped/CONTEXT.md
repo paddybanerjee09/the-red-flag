@@ -17,6 +17,8 @@ Play ten cards in order. Start with the intro, then reveal Cheater Score, go-to 
 
 Use visible progress, buttons, edge taps and keyboard controls. In portrait, stack the question and result. In landscape, split them across the screen. A forward action starts the reveal and a subsequent action advances after it completes. Holding the background pauses the animation and its cues. Reduced motion skips the sequence. Close or Escape restores focus to **View Wrapped**. Previous preserves revealed answers. Replay clears all guesses and interactions while retaining the report.
 
+Play card changes as one continuous scene. Colours fade, the backdrop shapes, marquee and first photo glide, and prompts enter word by word. An inert copy of the outgoing card lifts away while the live card rises in. Do not use the View Transitions API for this: Chrome routes input to the root while one runs, which swallows taps and drags for the duration. Swipes navigate. The 100% result uses a narrower number size.
+
 Cheater Score and getting caught offer optional range estimates. Clear six individual lavender patches, or use forward controls once per patch. Zoom into the catalog location on a local SVG map. Drag the mystery piece to join the first uploaded photo and the archetype emblem. Select the piece then its outline for a non-drag alternative. Forward controls also join the pieces. The three Premium labels have no result data or payment action.
 
 ## Consequences

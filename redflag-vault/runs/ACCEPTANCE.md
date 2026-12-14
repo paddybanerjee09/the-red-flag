@@ -162,6 +162,13 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Verified 1080 × 1920, 1080 × 1350 and 1080 × 1080 images. SHA-256 hashes of the preview, download and file handed to the share target matched. File sharing, link fallback and clipboard checks used the site origin. No public page was created.
 - The browser run exercised permission reset, unchanged and changed age groups, touch drag and retry, keyboard-only replay, and return of focus after both sharing and closing the player. Live provider and native share sheet behavior were outside this run.
 
+### 2026-12-13 · Continuous Wrapped scene
+
+- Brought the scene, swipe and 100% sizing work from the demo branch onto main without the demo content or its fixed story.
+- The browser suite failed with motion on, because taps and the puzzle drag landed on the root during a View Transition. Replaced it with an inert outgoing copy. The suite now scopes card checks to the live card and waits for the entrance to settle before measuring the puzzle.
+- Typecheck, lint, 36 unit tests, the production build and all 12 browser configurations passed. Main passed the same suite before the change.
+- Local live reports fail: Gemini rejects the configured `AQ.` key with 401 `ACCESS_TOKEN_TYPE_UNSUPPORTED`.
+
 ## Affected files
 
 app/, lib/, tests/ and the vault

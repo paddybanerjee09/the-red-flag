@@ -39,6 +39,52 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const tiles = [0, 1, 2, 3, 4, 5];
 const estimates = ["0–33", "34–66", "67–100"];
 
+// Card changes run as one continuous scene: the shared backdrop keeps moving
+// while an inert copy of the outgoing card lifts away and the next one rises
+// in. The live card mounts at once, so taps and drags are never blocked.
+let flowing = 0;
+function flow(update: () => void, back: boolean) {
+  if (reduced()) return update();
+  const root = document.documentElement;
+  const old = document.querySelector<HTMLElement>(".wrapped .stage > .card");
+  const layer = document.querySelector<HTMLElement>(".wrapped .ghosts");
+  if (old && layer) {
+    const ghost = old.cloneNode(true) as HTMLElement;
+    ghost.removeAttribute("tabindex");
+    ghost.removeAttribute("aria-label");
+    ghost.inert = true;
+    layer.replaceChildren(ghost);
+    ghost.scrollTop = old.scrollTop;
+    ghost.addEventListener("animationend", event => { if (event.target === ghost) ghost.remove(); });
+  }
+  root.dataset.flow = back ? "back" : "forward";
+  update();
+  const run = ++flowing;
+  // Outlasts the .1s delay and .75s entrance; only the latest change clears it.
+  window.setTimeout(() => {
+    if (run !== flowing) return;
+    delete root.dataset.flow;
+    layer?.replaceChildren();
+  }, 950);
+}
+
+function Words({ text }: { text: string }) {
+  return text.split(" ").map((word, i, all) => <span key={i}>
+    <span className="word" style={{ "--i": i } as CSSProperties}>{word}</span>{i < all.length - 1 && " "}
+  </span>);
+}
+
+// Backdrop shapes and the recurring photo. Each card only changes CSS
+// variables, so everything glides to its next position instead of resetting.
+function Scenery({ card, word, photo }: { card: Card; word: string; photo?: File }) {
+  const line = Array.from({ length: 6 }, () => word).join("  ✦  ");
+  return <div className="scenery" aria-hidden="true">
+    <i className="blob one" /><i className="blob two" /><i className="blob three" />
+    <div className="marquee" key={card}><span>{line}  ✦  {line}  ✦  </span></div>
+    {photo && <div className="figure"><Portrait file={photo} /></div>}
+  </div>;
+}
+
 function Burst() {
   return <svg className="burst" viewBox="0 0 200 200" aria-hidden="true">
     <path d="M100 0l14 38 35-21-8 40 40-6-27 31 37 18-38 13 26 32-41-2 9 40-34-23-13 39-13-39-34 23 9-40-41 2 26-32-38-13 37-18-27-31 40 6-8-40 35 21z" />
@@ -240,6 +286,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   const slide = useRef<HTMLElement>(null);
   const hold = useRef<number | undefined>(undefined);
   const held = useRef(false);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const { id, label } = cards[index];
   const result = id !== "intro" && id !== "premium" && id !== "summary";
   const shown = !result || revealed.includes(id);
@@ -255,7 +302,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
     setCleared([]);
     setGuesses({});
     setLocked(false);
-    setIndex(0);
+    flow(() => setIndex(0), true);
   }
 
   function complete() {
@@ -295,8 +342,8 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
     }
     setCelebrate(false);
     onSound?.(next < index ? 220 : 330 + next * 35);
-    if (next === cards.length) setEnded(true);
-    else setIndex(next);
+    if (next === cards.length) flow(() => setEnded(true), false);
+    else flow(() => setIndex(next), next < index);
   }
 
   function advance() {
@@ -366,15 +413,14 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
       onClose={onClose} onRestart={onRestart} onReplay={replay} />;
   }
 
-  const questions: Record<Card, ReactNode> = {
-    intro: <span className="opener"><span>So, {self ? "you" : name}…</span><span>We have a lot to unpack.</span></span>,
-    score: <>How likely {is} to cheat?</>,
-    excuse: <>What’s {self ? "your" : possessive} go-to excuse?</>,
-    caught: <>How likely {is} to get caught?</>,
-    lavender: <>{self ? "Are you" : "Is " + name} in a lavender relationship?</>,
-    type: <>What kind of cheater {is}?</>,
+  const questions: Record<Exclude<Card, "intro">, string> = {
+    score: `How likely ${is} to cheat?`,
+    excuse: `What’s ${self ? "your" : possessive} go-to excuse?`,
+    caught: `How likely ${is} to get caught?`,
+    lavender: `${self ? "Are you" : "Is " + name} in a lavender relationship?`,
+    type: `What kind of cheater ${is}?`,
     spot: "Where does it happen?",
-    partner: <>Who {is} cheating with?</>,
+    partner: `Who ${is} cheating with?`,
     premium: "The full picture.",
     summary: "That’s a wrap.",
   };
@@ -444,24 +490,41 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
     <main className="wrapped" data-slide={id} data-shown={shown} data-phase={phase} data-paused={paused || sharing}
       data-long-name={!self && name.length > 16}>
       <div className="stage">
+        <Scenery card={id} word={label.toUpperCase()} photo={photos[0]} />
         <header className="story-bar">
           <span className="position">{String(index + 1).padStart(2, "0")} / {cards.length}</span>
           <div className="segments" role="progressbar" aria-label="Story progress"
             aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={index + 1}
             aria-valuetext={`${index + 1} of ${cards.length}: ${label}`}>
-            {cards.map((card, i) => <i key={card.id} data-done={i <= index} />)}
+            {cards.map((card, i) => <i key={card.id} data-done={i < index} data-current={i === index} />)}
           </div>
           <div className="tools">
             {soundButton}
             <button type="button" className="circle" aria-label="Close Wrapped" title="Close Wrapped" onClick={onClose}><X /></button>
           </div>
         </header>
+        <div className="ghosts" aria-hidden="true" />
         <section key={id} ref={slide} tabIndex={-1} className={"card card-" + id}
           aria-roledescription="slide" aria-label={`${index + 1} of ${cards.length}: ${label}`}
           onPointerDown={event => {
             held.current = false;
+            swipe.current = event.isPrimary && !(event.target as Element).closest("button")
+              ? { x: event.clientX, y: event.clientY } : null;
             if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button") || reduced()) return;
             hold.current = window.setTimeout(() => { held.current = true; setPaused(true); }, 300);
+          }}
+          onPointerUp={event => {
+            const start = swipe.current;
+            if (!start || held.current) return;
+            const dx = event.clientX - start.x;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(event.clientY - start.y) * 1.5) {
+              swipe.current = null;
+              return;
+            }
+            held.current = true; // swallow the click that follows the swipe
+            window.clearTimeout(hold.current);
+            if (dx < 0) advance();
+            else go(index - 1);
           }}
           onClick={event => {
             if (held.current || (event.target as Element).closest("button")) return;
@@ -471,7 +534,9 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
           }}>
           <div className="card-copy">
             <p className="kicker">{id === "intro" ? "Cheater Wrapped" : id === "summary" ? possessive + " Cheater Wrapped" : label}</p>
-            <h2 className="prompt">{questions[id]}</h2>
+            <h2 className="prompt">{id === "intro"
+              ? <span className="opener"><span><Words text={`So, ${self ? "you" : name}…`} /></span><span>We have a lot to unpack.</span></span>
+              : <Words text={questions[id]} />}</h2>
             {shown && lines[id] && <p className="line">{lines[id]}</p>}
             {id === "summary" && <div className="actions">
               <button type="button" className="pill" onClick={advance}>See everything &amp; share <ArrowRight size={18} /></button>

@@ -1,5 +1,9 @@
 /* The toolbar and navigation own their rows. Only the current card scrolls. */
+/* Registered so the whole scene fades from one card's colours to the next. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #cc0017; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #fff1d6; }
 .wrapped {
+  transition: --bg .9s var(--entrance), --fg .9s var(--entrance);
   --bg: #cc0017;
   --fg: #fff1d6;
   --edge: clamp(20px, 5vw, 112px);
@@ -45,8 +49,9 @@
 }
 .position { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .segments { display: flex; gap: clamp(3px, .5cqw, 9px); }
-.segments i { flex: 1; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--fg) 24%, transparent); }
+.segments i { position: relative; flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--fg) 24%, transparent); }
 .segments i[data-done="true"] { background: var(--fg); }
+.segments i[data-current="true"]::after { content: ""; position: absolute; inset: 0; background: var(--fg); transform-origin: left; animation: segment-fill .9s var(--entrance) both; }
 .wrapped .tools { gap: 6px; }
 .wrapped .circle {
   color: var(--fg);
@@ -59,14 +64,20 @@
   padding-bottom: calc(clamp(6px, 3cqh, 40px) + env(safe-area-inset-bottom));
 }
 .story-nav button {
-  border-radius: 99px;
-  min-width: 44px;
-  padding: 0 1.1em;
-  min-height: clamp(44px, 6cqh, 60px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(46px, 6.4cqh, 58px);
+  height: clamp(46px, 6.4cqh, 58px);
+  min-height: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
+  transition: transform .15s var(--spring), background-color .2s;
 }
-.story-nav button:first-child { border: 1.5px solid; }
+.story-nav button span { display: none; }
+.story-nav button:disabled { opacity: .3; }
 .story-nav svg { width: 1.3em; height: 1.3em; stroke-width: 2.5; }
-.story-nav .story-next { background: var(--fg); color: var(--bg); padding-inline: 1.7em; }
+.story-nav .story-next { background: var(--fg); color: var(--bg); width: clamp(54px, 7.6cqh, 68px); height: clamp(54px, 7.6cqh, 68px); }
 .story-nav .story-next[aria-disabled="true"] { opacity: .6; cursor: wait; }
 .hold-note { position: absolute; inset: auto 0 15%; margin: auto; width: fit-content; background: var(--fg); color: var(--bg); padding: 8px 18px; border-radius: 30px; }
 
@@ -119,8 +130,8 @@
 .title { font: 900 min(15cqw, 10cqh)/.9 var(--poster); text-transform: uppercase; text-wrap: balance; }
 
 /* The cue finishes only the current reveal. It never advances a slide. */
-.kicker, .prompt, .line, .card-hero, .actions { animation: rise .5s var(--entrance) both; }
-.prompt { animation-delay: .06s; }
+.kicker, .line, .card-hero, .actions { animation: rise .5s var(--entrance) both; }
+.prompt .word { display: inline-block; animation: word-in .7s var(--spring) calc(.1s + var(--i) * 55ms) both; }
 .line { animation-delay: .16s; }
 .card-hero { animation-delay: .09s; }
 .reveal-beat {
@@ -460,6 +471,10 @@
   .puzzle { width: min(94%, 74cqh, 720px); }
   .card-partner .title { font-size: min(6.5cqw, 9.5cqh); }
   .pass { width: min(100%, 72cqh, 700px); }
+  .wrapped[data-slide="score"] .figure, .wrapped[data-slide="type"] .figure { --fig: 50cqw 38cqh; --fig-s: .75; }
+  .wrapped[data-slide="excuse"] .figure { --fig: -44cqw 36cqh; --fig-s: .75; }
+  .wrapped[data-slide="lavender"] .figure, .wrapped[data-slide="spot"] .figure { --fig: -44cqw 38cqh; --fig-o: 1; --fig-s: .7; }
+  .wrapped[data-slide="caught"] .figure, .wrapped[data-slide="premium"] .figure { --fig: 46cqw -24cqh; --fig-s: .8; }
 }
 @container (height < 510px) and (orientation: landscape) {
   .card { --space: 12px; padding-block: 10px; }
@@ -485,12 +500,7 @@
   .locked { gap: 6px; }
   .locked li { padding: 9px 12px; }
 }
-@container (width < 600px) {
-  .story-share span { display: none; }
-  .story-nav button, .story-nav .story-next { padding-inline: 12px; gap: 6px; }
-}
 @container (width < 370px) {
-  .story-nav button, .story-nav .story-next { padding-inline: 8px; }
   .estimate button { padding-inline: .54em; }
   .story-bar .tools { gap: 2px; }
 }
@@ -499,6 +509,95 @@
   .estimate button:hover { color: var(--bg); background: var(--fg); border-color: var(--fg); }
   .flower-tile:not(:disabled):hover { background: #9975ed; }
 }
+/* One continuous scene. The backdrop never remounts: each card only moves
+   the shapes, the marquee and the photo to new positions. */
+.story-bar, .card, .story-nav { position: relative; z-index: 1; }
+.scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.blob {
+  --size: 68cqmax;
+  position: absolute;
+  left: calc(50% - var(--size) / 2);
+  top: calc(50% - var(--size) / 2);
+  width: var(--size);
+  aspect-ratio: 1;
+  transition: translate 1.2s var(--entrance), scale 1.2s var(--entrance), rotate 1.2s var(--entrance),
+    border-radius 1.2s var(--entrance), background-color .9s var(--entrance);
+}
+.blob.one { translate: var(--one); scale: var(--one-s, 1); rotate: var(--one-r, 0deg); border-radius: var(--one-shape, 50%); background: color-mix(in oklab, var(--bg) 80%, var(--fg)); }
+.blob.two { translate: var(--two); scale: var(--two-s, 1); rotate: var(--two-r, 0deg); border-radius: var(--two-shape, 42% 58% 61% 39% / 47% 39% 61% 53%); background: color-mix(in oklab, var(--bg) 88%, #000); }
+.blob.three { --size: 40cqmax; translate: var(--three); scale: var(--three-s, 1); border-radius: var(--three-shape, 50%); background: var(--accent); }
+.blob.one { animation: drift 13s ease-in-out infinite alternate; }
+.blob.two { animation: drift 11s ease-in-out -4s infinite alternate-reverse; }
+
+.marquee {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: var(--marquee-y, 58%);
+  rotate: var(--marquee-r, -7deg);
+  overflow: hidden;
+  font: 900 clamp(5rem, 22cqmin, 16rem)/1 var(--poster);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--fg) 20%, transparent);
+  transition: top 1.2s var(--entrance), rotate 1.2s var(--entrance);
+  animation: fade-in 1s .2s both;
+}
+.marquee span { display: inline-block; animation: marquee 40s linear infinite; }
+
+/* The first photo becomes a recurring two-tone cut-out. */
+.figure {
+  --size: clamp(150px, 42cqmin, 420px);
+  position: absolute;
+  left: calc(50% - var(--size) / 2);
+  top: calc(50% - var(--size) * .62);
+  width: var(--size);
+  aspect-ratio: .8;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fff1d6;
+  border-radius: var(--fig-shape, 50% 50% 0 0 / 40% 40% 0 0);
+  translate: var(--fig, 0 0);
+  scale: var(--fig-s, 1);
+  rotate: var(--fig-r, 0deg);
+  opacity: var(--fig-o, 1);
+  transition: translate 1.1s var(--entrance), scale 1.1s var(--spring), rotate 1.1s var(--entrance),
+    border-radius 1.1s var(--entrance), opacity .6s;
+}
+.figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; scale: 1.35; transform-origin: 50% 0; filter: grayscale(1) contrast(1.3) brightness(1.08); mix-blend-mode: multiply; }
+.figure::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--bg) 55%, #000); mix-blend-mode: lighten; transition: background-color .9s; }
+
+/* Per-card choreography: positions are offsets from the centre of the stage. */
+.wrapped { --accent: #ff479e; --one: -38cqw -32cqh; --two: 42cqw 36cqh; --three: 46cqw -44cqh; --three-s: .8; --fig-o: 0; --fig-s: .5; }
+.wrapped[data-slide="score"] { --accent: #ff7433; --one: 40cqw -36cqh; --one-s: 1.2; --one-shape: 30% 70% 70% 30% / 30% 30% 70% 70%; --two: -46cqw 40cqh; --three: -50cqw -52cqh; --fig: 40cqw 30cqh; --fig-r: -9deg; --fig-o: 1; --fig-s: 1; --marquee-y: 76%; }
+.wrapped[data-slide="excuse"] { --accent: #e5fa45; --one: -42cqw 44cqh; --two: 46cqw -40cqh; --two-s: 1.15; --three: 52cqw 50cqh; --fig: -40cqw 32cqh; --fig-r: 8deg; --fig-shape: 50%; --fig-o: 1; --fig-s: .9; --marquee-y: 18%; --marquee-r: 5deg; }
+.wrapped[data-slide="caught"] { --accent: #ff479e; --one: 0 -62cqh; --one-s: 1.4; --two: -52cqw 30cqh; --two-s: .7; --three: 52cqw 46cqh; --fig: 40cqw -26cqh; --fig-r: 6deg; --fig-shape: 50%; --fig-o: 1; --fig-s: .85; --marquee-y: 80%; --marquee-r: -3deg; }
+.wrapped[data-slide="lavender"] { --accent: #8957ff; --one: -46cqw -40cqh; --one-s: .9; --two: 46cqw 42cqh; --two-s: 1.25; --three: -52cqw 52cqh; --fig: -48cqw -36cqh; --fig-r: -8deg; --fig-o: 0; --fig-s: .6; }
+.wrapped[data-slide="type"] { --accent: #ff479e; --one: 46cqw -46cqh; --one-shape: 0 50% 50% 50%; --one-r: 45deg; --two: -42cqw 46cqh; --three: 52cqw 4cqh; --fig: 44cqw -33cqh; --fig-r: -6deg; --fig-shape: 999px; --fig-o: 1; --fig-s: .75; --marquee-y: 12%; --marquee-r: -10deg; }
+.wrapped[data-slide="spot"] { --accent: #405cff; --one: -52cqw 0; --two: 52cqw -52cqh; --two-s: .9; --three: -46cqw -56cqh; --fig: -48cqw 40cqh; --fig-r: 10deg; --fig-shape: 24px; --fig-o: 0; --fig-s: .6; --marquee-y: 84%; }
+.wrapped[data-slide="partner"] { --accent: #ff3b4e; --one: 52cqw 52cqh; --one-s: 1.1; --two: -52cqw -46cqh; --three: 46cqw -56cqh; --fig-o: 0; --fig-s: 1.6; }
+.wrapped[data-slide="premium"] { --accent: #ff479e; --one: 0 58cqh; --one-s: 1.3; --two: -52cqw -40cqh; --two-s: .8; --three: 56cqw -30cqh; --fig: 44cqw -36cqh; --fig-s: .7; --fig-o: 1; --marquee-y: 8%; }
+.wrapped[data-slide="summary"] { --accent: #cc0017; --one: -46cqw -46cqh; --two: 46cqw 46cqh; --three: 0 -66cqh; --three-s: .5; --fig-o: 0; --fig-s: .4; }
+
+/* Card changes: an inert copy of the old card lifts away while the live one rises through it. */
+.stage > .card { grid-row: 2; grid-column: 1; }
+.ghosts { grid-row: 2; grid-column: 1; display: grid; min-height: 0; pointer-events: none; }
+.ghosts > .card { grid-area: 1 / 1; min-height: 0; overflow: hidden; }
+:root[data-flow="forward"] .ghosts > .card { animation: card-out .45s cubic-bezier(.55, 0, 1, .45) both; }
+:root[data-flow="back"] .ghosts > .card { animation: card-out-back .45s cubic-bezier(.55, 0, 1, .45) both; }
+:root[data-flow="forward"] .stage > .card { animation: card-in .75s var(--entrance) .1s both; }
+:root[data-flow="back"] .stage > .card { animation: card-in-back .75s var(--entrance) .1s both; }
+
+@keyframes card-out { to { opacity: 0; transform: translateY(-14%) scale(.94); filter: blur(10px); } }
+@keyframes card-out-back { to { opacity: 0; transform: translateY(14%) scale(.94); filter: blur(10px); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(20%) scale(1.04); filter: blur(10px); } }
+@keyframes card-in-back { from { opacity: 0; transform: translateY(-20%) scale(1.04); filter: blur(10px); } }
+@keyframes word-in { from { opacity: 0; transform: translateY(.5em) rotate(4deg); } }
+@keyframes segment-fill { from { transform: scaleX(0); } }
+@keyframes drift { to { transform: translate(3cqw, -2cqh) rotate(8deg); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes fade-in { from { opacity: 0; } }
 @keyframes orbit-art { to { rotate: 360deg; } }
 @keyframes scatter-away { 60% { opacity: 1; } to { opacity: 0; } }
 @keyframes fly-out { from { transform: translateY(-4cqmin) scale(.2); } to { transform: translateY(-32cqmin) rotate(200deg); } }
