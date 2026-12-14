@@ -98,6 +98,7 @@ async function checkPremium(page) {
 async function puzzle(page, touch) {
   const piece = page.locator(".puzzle-piece");
   const slot = page.locator(".puzzle-slot");
+  await page.waitForFunction(() => !document.documentElement.dataset.flow); // Measure after the card settles.
   await piece.scrollIntoViewIfNeeded();
   const from = await piece.boundingBox();
   const to = await slot.boundingBox();
@@ -146,7 +147,7 @@ async function checkLayout(page, id, reduced) {
 async function playback(page, reduced, screenshot) {
   const next = page.locator(".story-next");
   const forward = () => page.keyboard.press("ArrowRight");
-  const slide = (id, shown = true) => page.locator(`.wrapped[data-slide="${id}"][data-shown="${shown}"]`);
+  const slide = (id, shown = true) => page.locator(`.wrapped[data-slide="${id}"][data-shown="${shown}"] .stage > .card`); // the live card, not the copy leaving
   const { width, height } = page.viewportSize();
   for (const [index, id] of slides.entries()) {
     const answer = answers[index - 1];
@@ -198,7 +199,7 @@ async function playback(page, reduced, screenshot) {
               await page.mouse.down();
               await page.locator('.wrapped[data-paused="true"]').waitFor();
               await page.waitForTimeout(1600); // Hold beyond the full 1.5 s zoom.
-              assert.equal(await start.getAttribute("data-phase"), "building");
+              assert.equal(await page.locator(".wrapped").getAttribute("data-phase"), "building");
               await page.mouse.up(); // Releasing on the left edge must not go back.
             }
           }
