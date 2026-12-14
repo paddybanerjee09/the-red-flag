@@ -1,9 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { generateText, type GeminiConfig } from "../gemini.ts";
+import { generateText, parseJson, type GeminiConfig } from "../gemini.ts";
 import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema } from "./calibration.ts";
 import type { PhotoEdition } from "./edition.ts";
 import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
-import { generateReport, isReportInput, signPhoto } from "./report.ts";
+import { generateReport, isReportInput, reportTimeout, signPhoto, type Order } from "./report.ts";
+
+// Why a request failed, for whoever runs the server: on in development, or with
+// PHOTO_DEBUG=1. Never logs photos, request bodies, model output or the key.
+function logFailure(stage: string, error: unknown, limit: number) {
+  if (process.env.NODE_ENV !== "development" && process.env.PHOTO_DEBUG !== "1") return;
+  const reason = error instanceof DOMException && error.name === "TimeoutError" ? `timed out after ${limit / 1000} s`
+    : error instanceof DOMException && error.name === "AbortError" ? "cancelled by the browser"
+    : error instanceof SyntaxError ? error.message
+    : error instanceof Error ? error.message : "unknown error";
+  console.warn(`[photo] ${stage} unavailable: ${reason}`);
+}
 
 const noStore = { "Cache-Control": "private, no-store" };
 const rejected = () => Response.json({ state: "rejected" }, { status: 422, headers: noStore });
@@ -38,18 +49,20 @@ async function readBounded(request: Request, max: number) {
   }
 }
 
+const photoTimeout = 25_000;
+
 async function describe(bytes: Buffer, config: GeminiConfig, signal: AbortSignal): Promise<PhotoEdition> {
   const text = await generateText(config, {
     instructions: visionPrompt,
     text: "Describe visible photo features using the schema. Omit features that are not visible.",
     image: { bytes, mime: "image/png" }, schema: visionSchema, maxOutputTokens: 4096,
-    signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(photoTimeout)]),
   });
-  const analysis = parseAnalysis(JSON.parse(text));
+  const analysis = parseAnalysis(parseJson(text));
   return { source: "vision", observations: observations(analysis), cards: photoCards(analysis) };
 }
 
-export function createPhotoService(config: GeminiConfig) {
+export function createPhotoService(config: GeminiConfig & { order?: Order }) {
   // Per-instance bounds, including a shared ceiling if cookies are discarded.
   const attempts = new Map<string, number>();
   let windowEnd = 0;
@@ -106,9 +119,10 @@ export function createPhotoService(config: GeminiConfig) {
         let input: unknown;
         try { input = JSON.parse(raw.toString("utf8")); } catch { return rejected(); }
         if (!isReportInput(input, config.key, session)) return rejected();
-        const picks = await generateReport(input, config, request.signal);
+        const picks = await generateReport(input, config, request.signal, config.order);
         return Response.json({ picks }, { headers: noStore });
-      } catch {
+      } catch (error) {
+        logFailure("report", error, reportTimeout);
         return unavailable();
       } finally {
         active--;
@@ -134,7 +148,8 @@ export function createPhotoService(config: GeminiConfig) {
             const edition = await describe(image, config, request.signal);
             const { proof } = signPhoto(key, session, edition.observations);
             result = { state: "complete", edition, proof };
-          } catch {
+          } catch (error) {
+            logFailure("photo analysis", error, photoTimeout);
             result = { state: "unavailable" };
           }
           if (!request.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(result) + "\n"));

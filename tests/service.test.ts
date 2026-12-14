@@ -23,11 +23,13 @@ const quiz = { ageGroup: "25-34", sign: "Aries", gender: "Male", attraction: "Fe
 const frame: FrameSummary = { faces: 1, poses: 1, framing: "portrait", brightness: "medium" };
 const picks: StoryPicks = { score: 31, caught: 72, lavender: 10, type: 1, spot: "library", excuse: 0, partner: 0 };
 
+const identity = (length: number) => Array.from({ length }, (_, i) => i);
+
 function setup(overrides: Partial<Parameters<typeof createPhotoService>[0]> = {}) {
   const sent: Request[] = [];
   const replies: Response[] = [];
   const service = createPhotoService({
-    key: "mock", model: "test-model",
+    key: "mock", model: "test-model", order: identity,
     ...overrides,
     transport: async (url, init) => {
       sent.push(new Request(url, init));
@@ -259,6 +261,25 @@ test("two signed photos, MediaPipe summaries and quiz answers produce one Gemini
   assert.equal(changed.spot.place, "At work");
   assert.equal(changed.partner.title, "The Alt Girl");
   assert.equal(sent.length, 4);
+});
+
+test("a shuffled catalog reaches Gemini and its picks map back to the authored entries", async () => {
+  const reversed = (length: number) => identity(length).reverse();
+  const { receipt, report, replies, sent } = setup({ order: reversed });
+  const input = { quiz, photos: [{ frame, receipt: await receipt(await fixture()) }] };
+  replies.push(Response.json({ candidates: [candidate(picks)] }));
+  const response = await report(input);
+  const { catalog } = JSON.parse((await sent.at(-1)!.json()).contents[0].parts[0].text);
+  const authored = storyCatalog(quiz.attraction);
+  for (const key of ["type", "excuse", "partner"] as const) {
+    assert.deepEqual(catalog[key], [...authored[key]].reverse());
+  }
+  assert.deepEqual(catalog.spot, authored.spot);
+  const { picks: mapped } = await response.json();
+  assert.equal(authored.type[mapped.type], catalog.type[picks.type]);
+  assert.equal(authored.excuse[mapped.excuse], catalog.excuse[picks.excuse]);
+  assert.equal(authored.partner[mapped.partner], catalog.partner[picks.partner]);
+  assert.deepEqual({ ...mapped, type: 0, excuse: 0, partner: 0 }, { ...picks, type: 0, excuse: 0, partner: 0 });
 });
 
 test("a report needs quiz consent, a valid frame and signed observations from this session", async () => {

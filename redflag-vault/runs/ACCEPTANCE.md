@@ -167,7 +167,15 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Brought the scene, swipe and 100% sizing work from the demo branch onto main without the demo content or its fixed story.
 - The browser suite failed with motion on, because taps and the puzzle drag landed on the root during a View Transition. Replaced it with an inert outgoing copy. The suite now scopes card checks to the live card and waits for the entrance to settle before measuring the puzzle.
 - Typecheck, lint, 36 unit tests, the production build and all 12 browser configurations passed. Main passed the same suite before the change.
-- Local live reports fail: Gemini rejects the configured `AQ.` key with 401 `ACCESS_TOKEN_TYPE_UNSUPPORTED`.
+- Local live reports fail: Gemini rejects the configured `AQ.` key with 401 `ACCESS_TOKEN_TYPE_UNSUPPORTED`. A retest the same day listed models and generated text with that key, so the rejection was temporary.
+
+### 2026-12-13 · Photo signal rubric
+
+- Before the change, nine final requests with very different observations on `gemini-3.6-flash` all returned score 68–88 and lavender 12–20, and excuse index 0 every time.
+- With the 74-label rubric on `gemma-4-31b-it`, fifteen requests over five observation sets returned score 50 with no observations, 32–34 for a trail, pet and smile, 30 for a library set and 98 for a club set with a cropped-out person. Caught ranged from 45 to 98. Lavender moved only for the library set, at 38.
+- 8 of the 15 requests failed, from 30-second timeouts or rejected requests, with three sent at once. Live photo-to-label accuracy on real photos was not measured.
+- Typecheck, lint and 38 unit tests passed.
+- Follow-up: the final request now allows 60 seconds on the server and 75 in the browser. 51 labels affect lavender, which starts at 30. These two changes were not probed live.
 
 ## Affected files
 

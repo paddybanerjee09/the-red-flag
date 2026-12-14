@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: continuous-wrapped
-- Revision: 34
+- Task ID: photo-signal
+- Revision: 36
 - Owner: Claude
-- Objective: Play Wrapped card changes as one continuous scene, without the demo branch content.
-- Scope: Scene transitions, swipe navigation, round controls and 100% sizing in the player. The Jensen demo stays on `claude/demo-jensen` and is never merged.
-- Repository: paddybanerjee09/theredflag
+- Objective: Make the photos, not the quiz, drive the Wrapped results.
+- Scope: A 74-label photo schema, a per-label scoring rubric in the final request, shuffled catalog lists and Gemma 4 31B as the default model. The model still returns the numbers, and there are no automatic retries, per SPEC.
+- Repository: paddybanerjee09/the-red-flag
 
 ## Decision
 
-- Base branch: main (`a9e1cef`), including merged [#13](https://github.com/paddybanerjee09/theredflag/pull/13).
-- Feature branch: `claude/continuous-wrapped`
+- Base branch: main (`c28161f`), including merged [#15](https://github.com/paddybanerjee09/the-red-flag/pull/15).
+- Feature branch: `claude/photo-signal`, stacked on `claude/cleanup-after-15` (#16)
 - PR: draft against main.
 
 ## Consequences
 
 - Checks: See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: Live reports need a Gemini key the API accepts. The local `AQ.` key returns 401.
-- Next action: Review the draft PR. Require explicit approval and passing checks before merging.
+- Blockers: —
+- Next action: Try real photos with the new labels. Require explicit approval and passing checks before merging.
 
 ## Affected files
 
-app/wrapped.tsx, app/wrapped.css, tests/wrapped.browser.mjs and project notes.
+lib/photo/calibration.ts, lib/photo/report.ts, lib/photo/service.ts, lib/gemini.ts, tests, README and notes.

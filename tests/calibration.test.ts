@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  observations, parseAnalysis, photoCards, visionPrompt, visionSchema,
+  observations, parseAnalysis, photoCards, rubric, visionPrompt, visionSchema,
 } from "../lib/photo/calibration.ts";
 
 const entry = (id: string) => ({
@@ -11,12 +11,12 @@ const response = (...features: unknown[]) => ({ schema_version: "2.0", image_qua
 const analyze = (...ids: string[]) => parseAnalysis(response(...ids.map(entry)));
 const ids = visionSchema.properties.features.items.properties.id.enum;
 
-test("the strict schema and parser cover all 27 features, including missing ones", () => {
+test("the strict schema and parser cover all 74 features, including missing ones", () => {
   assert.equal(visionSchema.additionalProperties, false);
   assert.equal(visionSchema.properties.features.items.additionalProperties, false);
-  assert.equal(ids.length, 27);
+  assert.equal(ids.length, 74);
   const result = analyze("mirror_selfie");
-  assert.equal(result.features.filter(item => item.state === "unknown").length, 26);
+  assert.equal(result.features.filter(item => item.state === "unknown").length, 73);
   assert.deepEqual(observations(result), ["Mirror selfie"]);
   for (const id of ids) {
     assert.ok(visionPrompt.includes(id));
@@ -42,7 +42,7 @@ test("rejects extra fields, duplicate or unsupported IDs, invalid states and mal
 test("low confidence, missing observations and insufficient detail give a neutral fallback", () => {
   const red = entry("red_clothing");
   for (const input of [
-    response(), response({ ...red, visibility_confidence: 0.79999 }),
+    response(), response({ ...red, visibility_confidence: 0.64999 }),
     response({ ...red, state: "absent" }), response({ ...red, state: "unknown" }),
     { ...response(red), image_quality: "insufficient" },
   ]) {
@@ -64,7 +64,18 @@ test("photo themes use fixed weights in canonical order without redistributing p
     ["Accessory Density", 15], ["Peace Sign DLC", undefined],
   ]);
   const scores = photoCards(analyze(...ids)).flatMap(card => card.score ?? []);
-  assert.deepEqual(scores, [100, 100, 100, 100, 100]);
+  assert.deepEqual(scores, Array(11).fill(100));
+});
+
+test("the scoring rubric gives every observation a signed effect on at least one story value", () => {
+  const lines = rubric.split("\n");
+  assert.equal(lines.length, ids.length);
+  for (const id of ids) {
+    const [label] = observations(analyze(id));
+    const line = lines.find(item => item.startsWith(label + ": "));
+    assert.ok(line, id);
+    assert.match(line, /^[^:]+: (score|caught|lavender) [+-]\d+(, (caught|lavender) [+-]\d+)*$/, id);
+  }
 });
 
 test("only allowlisted copy survives image text in evidence, including on the red garment card", () => {
