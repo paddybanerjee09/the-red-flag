@@ -23,7 +23,7 @@ Attraction determines the partner pool. Male and Female select the corresponding
 
 Use visible motifs for scene selection. If there are no visible objects, use quiz context. Do not infer identity, behaviour, sexuality or relationships from appearance or demographic traits. A missing key, refused request, invalid receipt or incomplete response prevents a new report. There is no random fallback.
 
-The default model is `gemma-4-31b-it` on the Gemini API, chosen for its free-tier rate limits. It supports system instructions, JSON schema output and images. Keep `thinkingLevel: MINIMAL` on it; other thinking levels are rejected, and without it the model writes long reasoning first.
+The default model is `gemma-4-31b-it` on the Gemini API, chosen for its free-tier rate limits. It supports system instructions, JSON schema output and images. Send `thinkingLevel: MINIMAL` to every Gemma 4 model; other levels are rejected, and without it the model writes long reasoning first. Gemma treats the response schema as a suggestion and can wrap the object in a code fence or prose, so the server parses the outermost object and the strict validators still check every field. `gemma-4-26b-a4b-it` answered a photo request in about 3 seconds when 31B took 48 seconds or returned 503.
 
 ## Affected files
 

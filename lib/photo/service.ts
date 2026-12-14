@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { generateText, type GeminiConfig } from "../gemini.ts";
+import { generateText, parseJson, type GeminiConfig } from "../gemini.ts";
 import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema } from "./calibration.ts";
 import type { PhotoEdition } from "./edition.ts";
 import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
@@ -11,7 +11,7 @@ function logFailure(stage: string, error: unknown, limit: number) {
   if (process.env.NODE_ENV !== "development" && process.env.PHOTO_DEBUG !== "1") return;
   const reason = error instanceof DOMException && error.name === "TimeoutError" ? `timed out after ${limit / 1000} s`
     : error instanceof DOMException && error.name === "AbortError" ? "cancelled by the browser"
-    : error instanceof SyntaxError ? "the model returned malformed JSON"
+    : error instanceof SyntaxError ? error.message
     : error instanceof Error ? error.message : "unknown error";
   console.warn(`[photo] ${stage} unavailable: ${reason}`);
 }
@@ -58,7 +58,7 @@ async function describe(bytes: Buffer, config: GeminiConfig, signal: AbortSignal
     image: { bytes, mime: "image/png" }, schema: visionSchema, maxOutputTokens: 4096,
     signal: AbortSignal.any([signal, AbortSignal.timeout(photoTimeout)]),
   });
-  const analysis = parseAnalysis(JSON.parse(text));
+  const analysis = parseAnalysis(parseJson(text));
   return { source: "vision", observations: observations(analysis), cards: photoCards(analysis) };
 }
 

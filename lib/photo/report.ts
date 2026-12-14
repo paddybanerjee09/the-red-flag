@@ -1,6 +1,6 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { parsePicks, storyCatalog, storySchema } from "../../app/story.ts";
-import { generateText, type GeminiConfig } from "../gemini.ts";
+import { generateText, parseJson, type GeminiConfig } from "../gemini.ts";
 import { hasFields, isFrameSummary, isQuizSummary, type PhotoReceipt, type ReportInput } from "./context.ts";
 import { rubric } from "./calibration.ts";
 import { photoLimit } from "./edition.ts";
@@ -78,6 +78,6 @@ export async function generateReport(input: ReportInput, config: GeminiConfig, s
     signal: AbortSignal.any([signal, AbortSignal.timeout(reportTimeout)]),
   });
   // Validate against the shuffled lists, then map each index back to the authored order.
-  const picks = parsePicks(JSON.parse(result), quiz.attraction);
+  const picks = parsePicks(parseJson(result), quiz.attraction);
   return { ...picks, type: orders.type[picks.type], excuse: orders.excuse[picks.excuse], partner: orders.partner[picks.partner] };
 }

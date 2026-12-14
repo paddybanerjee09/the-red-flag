@@ -33,7 +33,7 @@ export async function generateText(
       ] }],
       generationConfig: {
         maxOutputTokens,
-        ...(model === defaultModel && { thinkingConfig: { thinkingLevel: "MINIMAL" } }),
+        ...((model === defaultModel || model.startsWith("gemma-4")) && { thinkingConfig: { thinkingLevel: "MINIMAL" } }),
         ...(schema && { responseMimeType: "application/json", responseJsonSchema: schema }),
       },
     }),
@@ -59,4 +59,20 @@ export async function generateText(
     throw new Error("Missing Gemini text");
   }
   return answer.trim();
+}
+
+// Gemma treats the response schema as a suggestion and sometimes wraps the
+// object in a code fence or a sentence. Take the outermost object; the strict
+// parsers that follow still validate every field.
+export function parseJson(text: string): unknown {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end < start) {
+    throw new SyntaxError(`the model returned no JSON object (${text.length} characters)`);
+  }
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    throw new SyntaxError(`the model returned malformed JSON (${text.length} characters)`);
+  }
 }
