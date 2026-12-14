@@ -175,6 +175,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - With the 74-label rubric on `gemma-4-31b-it`, fifteen requests over five observation sets returned score 50 with no observations, 32–34 for a trail, pet and smile, 30 for a library set and 98 for a club set with a cropped-out person. Caught ranged from 45 to 98. Lavender moved only for the library set, at 38.
 - 8 of the 15 requests failed, from 30-second timeouts or rejected requests, with three sent at once. Live photo-to-label accuracy on real photos was not measured.
 - Typecheck, lint and 38 unit tests passed.
+- Follow-up: the final request now allows 60 seconds on the server and 75 in the browser. 51 labels affect lavender, which starts at 30. These two changes were not probed live.
 
 ## Affected files
 

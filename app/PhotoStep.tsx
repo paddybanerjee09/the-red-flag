@@ -60,7 +60,7 @@ async function analyze(file: File, signal: AbortSignal, analyzing: () => void): 
 
 async function requestStory(input: ReportInput, signal: AbortSignal) {
   const response = await fetch("/api/photo", {
-    method: "POST", cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
+    method: "POST", cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(75_000)]),
     headers: {
       "X-Photo-Request": "wrapped",
       "Content-Type": "application/json",

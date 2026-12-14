@@ -30,7 +30,7 @@ export function isReportInput(value: unknown, key: string, session: string): val
 
 const instructions = `Compose one Cheater Wrapped card set from the supplied visible details, MediaPipe framing summaries and quiz.
 The photos carry the signal. Compute score, caught and lavender with the rubric below:
-start score at 50, caught at 45 and lavender at 20. Add the listed change once for each distinct observation
+start score at 50, caught at 45 and lavender at 30. Add the listed change once for each distinct observation
 across the whole photo set, even if it appears in several photos. Then clamp each value to 2 through 98.
 The quiz may move any value by at most 5. Use the full range: strong signals belong near the ends, and a set with
 no observations stays near the starting values. Return integers.
@@ -73,7 +73,7 @@ export async function generateReport(input: ReportInput, config: GeminiConfig, s
       catalog,
     }),
     schema: storySchema(quiz.attraction), maxOutputTokens: 2048,
-    signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(60_000)]),
   });
   // Validate against the shuffled lists, then map each index back to the authored order.
   const picks = parsePicks(JSON.parse(result), quiz.attraction);
