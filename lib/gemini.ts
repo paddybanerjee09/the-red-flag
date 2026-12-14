@@ -1,4 +1,4 @@
-export const defaultModel = "gemini-3.6-flash";
+export const defaultModel = "gemma-4-31b-it";
 
 export type GeminiConfig = {
   key?: string;

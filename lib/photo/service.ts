@@ -3,7 +3,7 @@ import { generateText, type GeminiConfig } from "../gemini.ts";
 import { observations, parseAnalysis, photoCards, visionPrompt, visionSchema } from "./calibration.ts";
 import type { PhotoEdition } from "./edition.ts";
 import { MAX_ENCODED_BYTES, normalizePhoto } from "./normalize.ts";
-import { generateReport, isReportInput, signPhoto } from "./report.ts";
+import { generateReport, isReportInput, signPhoto, type Order } from "./report.ts";
 
 const noStore = { "Cache-Control": "private, no-store" };
 const rejected = () => Response.json({ state: "rejected" }, { status: 422, headers: noStore });
@@ -49,7 +49,7 @@ async function describe(bytes: Buffer, config: GeminiConfig, signal: AbortSignal
   return { source: "vision", observations: observations(analysis), cards: photoCards(analysis) };
 }
 
-export function createPhotoService(config: GeminiConfig) {
+export function createPhotoService(config: GeminiConfig & { order?: Order }) {
   // Per-instance bounds, including a shared ceiling if cookies are discarded.
   const attempts = new Map<string, number>();
   let windowEnd = 0;
@@ -106,7 +106,7 @@ export function createPhotoService(config: GeminiConfig) {
         let input: unknown;
         try { input = JSON.parse(raw.toString("utf8")); } catch { return rejected(); }
         if (!isReportInput(input, config.key, session)) return rejected();
-        const picks = await generateReport(input, config, request.signal);
+        const picks = await generateReport(input, config, request.signal, config.order);
         return Response.json({ picks }, { headers: noStore });
       } catch {
         return unavailable();

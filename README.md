@@ -4,7 +4,7 @@ Enter a name, age and birthday to reveal a zodiac sign. Add gender, attraction a
 
 ## Local setup
 
-Use Node 22.18+ or 24. Run `npm ci`, copy the blank [.env.example](.env.example) to ignored `.env.local` and set `GEMINI_API_KEY` there. The server defaults to `gemini-3.6-flash`. Use `GEMINI_VISION_MODEL` to override it. Start with `npm run dev` and open <http://localhost:3000>. Restart after changing the environment.
+Use Node 22.18+ or 24. Run `npm ci`, copy the blank [.env.example](.env.example) to ignored `.env.local` and set `GEMINI_API_KEY` there. The server defaults to `gemma-4-31b-it`. Use `GEMINI_VISION_MODEL` to override it. Start with `npm run dev` and open <http://localhost:3000>. Restart after changing the environment.
 
 Use a browser with Web Workers, OffscreenCanvas and WebGL. Serve the bundled MediaPipe models and runtime from `/models` and `/wasm`. Local previews work without a key. Completing Wrapped requires both local processing and successful Gemini responses.
 
