@@ -44,6 +44,8 @@ sexuality or relationships from appearance or demographic traits. Never identify
 Rubric:
 ${rubric}`;
 
+export const reportTimeout = 60_000;
+
 // A fresh catalog order for each request, so list position never decides a pick.
 export type Order = (length: number) => number[];
 export const shuffled: Order = length => {
@@ -73,7 +75,7 @@ export async function generateReport(input: ReportInput, config: GeminiConfig, s
       catalog,
     }),
     schema: storySchema(quiz.attraction), maxOutputTokens: 2048,
-    signal: AbortSignal.any([signal, AbortSignal.timeout(60_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(reportTimeout)]),
   });
   // Validate against the shuffled lists, then map each index back to the authored order.
   const picks = parsePicks(JSON.parse(result), quiz.attraction);

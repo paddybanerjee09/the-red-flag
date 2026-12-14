@@ -25,7 +25,7 @@ Upload each still separately after local processing. Accept JPEG, PNG and WebP u
 
 Use synthetic fixtures only. The separate process needs deployment-level resource isolation. Configure request size limits at ingress and shared rate limiting for multiple instances.
 
-Photo and report requests share per-process limits of 12 attempts per session and 60 per instance each minute, with at most three active requests. Keep request bodies out of logs, analytics and error reports. Provider retention depends on account settings.
+Photo and report requests share per-process limits of 12 attempts per session and 60 per instance each minute, with at most three active requests. Keep request bodies out of logs, analytics and error reports. In development, or with `PHOTO_DEBUG=1`, the server logs one line per failed photo or report: the provider's HTTP and error status and message, a timeout, or malformed output. It never logs photos, bodies, model output or the key. Production stays silent by default. Provider retention depends on account settings.
 
 ## Affected files
 

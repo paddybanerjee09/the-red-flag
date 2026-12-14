@@ -38,13 +38,20 @@ export async function generateText(
       },
     }),
   });
-  if (!response.ok) throw new Error("Gemini request failed");
+  if (!response.ok) {
+    // Google's error status and message only; they never contain the key or the request.
+    const error = await response.json().catch(() => undefined) as
+      { error?: { status?: string; message?: string } } | undefined;
+    const detail = [error?.error?.status, error?.error?.message?.slice(0, 200)].filter(Boolean).join(": ");
+    throw new Error(`Gemini returned HTTP ${response.status}` + (detail ? ` (${detail})` : ""));
+  }
   const result = await response.json();
   const candidate = result?.candidates?.[0];
   const parts = candidate?.content?.parts;
   if (!Array.isArray(result?.candidates) || result.candidates.length !== 1 ||
     candidate?.finishReason !== "STOP" || !Array.isArray(parts)) {
-    throw new Error("Incomplete Gemini response");
+    const why = result?.promptFeedback?.blockReason ?? candidate?.finishReason ?? "no candidate";
+    throw new Error(`Incomplete Gemini response (${why})`);
   }
   const output = parts.filter(part => !part?.thought);
   const answer: unknown = output[0]?.text;
