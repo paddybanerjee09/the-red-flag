@@ -6,6 +6,8 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import("next").NextConfig} */
 const config = {
   agentRules: false,
+  // Keep builds from writing an upgrade block into AGENTS.md.
+  experimental: { agentUpgrade: false },
   outputFileTracingRoot: projectRoot,
   outputFileTracingIncludes: {
     "/api/photo": [
