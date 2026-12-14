@@ -167,7 +167,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 - Brought the scene, swipe and 100% sizing work from the demo branch onto main without the demo content or its fixed story.
 - The browser suite failed with motion on, because taps and the puzzle drag landed on the root during a View Transition. Replaced it with an inert outgoing copy. The suite now scopes card checks to the live card and waits for the entrance to settle before measuring the puzzle.
 - Typecheck, lint, 36 unit tests, the production build and all 12 browser configurations passed. Main passed the same suite before the change.
-- Local live reports fail: Gemini rejects the configured `AQ.` key with 401 `ACCESS_TOKEN_TYPE_UNSUPPORTED`.
+- Local live reports fail: Gemini rejects the configured `AQ.` key with 401 `ACCESS_TOKEN_TYPE_UNSUPPORTED`. A retest the same day listed models and generated text with that key, so the rejection was temporary.
 
 ## Affected files
 
