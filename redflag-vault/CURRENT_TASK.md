@@ -1,7 +1,7 @@
 ---
 id: current-task
 date: 2026-12-13
-status: active
+status: idle
 tags: [task, workflow]
 ---
 
@@ -9,25 +9,25 @@ tags: [task, workflow]
 
 ## Context
 
-- Task ID: continuous-wrapped
-- Revision: 34
-- Owner: Claude
-- Objective: Play Wrapped card changes as one continuous scene, without the demo branch content.
-- Scope: Scene transitions, swipe navigation, round controls and 100% sizing in the player. The Jensen demo stays on `claude/demo-jensen` and is never merged.
-- Repository: paddybanerjee09/theredflag
+- Task ID: —
+- Revision: 35
+- Owner: —
+- Objective: —
+- Scope: —
+- Repository: paddybanerjee09/the-red-flag
 
 ## Decision
 
-- Base branch: main (`a9e1cef`), including merged [#13](https://github.com/paddybanerjee09/theredflag/pull/13).
-- Feature branch: `claude/continuous-wrapped`
-- PR: draft against main.
+- Base branch: main (`c28161f`), including merged [#15](https://github.com/paddybanerjee09/the-red-flag/pull/15).
+- Feature branch: —
+- PR: —
 
 ## Consequences
 
 - Checks: See [acceptance evidence](runs/ACCEPTANCE.md).
-- Blockers: Live reports need a Gemini key the API accepts. The local `AQ.` key returns 401.
-- Next action: Review the draft PR. Require explicit approval and passing checks before merging.
+- Blockers: —
+- Next action: Fill this record when the next feature starts.
 
 ## Affected files
 
-app/wrapped.tsx, app/wrapped.css, tests/wrapped.browser.mjs and project notes.
+—
