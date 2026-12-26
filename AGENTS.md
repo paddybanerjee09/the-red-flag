@@ -8,3 +8,11 @@
 - Open a draft PR after the first coherent commit when remote access and authorization are available. Maintain its scope, checks, and open issues. Merge only after explicit approval of that PR from the user or designated owner and after required checks pass. Material changes require renewed approval.
 - Preserve hooks and protections. Configure required PR review for main where authorized or recommend it otherwise. Report verified protections, local state, remote state, and specific blockers.
 - Follow the [memory protocol](redflag-vault/workflows/MEMORY_PROTOCOL.md). Keep durable facts and decisions in the vault. Keep credentials, personal photos, and raw model outputs out of repository memory.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

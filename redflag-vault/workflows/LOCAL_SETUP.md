@@ -21,4 +21,4 @@ Record commands, outcomes and blockers in [acceptance evidence](../runs/ACCEPTAN
 
 ## Affected files
 
-README.md, package.json and .env.example
+README.md, package.json and .gitignore
