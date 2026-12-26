@@ -1,0 +1,54 @@
+.dialog {
+  width: min(480px, 92vw);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 4vw, 32px);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog h2 { margin: 0; font-size: clamp(1.55rem, 6.6vw, 2rem); }
+.dialog h2:focus { outline: none; }
+.dialog p { margin: 8px 0 0; font-size: .9375rem; line-height: 1.45; }
+.dialog strong { color: var(--lime); }
+.form { margin-top: 24px; display: grid; gap: 20px; }
+.form fieldset { min-width: 0; padding: 0; margin: 0; border: none; }
+.form legend, .details label { padding: 0; font-weight: 650; }
+.form legend { margin-bottom: 8px; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-block: 8px;
+  border-bottom: 1px solid #383838;
+  cursor: pointer;
+}
+.choice input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--lime); }
+.choice:has(:checked) { color: var(--lime); }
+.details span, .details p { font-weight: 400; color: var(--muted); font-size: .875rem; }
+.count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.details p { margin: 4px 0 10px; }
+.details textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 64px;
+  border: 1px solid #686868;
+  border-radius: 12px;
+  background: var(--ink);
+  padding: 10px 12px;
+  color: inherit;
+  font: inherit;
+}
+.choice input:focus-visible, .details textarea:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.dialog .action { width: 100%; background: var(--lime); color: var(--ink); }
+.dialog > .action { margin-top: 24px; }
+
+@media (min-width: 700px) and (max-height: 520px) {
+  .dialog { width: min(760px, 94vw); max-width: none; max-height: calc(100dvh - 16px); padding: 16px 24px; }
+  .form { grid-template-columns: 1fr 1fr; gap: 12px 32px; margin-top: 16px; }
+  .form fieldset { grid-row: span 2; }
+  .choice { min-height: 44px; }
+  .details textarea { height: 72px; }
+  .dialog .action { align-self: end; padding-block: 10px; }
+}

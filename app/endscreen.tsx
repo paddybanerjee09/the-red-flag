@@ -9,7 +9,7 @@ type Props = {
   story: Story;
   name: string;
   self: boolean;
-  profile: { age: string; birthday?: string; gender: string; into: string; relationship: string; photos: File[] };
+  profile: { age: string; gender: string; into: string; relationship: string; photos: File[] };
   soundButton: ReactNode;
   onReplay: () => void;
   onClose: () => void;
@@ -37,7 +37,13 @@ export function StoryShare({ onDismiss, ...props }: ShareProps & { onDismiss: ()
   );
 }
 
+// A standalone local review has no site URL to share or copy.
+function fileReview() {
+  return typeof window !== "undefined" && window.location.protocol === "file:";
+}
+
 function ShareComposer({ story, name, photos, result }: ShareProps) {
+  const offline = fileReview();
   const [format, setFormat] = useState<Format>("story");
   const [showName, setShowName] = useState(true);
   const [showPhoto, setShowPhoto] = useState(false);
@@ -58,7 +64,7 @@ function ShareComposer({ story, name, photos, result }: ShareProps) {
   useEffect(() => {
     let live = true;
     let url = "";
-    drawShareCard({ story, title: cardTitle, format, photo, result, site: window.location.host })
+    drawShareCard({ story, title: cardTitle, format, photo, result, site: window.location.host || "The Red Flag" })
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
@@ -124,17 +130,20 @@ function ShareComposer({ story, name, photos, result }: ShareProps) {
           </label>
         ))}
       </fieldset>
-      <div className="toggles">
-        <label><input type="checkbox" checked={showName} onChange={(event) => { redraw(); setShowName(event.target.checked); }} /> Show name</label>
-        <label><input type="checkbox" checked={showPhoto} disabled={!photos.length}
-          onChange={(event) => { redraw(); setShowPhoto(event.target.checked); }} /> Show photo</label>
+      <div>
+        <div className="toggles">
+          <label><input type="checkbox" checked={showName} onChange={(event) => { redraw(); setShowName(event.target.checked); }} /> Show name</label>
+          <label><input type="checkbox" checked={showPhoto} disabled={!photos.length}
+            onChange={(event) => { redraw(); setShowPhoto(event.target.checked); }} /> Show photo</label>
+        </div>
+        <p className="share-warning" id="share-warning">Check the name and photo preview before sharing. Recipients can keep copies.</p>
       </div>
-      <div className="share-actions">
-        <button type="button" className="pill" disabled={!card} onClick={share}><Share2 size={18} /> Share</button>
-        <button type="button" className="pill ghost" disabled={!card} onClick={save}><Download size={18} /> Save image</button>
-        <button type="button" className="pill ghost" onClick={copyLink}><Link2 size={18} /> Copy link</button>
+      <div className="share-actions" data-local-file={offline || undefined}>
+        {!offline && <button type="button" className="pill" disabled={!card} aria-describedby="share-warning" onClick={share}><Share2 size={18} /> Share</button>}
+        <button type="button" className="pill ghost" disabled={!card} aria-describedby="share-warning" onClick={save}><Download size={18} /> Save image</button>
+        {!offline && <button type="button" className="pill ghost" onClick={copyLink}><Link2 size={18} /> Copy link</button>}
       </div>
-      <p className="share-note" role="status">{status || "The image is created in this tab. Links open the website."}</p>
+      <p className="share-note" role="status">{status || (offline ? "Save the image to this device." : "The image is created in this tab. Links open the website.")}</p>
     </section>
   );
 }
@@ -164,7 +173,7 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
         <Wordmark />
         <div className="tools">
           {soundButton}
-          <button type="button" className="circle" aria-label="Back to profile" title="Back to profile" onClick={onClose}><X /></button>
+          <button type="button" className="circle" aria-label={fileReview() ? "Back to examples" : "Back to profile"} title={fileReview() ? "Back to examples" : "Back to profile"} onClick={onClose}><X /></button>
         </div>
       </header>
       <div className="end-grid bounds">
@@ -174,7 +183,7 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
           <div className="end-photos" aria-label="Submitted photos" role="group">
             {profile.photos.map((file, index) => (
               <div key={index}>
-                <Portrait file={file} />
+                <Portrait cropped file={file} />
                 <span aria-hidden="true">0{index + 1}</span>
               </div>
             ))}
@@ -222,19 +231,18 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
           <dl className="end-profile">
             <div><dt>Name</dt><dd>{name}</dd></div>
             <div><dt>Age</dt><dd>{Number(profile.age)}</dd></div>
-            {profile.birthday && <div><dt>Birthday</dt><dd>{profile.birthday}</dd></div>}
             <div><dt>Gender</dt><dd>{profile.gender}</dd></div>
             <div><dt>Into</dt><dd>{profile.into}</dd></div>
             <div><dt>Relationship</dt><dd>{self ? "You" : profile.relationship}</dd></div>
             <div className="wide"><dt>Photos</dt><dd className="thumbnails">
-              {profile.photos.map((file, index) => <Portrait key={index} file={file} />)}
+              {profile.photos.map((file, index) => <Portrait cropped key={index} file={file} />)}
             </dd></div>
           </dl>
 
           <div className="end-actions">
             <button type="button" className="pill" onClick={onReplay}><RotateCcw size={18} /> Replay</button>
-            <button type="button" className="pill ghost" onClick={onClose}><Pencil size={18} /> Edit profile</button>
-            <button type="button" className="link" onClick={onRestart}>Start over</button>
+            {!fileReview() && <button type="button" className="pill ghost" onClick={onClose}><Pencil size={18} /> Edit profile</button>}
+            <button type="button" className="link" onClick={onRestart}>{fileReview() ? "Back to examples" : "Start over"}</button>
           </div>
         </section>
       </div>

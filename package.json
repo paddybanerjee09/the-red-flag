@@ -6,10 +6,20 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
+    "start:personal": "node --experimental-strip-types personal-server.mjs",
+    "test:personal": "node --experimental-strip-types tests/personal.browser.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test \"tests/*.test.*\"",
-    "test:browser": "node tests/wrapped.browser.mjs"
+    "test:mediapipe": "node tests/mediapipe.browser.mjs",
+    "test:browser": "node tests/wrapped.browser.mjs",
+    "test:wrapped-perf": "node tests/wrapped.browser.mjs --performance",
+    "rehearse:luna": "node --experimental-strip-types tests/run-luna-rehearsal.ts",
+    "test:luna-review": "node tests/luna-review.browser.mjs",
+    "rehearse:counts": "node --experimental-strip-types tests/run-luna-counts.ts",
+    "rehearse:packets": "node --experimental-strip-types tests/run-luna-packets.ts",
+    "rehearse:player": "node --experimental-strip-types tests/run-luna-player.mjs",
+    "test:luna-player": "node tests/luna-player.browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -18,6 +28,7 @@
     "@mediapipe/tasks-vision": "1.4.0",
     "lucide-react": "^1.91.0",
     "next": "^16.0.0",
+    "openai": "7.82.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.35.6"

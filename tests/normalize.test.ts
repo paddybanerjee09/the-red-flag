@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crc32 } from "node:zlib";
 import sharp from "sharp";
-import { normalizePhoto, MAX_ENCODED_BYTES } from "../lib/photo/normalize.ts";
+import { normalizeBatchPhoto, normalizePhoto, MAX_ENCODED_BYTES } from "../lib/photo/normalize.ts";
 
 function synthetic(width = 160, height = 90) {
   return sharp({ create: { width, height, channels: 3, background: "#e60019" } });
@@ -20,6 +20,36 @@ test("normalizes still photos to full-size oriented PNGs without EXIF or profile
     assert.equal(meta.height, 160);
     for (const key of ["exif", "icc", "xmp", "iptc", "orientation"] as const) assert.equal(meta[key], undefined);
   }
+});
+
+test("adaptive filtering preserves every oriented JPEG pixel and respects exact PNG limits", async () => {
+  // A repeatable gradient exercises PNG row predictors without a personal photo fixture.
+  const width = 640;
+  const height = 480;
+  const pixels = Buffer.alloc(width * height * 3);
+  for (let i = 0; i < width * height; i++) {
+    pixels[i * 3] = (i % width) / 3;
+    pixels[i * 3 + 1] = Math.floor(i / width) / 2;
+    pixels[i * 3 + 2] = (pixels[i * 3] + pixels[i * 3 + 1]) / 2;
+  }
+  const jpeg = await sharp(pixels, { raw: { width, height, channels: 3 } })
+    .withMetadata({ orientation: 6 }).jpeg().toBuffer();
+  const upright = sharp(jpeg).autoOrient().flatten({ background: "#fff" });
+  const plain = await upright.clone().png().toBuffer();
+  const png = await normalizePhoto(jpeg, "image/jpeg");
+  assert.ok(png && png.length < plain.length);
+  assert.ok((await sharp(png).raw().toBuffer()).equals(await upright.raw().toBuffer()));
+  const size = png.length;
+  const convert = (batch: number, single: number) =>
+    normalizeBatchPhoto(jpeg, "image/jpeg", batch, { singleLimit: single });
+  assert.ok(Buffer.isBuffer(await convert(size, size)));
+  assert.equal(await convert(size, size - 1), "png-too-large");
+  assert.equal(await convert(size - 1, size), "batch-too-large");
+  assert.equal(await convert(size - 1, size - 1), "png-too-large");
+  assert.equal(await normalizePhoto(jpeg, "image/jpeg", size - 1), null);
+  assert.equal(await normalizeBatchPhoto(jpeg, "image/png", 1), null);
+  assert.equal(await normalizeBatchPhoto(jpeg, "image/jpeg", 1, { signal: AbortSignal.abort() }), null);
+  assert.equal(await normalizeBatchPhoto(jpeg, "image/jpeg", size, { timeoutMs: 1 }), "conversion-timeout");
 });
 
 test("rejects corrupt, mismatched, oversized and unsupported images", async () => {

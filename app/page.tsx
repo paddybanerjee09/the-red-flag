@@ -3,21 +3,25 @@
 import { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, AudioLines, CalendarDays, Heart, ScanFace, Search, VolumeX, X } from "lucide-react";
 import { FlagArt, Wordmark } from "./artwork";
+import { AgeGate } from "./AgeGate";
+import { isLoopback } from "./photoRequests";
+import { localNotice } from "./PhotoStep";
 import Questionnaire, { emptyAnswers } from "./questionnaire";
 
 const instructions = [
-  { icon: CalendarDays, title: "Start with a name", text: "Enter a first name, then age and birthday. The birth date establishes the zodiac sign." },
+  { icon: CalendarDays, title: "Start with a name", text: "Enter a first name and age in whole years." },
   { icon: Heart, title: "Define the relationship", text: "Tell us their gender, who they’re attracted to and how you know them." },
-  { icon: ScanFace, title: "Review the details", text: "Take or upload one to five photos. Wrapped opens as soon as the analysis is complete." },
+  { icon: ScanFace, title: "Review the details", text: "Take or select one to five photos. Preview them in this browser." },
 ];
 
 export default function Home() {
   const [name, setName] = useState("");
-  const [started, setStarted] = useState(false);
+  const [screen, setScreen] = useState<"home" | "questionnaire" | "restricted">("home");
   const [answers, setAnswers] = useState(emptyAnswers);
   const [sound, setSound] = useState(true);
   const audio = useRef<AudioContext | null>(null);
   const about = useRef<HTMLDialogElement>(null);
+  const [localAbout, setLocalAbout] = useState("");
   const field = useRef<HTMLInputElement>(null);
 
   function playTone(frequency: number) {
@@ -42,13 +46,13 @@ export default function Home() {
     setSound(!sound);
   }
 
-  function exit(clear: boolean) {
+  function exit(clear: boolean, restricted = false) {
     if (clear) {
       setAnswers(emptyAnswers);
       setName("");
     }
-    setStarted(false);
-    requestAnimationFrame(() => field.current?.focus());
+    setScreen(restricted ? "restricted" : "home");
+    if (!restricted) requestAnimationFrame(() => field.current?.focus());
   }
 
   const soundButton = (
@@ -58,7 +62,7 @@ export default function Home() {
     </button>
   );
 
-  if (started) {
+  if (screen === "questionnaire") {
     return (
       <Questionnaire
         name={name.trim()}
@@ -73,11 +77,15 @@ export default function Home() {
 
   return (
     <main className="landing">
+      {screen === "restricted" && <AgeGate restricted onBack={() => exit(true)} />}
       <header className="topbar bounds">
         <Wordmark />
         <nav aria-label="Main">
           <a href="#how">How it works</a>
-          <button type="button" onClick={() => about.current?.showModal()}>About</button>
+          <button type="button" onClick={() => {
+            setLocalAbout(isLoopback() ? location.hostname : "");
+            about.current?.showModal();
+          }}>About</button>
           {soundButton}
         </nav>
       </header>
@@ -102,14 +110,14 @@ export default function Home() {
             return;
           }
           if (sound) playTone(330);
-          setStarted(true);
+          setScreen("questionnaire");
         }}>
           <label htmlFor="person">Expose a Cheater</label>
           <div className="search">
             <Search aria-hidden="true" />
             <input ref={field} id="person" autoComplete="off" enterKeyHint="go"
               placeholder="Enter their first name..." maxLength={60} required
-              pattern={".*\\S.*"} title="Enter a first name"
+              pattern={"(?=.*\\S)[^\\p{Cc}\\p{Zl}\\p{Zp}]*"} title="Enter a first name"
               value={name} onChange={(event) => {
                 setName(event.target.value);
                 setAnswers(emptyAnswers);
@@ -170,8 +178,14 @@ export default function Home() {
       <dialog ref={about} aria-labelledby="about-title">
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
-        <p>At least one photo is required. Selected photos stay in this tab until submission. Google Gemini describes visible details in submitted photos.</p>
-        <p>Gemini prepares Wrapped using the photo findings, framing, brightness, face and pose counts, age range, zodiac sign, gender, attraction and relationship. Your name, exact birthday and landmark coordinates stay on this device.</p>
+        <p>You must be 18 or older to select photos. Everyone shown must be at least 18.</p>
+        <p>{localAbout ? <><strong>Local review</strong><br /><span>{localNotice}</span></>
+          : "Photo analysis is unavailable. Selected files stay in this browser."}</p>
+        {localAbout === "127.0.0.1" && (
+          <p>In the private version, choosing Generate sends the originals to your local server. OpenAI receives
+            full images, questionnaire answers, framing and brightness for a token count and a report.
+            For groups and manual selections, it also receives the selected position.</p>
+        )}
         <p>Review the share card before exporting. The name is included by default. Adding a photo is optional.</p>
         <p>Starting over clears your answers from this tab.</p>
       </dialog>

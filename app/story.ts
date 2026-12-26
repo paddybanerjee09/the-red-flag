@@ -1,199 +1,179 @@
-// Gemini selects numbers and catalog entries. All card copy stays local.
+import { candidateSchema, parseCandidate, type Candidate, type SceneWriting } from "./scene.ts";
+import { hasFields, type ReportInput } from "../lib/photo/context.ts";
+import {
+  checkPhotoNumbers, groupReferences, parseReferences, referenceSchema,
+  type CueRef, type SharedReference, type StorySources,
+} from "../lib/photo/references.ts";
+import {
+  keyOf, maxLineLength, parseRole, readLine, resolveRole, roleCatalog, roleReferences, roleSchema,
+  type PartnerPool, type RolePick,
+} from "./roles.ts";
 
-export type Spot = "vacation" | "work" | "bar" | "ex" | "party" | "club" | "frat" | "library";
+export { maxLineLength } from "./roles.ts";
 
-export type StoryPicks = {
-  score: number;
-  caught: number;
-  lavender: number;
-  type: number;
-  spot: Spot;
-  excuse: number;
-  partner: number;
-};
+export const reportVersion = 2;
 
-export type Story = {
+type GameResults = {
   score: number;
   scoreLine: string;
   caught: number;
   caughtLine: string;
-  lavender: number;
-  lavenderLine: string;
-  excuse: string;
+  credibility: number;
+  credibilityLine: string;
+};
+
+export type StoryPicks = GameResults & {
+  version: typeof reportVersion;
+  references: SharedReference[];
+  type: RolePick;
+  partners:
+    | { male: Candidate; female?: never; best?: never }
+    | { female: Candidate; male?: never; best?: never }
+    | { male: Candidate; female: Candidate; best: PartnerPool };
+};
+
+export type Story = GameResults & SceneWriting & {
+  version: typeof reportVersion;
+  sources: StorySources;
   type: { title: string; line: string };
-  spot: { id: Spot; place: string; time: string; alibi: string; line: string };
   partner: { title: string; line: string };
 };
 
-const types = [
-  { title: "The Insecure Cheater", line: "Needs reassurance. From several sources." },
-  { title: "The {player}", line: "Has a rotation. Calls it a social life." },
-  { title: "The Revenge Cheater", line: "Keeps score. Always winning." },
-  { title: "The Serial Cheater", line: "Same plot, new cast. Renewed every season." },
-  { title: "The Opportunist", line: "Wasn’t looking. Just happened to be looking." },
-  { title: "The Dopamine Cheater", line: "One notification away from a bad decision." },
-];
-
-const guys: { title: string; line: string }[] = [
-  { title: "The Tech Bro", line: "Pitched his startup on the first date. Still pre-revenue." },
-  { title: "The Gym Guy", line: "Offered to spot. Kept spotting." },
-  { title: "The Basic Guy", line: "Likes The Office. Loves The Office. Is The Office." },
-  { title: "The Old Rich Billionaire", line: "Three yachts. Zero follow-up questions." },
-  { title: "The Quant Bro", line: "Ran the numbers. Liked the odds." },
-  { title: "The Math Nerd", line: "Solved for x. Found someone." },
-  { title: "The Piano Guy", line: "Knows one song. It works every time." },
-  { title: "The Sensitive Englishman", line: "Cried at a poem. Said “cheers” after." },
-  { title: "The Art Guy", line: "Calls it a studio. It’s a bedroom." },
-  { title: "The Stinky CS Student", line: "Hasn’t showered since the hackathon. Still somehow winning." },
-  { title: "The Wattpad Guy", line: "Already wrote them into chapter twelve." },
-  { title: "The Rockstar", line: "On tour. Allegedly." },
-  { title: "The Influencer", line: "Link in bio. Partner not in bio." },
-  { title: "The Furry", line: "The fursona has a name. And a type." },
-  { title: "The Trump Supporter", line: "Red hat. Matching red flags." },
-  { title: "The Frat Boy", line: "Pledged loyalty. To the frat." },
-  { title: "The Performative Male", line: "Reads Sally Rooney on the train. Cover facing out." },
-  { title: "The Car Guy", line: "Talks about torque. Means it." },
-  { title: "The Labubu Guy", line: "Collects Labubus. Collects numbers too." },
-  { title: "The Discord Mod", line: "Has power in exactly one server. Uses it." },
-];
-
-const girls: { title: string; line: string }[] = [
-  { title: "The Almond Mom", line: "Ate one almond. Felt seen." },
-  { title: "The Alt Girl", line: "Black nails. Blacker intentions." },
-  { title: "The Yoga Girl", line: "Very flexible. The schedule too." },
-  { title: "The Pilates Princess", line: "Matching set. Iced matcha. Zero hesitation." },
-  { title: "The Dubai Matcha Influencer", line: "Pistachio matcha, gold flakes, ring light at brunch." },
-  { title: "The Pick-Me", line: "Not like other girls. Into other girls’ partners." },
-  { title: "The Nerd Girl", line: "Corrected the grammar. It worked." },
-  { title: "The Furry", line: "Paws first. Questions later." },
-  { title: "The Crystal Girl", line: "Blamed it on Mercury. Mercury was fine." },
-  { title: "The True-Crime Obsessive", line: "Knows how to hide a body. And a text thread." },
-  { title: "The Sorority Girl", line: "Rush week never really ended." },
-  { title: "The Texas Girl", line: "Says “y’all” in a way that’s frankly dangerous." },
-  { title: "One of the Boys", line: "Just one of the boys. Specifically, yours." },
-];
-
-const excuses = [
-  "{She}’s just a friend.",
-  "I’ve known {her} forever.",
-  "That was all in my past.",
-  "Please give me another chance.",
-  "You’ve done it as well.",
-  "I was thinking of you, so it doesn’t count.",
-  "It’s only human nature.",
-];
-
-const spots: Story["spot"][] = [
-  { id: "vacation", place: "On vacation", time: "Day 4 of 6", alibi: "“Birthday trip”", line: "Phone on airplane mode. For six days." },
-  { id: "work", place: "At work", time: "7:48 p.m.", alibi: "“Working late”", line: "Stayed late for the quarterly review. Reviewed something." },
-  { id: "bar", place: "At the bar", time: "1:12 a.m.", alibi: "“Just one drink”", line: "It was one drink. Then it was a phone number." },
-  { id: "ex", place: "Midnight at the ex’s house", time: "12:00 a.m.", alibi: "“Picking up my hoodie”", line: "Went back for a hoodie. Came home without one." },
-  { id: "party", place: "At a party", time: "11:40 p.m.", alibi: "“Didn’t know anyone there”", line: "Knew exactly one person there. Very well." },
-  { id: "club", place: "At the club", time: "2:14 a.m.", alibi: "“Couldn’t hear my phone”", line: "Couldn’t hear the phone. Heard everything else." },
-  { id: "frat", place: "At a frat party", time: "1:30 a.m.", alibi: "“Supporting a friend”", line: "Beer pong partner. Among other things." },
-  { id: "library", place: "In the library", time: "9:15 p.m.", alibi: "“Studying”", line: "Quiet section. Not that quiet." },
-];
-
-const scoreLines: [number, string][] = [
-  [30, "Suspiciously low. We’d still check the phone."],
-  [60, "Sitting on the fence. Facing the neighbour’s yard."],
-  [85, "Statistically, someone is typing right now."],
-  [101, "We’d start packing the bags."],
-];
-
-const caughtLines: [number, string][] = [
-  [30, "Deletes chats nightly. A true professional."],
-  [60, "Fifty-fifty. Depends who’s tagged in the photo."],
-  [85, "Leaves read receipts on. Brave."],
-  [101, "Already caught. Just doesn’t know it yet."],
-];
-
-const lavenderLines: [number, string][] = [
-  [30, "Strictly by the book. Boringly so."],
-  [60, "The couple photos feel a little staged."],
-  [85, "The “roommate” has been around a lot."],
-  [101, "Matching outfits. Separate bedrooms."],
-];
-
-const malePartners = guys.map(item => ({ ...item, pronoun: "he" }));
-const femalePartners = girls.map(item => ({ ...item, pronoun: "she" }));
-const allPartners = [...malePartners, ...femalePartners];
-
-function partnerPool(attraction: string) {
+// Use the same request shape for the writing catalog, structured output and parser.
+function requestedPartners<T>(attraction: string, candidate: (pool: PartnerPool) => T) {
   switch (attraction) {
-    case "Male": return malePartners;
-    case "Female": return femalePartners;
+    case "Male": return { male: candidate("male") };
+    case "Female": return { female: candidate("female") };
     case "Both":
-    case "Other": return allPartners;
+    case "Other": return { male: candidate("male"), female: candidate("female") };
     default: throw new Error("Invalid attraction");
   }
 }
 
 export function storyCatalog(attraction: string) {
-  return {
-    type: types.map(item => item.title.replace("{player}", "Player")),
-    spot: spots.map(item => item.id),
-    excuse: [...excuses],
-    partner: partnerPool(attraction).map(item => `${item.title} (${item.pronoun})`),
-  };
+  return { type: roleCatalog("type"), partners: requestedPartners(attraction, roleCatalog) };
 }
 
 export function storySchema(attraction: string) {
   const integer = (maximum: number) => ({ type: "integer", minimum: 0, maximum });
+  const line = { type: "string", minLength: 1, maxLength: maxLineLength };
+  const candidates = requestedPartners(attraction, candidateSchema);
+  const partners = candidates.male && candidates.female
+    ? { ...candidates, best: { type: "string", enum: ["male", "female"] } }
+    : candidates;
   const properties = {
-    score: integer(100),
-    caught: integer(100),
-    lavender: integer(100),
-    type: integer(types.length - 1),
-    spot: { type: "string", enum: spots.map(item => item.id) },
-    excuse: integer(excuses.length - 1),
-    partner: integer(partnerPool(attraction).length - 1),
+    version: { type: "integer", enum: [reportVersion] },
+    references: referenceSchema,
+    score: integer(100), scoreLine: line,
+    caught: integer(100), caughtLine: line,
+    credibility: integer(100), credibilityLine: line,
+    type: roleSchema("type"),
+    partners: { type: "object", additionalProperties: false, required: Object.keys(partners), properties: partners },
   } satisfies Record<keyof StoryPicks, unknown>;
   return { type: "object", additionalProperties: false, required: Object.keys(properties), properties };
 }
 
-export function parsePicks(input: unknown, attraction: string): StoryPicks {
-  const { required, properties } = storySchema(attraction);
-  if (!input || typeof input !== "object" || Array.isArray(input)
-    || Object.keys(input).length !== required.length || !required.every(key => Object.hasOwn(input, key))) {
-    throw new Error("Invalid Wrapped fields");
+// Keep the supplied name out of generated copy, including the unused candidate
+// and exports that hide the name. Compare whole words without interpreting the name as a pattern.
+function words(value: string) {
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+}
+
+function checkWriting(picks: StoryPicks, subject: string) {
+  const name = words(subject);
+  const seen = new Set<string>();
+  function check(line: string, refs: CueRef[]) {
+    if (name.length > 1 && (" " + words(line) + " ").includes(" " + name + " ")) {
+      throw new Error("Subject in generated copy");
+    }
+    const key = keyOf(line);
+    if (seen.has(key)) throw new Error("Repeated Wrapped line");
+    seen.add(key);
+    checkPhotoNumbers(line, refs);
   }
-  const data = input as Record<string, unknown>;
-  const spot = properties.spot.enum.find(id => id === data.spot);
-  if (!spot) throw new Error("Invalid Wrapped location");
-  const integer = (key: Exclude<keyof StoryPicks, "spot">) => {
-    const value = data[key];
+  function checkRole(role: RolePick) {
+    // Catalog titles can legitimately match across pools. Fallback descriptions
+    // are reserved by readLine, so only original writing needs checking here.
+    if (role.customTitle) check(role.customTitle, role.titleCueRefs);
+    if (role.customLine) check(role.customLine, role.lineCueRefs);
+  }
+  for (const field of ["scoreLine", "caughtLine", "credibilityLine"] as const) {
+    check(picks[field], picks.references.filter(ref => ref.field === field));
+  }
+  checkRole(picks.type);
+  for (const candidate of [picks.partners.male, picks.partners.female]) {
+    if (!candidate) continue;
+    const { role, excuse, scene, references } = candidate;
+    checkRole(role);
+    check(excuse.firstPersonText, references.filter(ref => ref.field === "excuse"));
+    check(excuse.reactionLine, references.filter(ref => ref.field === "reactionLine"));
+    check(scene.venue, references.filter(ref => ref.field === "venue"));
+    check(scene.alibi, references.filter(ref => ref.field === "alibi"));
+    check(scene.line, references.filter(ref => ref.field === "sceneLine"));
+  }
+}
+
+export function parsePicks(input: unknown, photos: ReportInput["photos"], attraction: string, subject = ""): StoryPicks {
+  const { required, properties } = storySchema(attraction);
+  if (!hasFields(input, required) || input.version !== reportVersion) throw new Error("Invalid Wrapped fields");
+  const raw = input.partners;
+  if (!hasFields(raw, properties.partners.required)) throw new Error("Invalid partner candidates");
+  const integer = (key: "score" | "caught" | "credibility") => {
+    const value = input[key];
     const { minimum, maximum } = properties[key];
     if (typeof value !== "number" || !Number.isInteger(value) || value < minimum || value > maximum) {
       throw new Error("Invalid Wrapped value");
     }
     return value;
   };
-  return {
-    score: integer("score"), caught: integer("caught"), lavender: integer("lavender"),
-    type: integer("type"), spot, excuse: integer("excuse"), partner: integer("partner"),
+  const scoreLine = readLine(input.scoreLine);
+  const caughtLine = readLine(input.caughtLine);
+  const credibilityLine = readLine(input.credibilityLine);
+  const type = parseRole(input.type, "type", photos);
+  const candidates = requestedPartners(attraction, pool => parseCandidate(raw[pool], pool, photos));
+  let partners: StoryPicks["partners"];
+  if (candidates.male && candidates.female) {
+    if (raw.best !== "male" && raw.best !== "female") throw new Error("Invalid partner preference");
+    partners = { ...candidates, best: raw.best };
+  } else {
+    partners = candidates;
+  }
+
+  const picks: StoryPicks = {
+    version: reportVersion,
+    references: parseReferences(input.references, photos),
+    score: integer("score"), scoreLine,
+    caught: integer("caught"), caughtLine,
+    credibility: integer("credibility"), credibilityLine,
+    type, partners,
   };
+
+  checkWriting(picks, subject);
+  return picks;
 }
 
-export function makeStory(picks: StoryPicks, gender: string, attraction: string): Story {
-  const { score, caught, lavender, type, spot, excuse, partner } = parsePicks(picks, attraction);
+function choosePartner(partners: StoryPicks["partners"]): [PartnerPool, Candidate] {
+  if (partners.best) return [partners.best, partners[partners.best]];
+  return partners.male ? ["male", partners.male] : ["female", partners.female];
+}
+
+export function makeStory(
+  input: unknown, gender: string, attraction: string, photos: ReportInput["photos"], subject = "",
+): Story {
+  const { type, partners, references, ...results } = parsePicks(input, photos, attraction, subject);
   const player = gender === "Male" ? "Playboy" : gender === "Female" ? "Playgirl" : gender === "Other" ? "Player" : null;
   if (!player) throw new Error("Invalid gender");
-  const archetype = partnerPool(attraction)[partner];
-  const she = archetype.pronoun === "she";
-  const band = (value: number, lines: [number, string][]) => lines.find(([limit]) => value < limit)![1];
+  const [pool, selected] = choosePartner(partners);
 
   return {
-    score,
-    scoreLine: band(score, scoreLines),
-    caught,
-    caughtLine: band(caught, caughtLines),
-    lavender,
-    lavenderLine: band(lavender, lavenderLines),
-    excuse: excuses[excuse].replace("{She}", she ? "She" : "He").replace("{her}", she ? "her" : "him"),
-    type: { title: types[type].title.replace("{player}", player), line: types[type].line },
-    spot: { ...spots.find(item => item.id === spot)! },
-    partner: { title: archetype.title, line: archetype.line },
+    ...results,
+    sources: groupReferences([
+      ...references, ...selected.references, ...roleReferences(type, "type"), ...roleReferences(selected.role, "partner"),
+    ]),
+    excuse: selected.excuse,
+    scene: selected.scene,
+    type: resolveRole(type, "type", player),
+    partner: resolveRole(selected.role, pool, player),
   };
 }
 

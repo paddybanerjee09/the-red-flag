@@ -7,14 +7,17 @@ import {
 } from "lucide-react";
 import { LocationMap, Sticker, Wordmark } from "./artwork";
 import EndScreen, { StoryShare } from "./endscreen";
-import { Portrait } from "./portrait";
+import { PlaybackPortraits, Portrait } from "./portrait";
+import { PhotoLabels, PhotoViewer } from "./PhotoViewer";
+import type { PhotoSource } from "../lib/photo/references";
+import { sceneCopy } from "./scene";
 import { premium, type Story } from "./story";
 
 type Props = {
   story: Story;
   name: string;
   self: boolean;
-  profile: { age: string; birthday?: string; gender: string; into: string; relationship: string; photos: File[] };
+  profile: { age: string; gender: string; into: string; relationship: string; photos: File[] };
   soundButton: ReactNode;
   onSound?: (frequency: number) => void;
   onClose: () => void;
@@ -26,7 +29,7 @@ const cards = [
   { id: "score", label: "Cheater Score" },
   { id: "excuse", label: "Go-to Excuse" },
   { id: "caught", label: "Odds of Getting Caught" },
-  { id: "lavender", label: "Lavender Relationship Probability" },
+  { id: "credibility", label: "Alibi Credibility" },
   { id: "type", label: "Cheater Type" },
   { id: "spot", label: "Cheat Where" },
   { id: "partner", label: "Cheating With" },
@@ -36,36 +39,43 @@ const cards = [
 type Card = typeof cards[number]["id"];
 type Phase = "hidden" | "building" | "revealed";
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const tiles = [0, 1, 2, 3, 4, 5];
 const estimates = ["0–33", "34–66", "67–100"];
 
-// Card changes run as one continuous scene: the shared backdrop keeps moving
-// while an inert copy of the outgoing card lifts away and the next one rises
-// in. The live card mounts at once, so taps and drags are never blocked.
-let flowing = 0;
-function flow(update: () => void, back: boolean) {
-  if (reduced()) return update();
-  const root = document.documentElement;
-  const old = document.querySelector<HTMLElement>(".wrapped .stage > .card");
-  const layer = document.querySelector<HTMLElement>(".wrapped .ghosts");
-  if (old && layer) {
+function clearFlow(layer: HTMLElement) {
+  layer.replaceChildren();
+  delete layer.dataset.flow;
+}
+
+// The new card stays interactive throughout. Keep a still copy of a settled
+// card for the exit, but never clone a second scene during rapid navigation.
+function flow(layer: HTMLElement | null, old: HTMLElement | null, from: Card, back: boolean, revisiting: boolean) {
+  if (!old || !layer || reduced()) return;
+  // Mobile revisits favour navigation over a second full-size card layer.
+  const compactReturn = (back || revisiting) && matchMedia("(max-width: 600px), (max-height: 510px)").matches;
+  const quick = layer.hasChildNodes() || compactReturn;
+  const top = quick ? 0 : old.scrollTop;
+  const wash = document.createElement("div");
+  wash.className = "wash";
+  layer.dataset.slide = from;
+  layer.dataset.flow = back ? "back" : "forward";
+  layer.toggleAttribute("data-quick", quick);
+  layer.toggleAttribute("data-revisit", revisiting);
+  layer.replaceChildren(wash);
+  if (!quick) {
     const ghost = old.cloneNode(true) as HTMLElement;
-    ghost.removeAttribute("tabindex");
-    ghost.removeAttribute("aria-label");
     ghost.inert = true;
-    layer.replaceChildren(ghost);
-    ghost.scrollTop = old.scrollTop;
-    ghost.addEventListener("animationend", event => { if (event.target === ghost) ghost.remove(); });
+    ghost.querySelectorAll(".shards, .reveal-beat").forEach(node => node.remove());
+    layer.append(ghost);
+    if (top) ghost.scrollTop = top;
   }
-  root.dataset.flow = back ? "back" : "forward";
-  update();
-  const run = ++flowing;
-  // Outlasts the .1s delay and .75s entrance; only the latest change clears it.
-  window.setTimeout(() => {
-    if (run !== flowing) return;
-    delete root.dataset.flow;
-    layer?.replaceChildren();
-  }, 950);
+
+  // The wash outlasts both card animations. Keep quick/revisit flags for
+  // this card so finishing the wash doesn't restart its child animations.
+  const clear = () => {
+    if (wash.parentNode === layer) clearFlow(layer);
+  };
+  wash.addEventListener("animationend", clear);
+  wash.addEventListener("animationcancel", clear);
 }
 
 function Words({ text }: { text: string }) {
@@ -77,11 +87,13 @@ function Words({ text }: { text: string }) {
 // Backdrop shapes and the recurring photo. Each card only changes CSS
 // variables, so everything glides to its next position instead of resetting.
 function Scenery({ card, word, photo }: { card: Card; word: string; photo?: File }) {
-  const line = Array.from({ length: 6 }, () => word).join("  ✦  ");
+  // Bound the width of the moving text layer, even for long card names.
+  const repeats = Math.ceil(36 / (word.length + 3));
+  const line = (word + "  ✦  ").repeat(repeats);
   return <div className="scenery" aria-hidden="true">
     <i className="blob one" /><i className="blob two" /><i className="blob three" />
-    <div className="marquee" key={card}><span>{line}  ✦  {line}  ✦  </span></div>
-    {photo && <div className="figure"><Portrait file={photo} /></div>}
+    <div className="marquee" key={card}><span style={{ animationDuration: repeats * 40 / 6 + "s" }}>{line}{line}</span></div>
+    {photo && <div className="figure"><Portrait cropped file={photo} /></div>}
   </div>;
 }
 
@@ -95,22 +107,22 @@ function PhotoSpread({ photos }: { photos: File[] }) {
   return <div className="photo-spread" data-count={photos.length}>
     <Burst />
     {photos.map((file, i) => (
-      <div key={i} style={{ "--i": i } as CSSProperties}><Portrait file={file} /></div>
+      <div key={i} style={{ "--i": i } as CSSProperties}><Portrait cropped file={file} /></div>
     ))}
     <Sticker />
     <Sparkles aria-hidden="true" />
   </div>;
 }
 
-function Stat({ value, percent, phase, guess, predict, reveal }: {
-  value: number; percent: boolean; phase: Phase; guess?: number;
+function Stat({ value, kind, phase, guess, predict, reveal }: {
+  value: number; kind: "score" | "caught" | "credibility"; phase: Phase; guess?: number;
   predict: (i: number) => void; reveal: () => void;
 }) {
   const hit = guess === (value <= 33 ? 0 : value <= 66 ? 1 : 2);
   if (phase === "revealed") {
     return <div className="stat-payoff">
-      <p className="number" data-hundred={value === 100}>{value}<small>{percent ? "%" : "/100"}</small></p>
-      {percent && <div className="meter" aria-hidden="true"><i style={{ width: value + "%" }} /></div>}
+      <p className="number" data-hundred={value === 100}>{value}<small>{kind === "score" ? "/100" : "%"}</small></p>
+      {kind === "caught" && <div className="meter" aria-hidden="true"><i style={{ width: value + "%" }} /></div>}
       {guess !== undefined && <p className="guess-note">
         {hit ? <Check /> : <Eye />} Estimate {estimates[guess]} · {hit ? "Within range" : "Outside range"}
       </p>}
@@ -119,51 +131,14 @@ function Stat({ value, percent, phase, guess, predict, reveal }: {
 
   return <>
     <button className="dial" type="button" onClick={reveal} aria-label="Reveal result">
-      {percent ? <Eye aria-hidden="true" /> : <Burst />}
+      {kind === "caught" ? <Eye aria-hidden="true" /> : <Burst />}
       <span className="mystery-mark" aria-hidden="true">?</span>
     </button>
-    <div className="estimate" role="group" aria-label="Estimate the result">
+    {kind !== "credibility" && <div className="estimate" role="group" aria-label="Estimate the result">
       <p>{phase === "building" ? "Comparing estimates…" : "Estimate the range or tap to reveal"}</p>
       {estimates.map((range, i) => <button key={range} type="button" data-selected={guess === i}
-        onClick={() => predict(i)}>{range}{percent && "%"}</button>)}
-    </div>
-  </>;
-}
-
-function LavenderField({ cleared, clear, phase, value }: {
-  cleared: number[]; clear: (tile: number) => void; phase: Phase; value: number;
-}) {
-  return <>
-    <div className="field">
-      <svg width="0" height="0" aria-hidden="true">
-        <defs>
-          <g id="sprig" strokeLinecap="round">
-            <path d="M0 0Q-5-18 0-60" stroke="#18453a" strokeWidth="3" fill="none" />
-            <path d="M0-6Q-20-15-17-29Q-5-26 0-6M0-16Q4-33 14-30Q12-17 0-16" fill="#318958" />
-            <path d="M0-6Q-17-22-16-28Q-5-26 0-6M0-16Q4-33 14-30Z" fill="#95da78" />
-            <ellipse cy="-72" rx="5" ry="9" fill="#6544d0" />
-            {[0, 1, 2, 3].map(i => <g key={i} transform={"translate(0 " + (-64 + 8 * i) + ")"}>
-              <ellipse rx="5" ry="9" transform="rotate(-45) translate(-2 -2)" fill={i % 2 ? "#6f38d7" : "#9260f7"} />
-              <ellipse rx="5" ry="9" transform="rotate(45) translate(2 -2)" fill="#4a21a9" />
-              <path d="M-5-5l2 2" stroke="#e5ceff" strokeWidth="2" />
-            </g>)}
-          </g>
-        </defs>
-      </svg>
-      <span className="field-sun" aria-hidden="true" />
-      <p className="number" data-hundred={phase === "revealed" && value === 100}>{phase === "revealed" ? value + "%" : "?"}</p>
-      {tiles.map(i => <button className="flower-tile" type="button" key={i} disabled={cleared.includes(i)}
-        aria-label={"Clear lavender patch " + (i + 1)} onClick={() => clear(i)}>
-        <svg viewBox="0 0 120 118" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M-5 69Q50 28 124 69V125H-5" fill="#80ce86" />
-          {[0, 1, 2, 3, 4, 5, 6].map(j => (
-            <use href="#sprig" key={j}
-              transform={`translate(${12 + j % 4 * 31 + (j >= 4 ? 16 : 0)} ${j >= 4 ? 132 : 103}) rotate(${(j*7 + i*3)%25 - 12}) scale(${.83 + (i+j)%4 * .1})`} />
-          ))}
-        </svg>
-      </button>)}
-    </div>
-    {phase !== "revealed" && <p className="instruction" role="status">Clear the lavender · {cleared.length} / {tiles.length}</p>}
+        onClick={() => predict(i)}>{range}{kind === "caught" && "%"}</button>)}
+    </div>}
   </>;
 }
 
@@ -189,18 +164,19 @@ function PartnerPuzzle({ photo, title, phase, connect }: {
   const [near, setNear] = useState(false);
   const slot = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; pointer: number } | null>(null);
-  const Symbol = symbols[title] ?? Star;
+  const Symbol = Object.hasOwn(symbols, title) ? symbols[title] : Puzzle;
   const joined = phase !== "hidden";
 
   function move(event: PointerEvent<HTMLButtonElement>) {
     const start = drag.current;
     if (!start || event.pointerId !== start.pointer || !slot.current) return false;
     const target = slot.current.getBoundingClientRect();
-    // Leave the last drag position as the start of the snap or return transition.
-    event.currentTarget.style.left = event.clientX - start.x + "px";
-    event.currentTarget.style.top = event.clientY - start.y + "px";
-    const piece = event.currentTarget.getBoundingClientRect();
-    const close = Math.hypot(piece.x - target.x, piece.y - target.y) < target.width * .38;
+    // Both buttons share an origin and size. Use the live slot to account for
+    // scrolling or an entrance still in flight, without measuring after a write.
+    const dx = event.clientX - start.x * target.width - target.left;
+    const dy = event.clientY - start.y * target.height - target.top;
+    event.currentTarget.style.translate = `${100 * dx / target.width}% ${100 * dy / target.height}%`;
+    const close = Math.hypot(dx, dy) < target.width * .38;
     setNear(close);
     return close;
   }
@@ -209,8 +185,7 @@ function PartnerPuzzle({ photo, title, phase, connect }: {
     if (drag.current?.pointer !== event.pointerId) return;
     const matched = event.type === "pointerup" && move(event);
     drag.current = null;
-    event.currentTarget.style.left = "";
-    event.currentTarget.style.top = "";
+    event.currentTarget.style.translate = "";
     event.currentTarget.style.transition = "";
     setNear(false);
     if (matched) connect();
@@ -228,7 +203,7 @@ function PartnerPuzzle({ photo, title, phase, connect }: {
           </clipPath>
         </defs>
       </svg>
-      <div className="puzzle-photo"><Portrait file={photo} /></div>
+      <div className="puzzle-photo"><Portrait cropped file={photo} /></div>
       <button ref={slot} className="puzzle-slot" type="button" aria-label="Place the missing piece"
         aria-disabled={!selected || joined} onClick={() => { if (selected) connect(); }}>
         <Puzzle aria-hidden="true" />
@@ -239,7 +214,12 @@ function PartnerPuzzle({ photo, title, phase, connect }: {
           if (!event.isPrimary || event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           const piece = event.currentTarget;
-          drag.current = { x: event.clientX - piece.offsetLeft, y: event.clientY - piece.offsetTop, pointer: event.pointerId };
+          const rect = piece.getBoundingClientRect();
+          drag.current = {
+            x: (event.clientX - rect.left) / rect.width,
+            y: (event.clientY - rect.top) / rect.height,
+            pointer: event.pointerId,
+          };
           piece.style.transition = "none";
         }} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
         {phase === "revealed" ? <span className="diagram" aria-hidden="true"><Symbol /><i /><i /><i /></span> : "?"}
@@ -255,7 +235,7 @@ function Summary({ story, photos, possessive }: { story: Story; photos: File[]; 
   return <div className="poster">
     <div className="poster-head"><Wordmark />
       <div className="poster-photos">
-        {photos.map((file, i) => <Portrait key={i} file={file} />)}
+        {photos.map((file, i) => <Portrait cropped key={i} file={file} />)}
       </div>
     </div>
     <p className="poster-title">{possessive} Cheater Wrapped</p>
@@ -264,26 +244,30 @@ function Summary({ story, photos, possessive }: { story: Story; photos: File[]; 
       <div className="big"><dt>Getting caught</dt><dd>{story.caught}<small>%</small></dd></div>
       <div><dt>Type</dt><dd>{story.type.title}</dd></div>
       <div><dt>Cheating with</dt><dd>{story.partner.title}</dd></div>
-      <div><dt>Excuse</dt><dd>“{story.excuse}”</dd></div>
-      <div><dt>Cheat spot</dt><dd>{story.spot.place}</dd></div>
-      <div><dt>Lavender odds</dt><dd>{story.lavender}%</dd></div>
+      <div><dt>Excuse</dt><dd>{sceneCopy(story).reply}</dd></div>
+      <div><dt>Cheat spot</dt><dd>{story.scene.venue}</dd></div>
+      <div><dt>Alibi credibility</dt><dd>{story.credibility}%</dd></div>
     </dl>
     <p className="slogan">Don’t get your hopes up.</p>
   </div>;
 }
 
-export default function Wrapped({ story, name, self, profile, soundButton, onSound, onClose, onRestart }: Props) {
+export default function Wrapped(props: Props) {
+  return <PlaybackPortraits><Player {...props} /></PlaybackPortraits>;
+}
+
+function Player({ story, name, self, profile, soundButton, onSound, onClose, onRestart }: Props) {
   const [index, setIndex] = useState(0);
   const [ended, setEnded] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  const [overlay, setOverlay] = useState<"share" | PhotoSource | null>(null);
   const [revealed, setRevealed] = useState<Card[]>([]);
   const [building, setBuilding] = useState(false);
   const [paused, setPaused] = useState(false);
   const [guesses, setGuesses] = useState<Partial<Record<Card, number>>>({});
-  const [cleared, setCleared] = useState<number[]>([]);
   const [locked, setLocked] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const slide = useRef<HTMLElement>(null);
+  const exitLayer = useRef<HTMLDivElement>(null);
   const hold = useRef<number | undefined>(undefined);
   const held = useRef(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -294,15 +278,16 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   const possessive = self ? "Your" : name + "’s";
   const is = self ? "are you" : "is " + name;
   const photos = profile.photos;
+  const sources = shown && result ? story.sources[id] : null;
 
   function replay() {
     onSound?.(220);
     setEnded(false);
     setRevealed([]);
-    setCleared([]);
     setGuesses({});
     setLocked(false);
-    flow(() => setIndex(0), true);
+    flow(exitLayer.current, slide.current, id, true, false);
+    setIndex(0);
   }
 
   function complete() {
@@ -319,13 +304,6 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
     setBuilding(true);
   }
 
-  function clear(tile: number) {
-    if (phase !== "hidden" || cleared.includes(tile)) return;
-    setCleared([...cleared, tile]);
-    if (cleared.length === tiles.length - 1) reveal();
-    else onSound?.(340 + cleared.length * 90);
-  }
-
   function predict(guess: number) {
     if (phase !== "hidden") return;
     setGuesses({ ...guesses, [id]: guess });
@@ -333,30 +311,38 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   }
 
   function go(next: number) {
-    if (next < 0 || paused || sharing) return;
+    if (next < 0 || paused || overlay !== null) return;
     if (building) {
       // Back can interrupt a buildup. Never commit a partial answer.
       if (next >= index) return;
       setBuilding(false);
-      if (id === "lavender") setCleared(cleared.slice(0, -1));
     }
     setCelebrate(false);
     onSound?.(next < index ? 220 : 330 + next * 35);
-    if (next === cards.length) flow(() => setEnded(true), false);
-    else flow(() => setIndex(next), next < index);
+    if (next === cards.length) return setEnded(true);
+    flow(exitLayer.current, slide.current, id, next < index, revealed.includes(cards[next].id));
+    setIndex(next);
   }
 
   function advance() {
-    if (building || paused || sharing) return;
+    if (building || paused || overlay !== null) return;
     if (shown) return go(index + 1);
-    if (id === "lavender") return clear(tiles.find(n => !cleared.includes(n))!);
     reveal();
   }
 
   // The same CSS timeline drives the graphics and the reveal beat. Pausing
   // freezes both. If motion is turned off mid-sequence there is no animationend.
   const skipMotion = useEffectEvent(() => {
-    if (building && reduced()) complete();
+    if (!reduced()) return;
+    // A media change can remove a transition before animationstart fires.
+    const layer = exitLayer.current;
+    if (layer) {
+      clearFlow(layer);
+      layer.removeAttribute("data-quick");
+      layer.removeAttribute("data-revisit");
+    }
+    setCelebrate(false);
+    if (building) complete();
   });
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -365,13 +351,23 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-    slide.current?.focus({ preventScroll: true });
-  }, [index, ended]);
+    // Only the conclusion scrolls the page. Each new card has its own scroller.
+    if (!ended) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [ended]);
 
   useEffect(() => {
-    if (shown && document.activeElement === document.body) slide.current?.focus({ preventScroll: true });
-  }, [shown]);
+    const card = slide.current;
+    const active = document.activeElement;
+    if (!card || (active !== document.body && !active?.closest(".story-nav"))) return;
+    // Calling focus during the commit forces synchronous layout. Let the first
+    // frame paint, and never steal focus if the user has already moved on.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (document.activeElement === active && card.isConnected) card.focus({ preventScroll: true });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [index, ended, shown]);
 
   function releaseHold() {
     window.clearTimeout(hold.current);
@@ -391,7 +387,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   }, []);
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (ended || sharing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (ended || overlay !== null || event.altKey || event.ctrlKey || event.metaKey) return;
     const control = event.target instanceof Element && event.target.closest("button, a, input");
     if (event.key === "Escape") return onClose();
     if (event.key === "ArrowRight" || (event.key === " " && !control)) {
@@ -417,16 +413,17 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
     score: `How likely ${is} to cheat?`,
     excuse: `What’s ${self ? "your" : possessive} go-to excuse?`,
     caught: `How likely ${is} to get caught?`,
-    lavender: `${self ? "Are you" : "Is " + name} in a lavender relationship?`,
+    credibility: "How well does the alibi hold up?",
     type: `What kind of cheater ${is}?`,
     spot: "Where does it happen?",
     partner: `Who ${is} cheating with?`,
     premium: "The full picture.",
     summary: "That’s a wrap.",
   };
+  const copy = sceneCopy(story);
   const lines: Partial<Record<Card, string>> = {
-    score: story.scoreLine, caught: story.caughtLine, lavender: story.lavenderLine,
-    type: story.type.line, spot: story.spot.line, partner: story.partner.line,
+    score: story.scoreLine, caught: story.caughtLine, credibility: story.credibilityLine,
+    type: story.type.line, excuse: copy.reaction, spot: copy.payoff, partner: story.partner.line,
   };
 
   function hero() {
@@ -434,19 +431,19 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
       case "intro": return <PhotoSpread photos={photos} />;
       case "score":
       case "caught":
-        return <Stat value={story[id]} percent={id === "caught"} guess={guesses[id]} phase={phase}
+      case "credibility":
+        return <Stat value={story[id]} kind={id} guess={guesses[id]} phase={phase}
           predict={predict} reveal={reveal} />;
       case "excuse": return <div className="chat">
         <p className="bubble sent">who was that??</p>
         {shown ? <>
-          <p className="bubble received">“{story.excuse}”</p>
-          <p className="receipt">Read 2:14 a.m.</p>
+          <p className="bubble received">{copy.reply}</p>
+          <p className="receipt">{copy.receipt}</p>
         </> : <button className="reply-trigger" type="button" onClick={reveal}>
           <span className="typing" aria-hidden="true">?<i /><i /><i /></span>
           {building ? "Typing…" : "Read the reply"}
         </button>}
       </div>;
-      case "lavender": return <LavenderField cleared={cleared} clear={clear} phase={phase} value={story.lavender} />;
       case "type": return shown ? <>
         <div className="emblem" aria-hidden="true"><Burst /><Sparkles /></div>
         <p className="title">{story.type.title}.</p>
@@ -457,14 +454,21 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
         <div className="pass-head"><span>Location check-in</span><Flag aria-hidden="true" /></div>
         <button type="button" className="map-trigger" onClick={shown ? advance : reveal}
           aria-label={shown ? "Next card" : "Zoom to the destination"}>
-          <LocationMap spot={story.spot.id} phase={phase} />
+          <LocationMap phase={phase} />
         </button>
         {shown ? <div className="destination">
-          <strong>{story.spot.place}</strong>
+          <strong>{copy.venue}</strong>
+          {!!sources?.title.length && <div className="venue-sources">
+            <PhotoLabels sources={sources.title} onOpen={setOverlay} />
+          </div>}
           <dl>
             <div><dt>Name</dt><dd>{name}</dd></div>
-            <div><dt>Time</dt><dd>{story.spot.time}</dd></div>
-            <div><dt>Alibi</dt><dd>{story.spot.alibi}</dd></div>
+            <div><dt>Time</dt><dd>{copy.time}</dd></div>
+            <div><dt>Alibi</dt><dd>{copy.alibi}</dd>
+              {!!sources?.alibi?.length && <dd className="alibi-sources">
+                <PhotoLabels sources={sources.alibi} onOpen={setOverlay} />
+              </dd>}
+            </div>
             <div><dt>Status</dt><dd>Checked in</dd></div>
           </dl>
         </div> : <p className="instruction">{building ? "Locating destination…" : "Tap to zoom in"}</p>}
@@ -487,9 +491,10 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
   }
 
   return <>
-    <main className="wrapped" data-slide={id} data-shown={shown} data-phase={phase} data-paused={paused || sharing}
+    <main className="wrapped" data-slide={id} data-shown={shown} data-phase={phase} data-paused={paused || overlay !== null}
       data-long-name={!self && name.length > 16}>
       <div className="stage">
+        <div className="ghosts" ref={exitLayer} aria-hidden="true" />
         <Scenery card={id} word={label.toUpperCase()} photo={photos[0]} />
         <header className="story-bar">
           <span className="position">{String(index + 1).padStart(2, "0")} / {cards.length}</span>
@@ -503,7 +508,6 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
             <button type="button" className="circle" aria-label="Close Wrapped" title="Close Wrapped" onClick={onClose}><X /></button>
           </div>
         </header>
-        <div className="ghosts" aria-hidden="true" />
         <section key={id} ref={slide} tabIndex={-1} className={"card card-" + id}
           aria-roledescription="slide" aria-label={`${index + 1} of ${cards.length}: ${label}`}
           onPointerDown={event => {
@@ -538,6 +542,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
               ? <span className="opener"><span><Words text={`So, ${self ? "you" : name}…`} /></span><span>We have a lot to unpack.</span></span>
               : <Words text={questions[id]} />}</h2>
             {shown && lines[id] && <p className="line">{lines[id]}</p>}
+            {sources && <PhotoLabels sources={sources.line} onOpen={setOverlay} />}
             {id === "summary" && <div className="actions">
               <button type="button" className="pill" onClick={advance}>See everything &amp; share <ArrowRight size={18} /></button>
               <button type="button" className="pill ghost" onClick={replay}><RotateCcw size={18} /> Replay</button>
@@ -545,6 +550,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
           </div>
           <div className="card-hero" aria-live="polite">
             {hero()}
+            {sources && id !== "spot" && <PhotoLabels sources={sources.title} onOpen={setOverlay} />}
             {celebrate && <div aria-hidden="true" className="shards" onAnimationEnd={() => setCelebrate(false)}>
               {Array.from({ length: 16 }, (_, i) => <i key={i} style={{ rotate: i * 22.5 + "deg" }} />)}
             </div>}
@@ -557,7 +563,7 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
           <button type="button" aria-label="Previous" disabled={index === 0} onClick={() => go(index - 1)}>
             <ArrowLeft /><span>Previous</span>
           </button>
-          <button type="button" className="story-share" aria-label="Share this story" onClick={() => setSharing(true)}>
+          <button type="button" className="story-share" aria-label="Share this story" onClick={() => setOverlay("share")}>
             <Share2 /><span>Share this story</span>
           </button>
           <button type="button" className="story-next" aria-label="Next" aria-disabled={building} onClick={advance}>
@@ -566,8 +572,10 @@ export default function Wrapped({ story, name, self, profile, soundButton, onSou
         </nav>
       </div>
     </main>
-    {sharing && <StoryShare name={name} story={story} photos={photos}
+    {overlay === "share" && <StoryShare name={name} story={story} photos={photos}
       result={!shown || id === "intro" ? "intro" : result ? id : undefined}
-      onDismiss={() => setSharing(false)} />}
+      onDismiss={() => setOverlay(null)} />}
+    {overlay && overlay !== "share" && <PhotoViewer source={overlay} file={photos[overlay.photo - 1]}
+      onDismiss={() => setOverlay(null)} />}
   </>;
 }
