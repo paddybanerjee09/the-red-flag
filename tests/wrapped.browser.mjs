@@ -1049,14 +1049,14 @@ async function checkTapSelection(page, submissions) {
   }
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height });
-    const crops = await page.locator(".wrapped .stage > .card .photo-spread img").evaluateAll(images =>
+    const crops = await page.locator(".wrapped .stage > .card:not([aria-hidden]) .photo-spread img").evaluateAll(images =>
       images.map(image => getComputedStyle(image).objectPosition.split(" ").map(value => parseFloat(value) / 100)));
     assert.equal(crops.length, uploaded.length);
     for (const [index, { region, point }] of uploaded.entries()) {
       const expected = region ? { x: region.x + region.width / 2, y: region.y + region.height / 2 } : point;
       assert.ok(Math.abs(crops[index][0] - expected.x) < 0.001 && Math.abs(crops[index][1] - expected.y) < 0.001);
     }
-    const anchored = await page.locator(".wrapped .figure img").evaluate((image, expected) => {
+    const anchored = await page.locator(".wrapped .backdrop[data-active=true] .figure img").evaluate((image, expected) => {
       const css = getComputedStyle(image);
       const [x, y] = css.objectPosition.split(" ").map(value => parseFloat(value) / 100);
       const [ox, oy] = css.transformOrigin.split(" ").map(parseFloat);
@@ -1194,7 +1194,7 @@ async function checkManualSelection(page, submissions) {
   console.log("Passed manual selection of two through six faces, keyboard, touch and renewed permission");
   await button(page, "Next").click();
   await button(page, "Next").click();
-  const labels = page.locator(".stage > .card .photo-labels button");
+  const labels = page.locator(".stage > .card:not([aria-hidden]) .photo-labels button");
   await labels.nth(4).waitFor();
   assert.deepEqual(await labels.allTextContents(), ["Photo 1", "Photo 2", "Photo 3", "Photo 4", "Photo 5"]);
   assert.ok(await labels.evaluateAll(list => list.every(button => {
@@ -1367,7 +1367,8 @@ async function checkPremium(page) {
 async function puzzle(page, touch) {
   const piece = page.locator(".puzzle-piece");
   const slot = page.locator(".puzzle-slot");
-  await page.locator(".ghosts[data-flow]").waitFor({ state: "detached" }); // Measure after the card settles.
+  await piece.evaluate(el => Promise.all([el.closest(".card"), el.closest(".card-hero")]
+    .flatMap(node => node.getAnimations().map(animation => animation.finished))));
   await piece.scrollIntoViewIfNeeded();
   const from = await piece.boundingBox();
   const to = await slot.boundingBox();
@@ -1398,9 +1399,12 @@ async function puzzle(page, touch) {
 async function checkLayout(page, id, reduced) {
   const layout = await page.locator(".wrapped").evaluate(player => {
     const stage = player.querySelector(".stage");
-    const prompt = stage.querySelector(":scope > .card .prompt").getBoundingClientRect();
-    const hero = stage.querySelector(":scope > .card .card-hero");
+    const prompt = stage.querySelector(":scope > .card:not([aria-hidden]) .prompt").getBoundingClientRect();
+    const hero = stage.querySelector(":scope > .card:not([aria-hidden]) .card-hero");
     return {
+      parked: [...stage.querySelectorAll(".card[aria-hidden]")].every(card =>
+        card.getBoundingClientRect().right <= 0 && !card.contains(document.activeElement) &&
+        [...card.querySelectorAll("button, a, input, [tabindex]")].every(control => control.tabIndex < 0)),
       full: stage.clientWidth === innerWidth && stage.clientHeight === innerHeight,
       overflow: document.documentElement.scrollWidth > innerWidth,
       arranged: innerWidth > innerHeight
@@ -1408,6 +1412,7 @@ async function checkLayout(page, id, reduced) {
       moving: player.getAnimations({ subtree: true }).some(a => a.playState === "running"),
     };
   });
+  assert.ok(layout.parked, `Hidden slide can receive input on ${id}`);
   assert.ok(layout.full && !layout.overflow, `Viewport overflow or stage sizing on ${id}`);
   if (slides.slice(1, 8).includes(id)) assert.ok(layout.arranged, `Question and answer layout on ${id}`);
   if (reduced) assert.equal(layout.moving, false, `Motion on ${id}`);
@@ -1608,13 +1613,14 @@ async function playback(page, reduced, screenshot, expected) {
   });
   const next = page.locator(".story-next");
   const forward = () => page.keyboard.press("ArrowRight");
-  const slide = (id, shown = true) => page.locator(`.wrapped[data-slide="${id}"][data-shown="${shown}"] .stage > .card`); // the live card, not the copy leaving
+  const slide = (id, shown = true) => page.locator(`.wrapped[data-slide="${id}"][data-shown="${shown}"] .stage > .card:not([aria-hidden])`);
   const { width, height } = page.viewportSize();
   for (const [index, id] of slides.entries()) {
     const result = expected.results[id];
     const answer = result?.value;
     const start = slide(id, !answer);
     await start.waitFor();
+    assert.equal(await page.locator(".backdrop[data-active=true] .scenery").getAttribute("data-palette"), id);
     await checkLayout(page, id, reduced);
     assert.equal(await page.getByRole("progressbar").getAttribute("aria-valuenow"), String(index + 1));
     assert.ok(await page.locator(".story-share").isVisible());
@@ -1714,7 +1720,7 @@ async function playback(page, reduced, screenshot, expected) {
         assert.ok(accessible, "Clipped maximum-length " + id + " content");
       }
       if (id === "excuse") {
-        await page.waitForFunction(() => getComputedStyle(document.querySelector(".wrapped .figure")).opacity === "0");
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".wrapped .backdrop[data-active=true] .figure")).opacity === "0");
       }
       if (id === "spot") {
         const map = await slide(id).locator(".map-trigger").boundingBox();
@@ -1823,7 +1829,7 @@ async function conclusion(page, name, expected) {
 }
 
 async function checkReplay(page, id, expected) {
-  const card = page.locator(`.wrapped[data-slide="${id}"][data-shown="true"] .stage > .card`);
+  const card = page.locator(`.wrapped[data-slide="${id}"][data-shown="true"] .stage > .card:not([aria-hidden])`);
   await checkResult(card, id, expected);
   await checkLabels(card, id, expected.partnerPhoto);
 }
