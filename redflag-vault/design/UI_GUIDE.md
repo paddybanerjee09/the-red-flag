@@ -1296,7 +1296,7 @@ Implementation guidelines:
 - Pause off-screen animation loops.
 - Provide lightweight animation fallbacks.
 
-For [Wrapped playback](../features/wrapped/PERFORMANCE.md), fade the previous background on its own layer. Keep the palette of each card fixed. When another tap interrupts an entrance, move the new card as a unit, skip the outgoing copy and pause decorative motion until navigation settles. Use the lighter path for backward navigation and for returning to answers on compact screens (up to 600px wide or 510px high). Keep controls responsive during the change. Preserve first reveals and respect reduced motion throughout.
+For [Wrapped playback](../features/wrapped/PERFORMANCE.md), keep the palette of each card fixed. On compact screens (up to 600px wide or 510px high), switch scenes directly. Keep the first answer reveals, the map and the puzzle. Omit the moving background lettering, drifting shapes and staggered heading entrances on those screens. A larger screen can use a short entrance. Keep controls available throughout. Respect reduced motion and preserve keyboard focus.
 
 The perceived responsiveness of the product is more important than adding additional visual effects.
 

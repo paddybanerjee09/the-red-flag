@@ -458,6 +458,16 @@ The production build, lint and typecheck passed. A three-image offline service p
 - The full browser suite passed 390 × 844, 844 × 390, 768 × 1024, 1024 × 768, 900 × 1440 and 1440 × 900 with both standard and reduced motion before the final small-screen return adjustment. Coverage included hold, replay, multiple photo labels, keyboard navigation, touch and mouse drops, wrong drops, full-frame view and PNG export. The final build passed the rapid and settled navigation benchmarks.
 - Node ran 261 checks. Of these, 260 passed and one skipped. Both files with conditional skips passed all 21 checks on a separate run with an external temporary directory. Lint, type checking and the production build passed. No live spending. Main and origin/main were at 0792b86 and GitHub reported main unprotected. Recommend requiring PR review.
 
+### 2026-12-26 · Luna release
+
+GitHub merged [#19](https://github.com/paddybanerjee09/the-red-flag/pull/19) at 4aa62ca with the setup changes from [#18](https://github.com/paddybanerjee09/the-red-flag/pull/18). The local and remote main trees matched the reviewed release. All 261 offline tests passed together using an external temporary directory. Lint, type checking, staged whitespace checks, the vault index and 470 local paths passed. GitHub reported no protection on main. Recommend required review.
+
+### 2026-12-26 · Wrapped navigation after #19
+
+- The [playback audit](../features/wrapped/PERFORMANCE.md) covers the same 18 changes and new touch tests. All phone runs had zero layouts during navigation. In the initial matched 4× CPU run the number of gaps over 50 ms fell from 19 to 8, and style work from 1,938 to 155 ms. A slower repeat produced 21 long gaps. Triggering touch events yielded 4 at normal speed and 9 then 16 at 4×. Physical phone frame delivery remains unverified.
+- Production Chrome passed six viewport sizes in both standard and reduced motion, including keyboard, touch, hold, the map and puzzle, replay, full-frame viewing, photo labels and PNG export. Checked the score, partner and premium return views visually at 390 × 844 with synthetic images. The rapid and touch benchmarks verified the card sequence, one active slide, reuse of the rendered cards, and cleanup of all five local image URLs.
+- The production build, 261 offline tests with no skips, lint, type checking and the benchmark syntax check passed. The private preview served the new JavaScript and CSS on loopback. Tests used no live reports. GitHub reported main unprotected at 4aa62ca. Recommend required PR review.
+
 ## Affected files
 
 Personal launcher, app/, lib/, tests/ and the vault

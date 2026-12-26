@@ -35,8 +35,8 @@ try {
         await page.locator('[data-slide="' + card + '"]').waitFor();
         if (await slide.getAttribute("data-shown") === "false") await step();
         await page.locator('[data-slide="' + card + '"][data-shown="true"]').waitFor();
-        if (!cited && await page.locator(".photo-labels button").count()) {
-          await page.locator(".photo-labels button").first().click();
+        if (!cited && await page.locator(".card:not([aria-hidden]) .photo-labels button").count()) {
+          await page.locator(".card:not([aria-hidden]) .photo-labels button").first().click();
           await page.locator("dialog.photo-viewer[open]").waitFor();
           assert.equal(await slide.getAttribute("data-paused"), "true");
           await page.keyboard.press("Escape");

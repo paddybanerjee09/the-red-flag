@@ -1,22 +1,22 @@
 /* The toolbar and navigation own their rows. Only the current card scrolls. */
-/* Resolve the palette once per slide. Only the opacity of the outgoing
-   background changes during the fade, never the inherited colour variables. */
+/* Keep each slide's inherited colours local so changing the active scene
+   doesn't invalidate the rest of the deck. */
 body:has(.wrapped)::after { content: none; }
 .wrapped {
   --edge: clamp(20px, 5vw, 112px);
   --beat: 425ms;
-  background: var(--bg);
+  background: #090909;
 }
-.wrapped, .ghosts { --bg: #cc0017; --fg: #fff1d6; color: var(--fg); }
-:is(.wrapped, .ghosts)[data-slide="score"] { --bg: #e5fa45; --fg: #11120c; }
-:is(.wrapped, .ghosts)[data-slide="excuse"] { --bg: #ff70af; --fg: #540b24; --beat: 460ms; }
-:is(.wrapped, .ghosts)[data-slide="caught"] { --bg: #243fd2; --fg: #e5fa45; }
-:is(.wrapped, .ghosts)[data-slide="credibility"] { --bg: #d2c1ff; --fg: #2a0f5c; --beat: 230ms; }
-:is(.wrapped, .ghosts)[data-slide="type"] { --bg: #5d30c6; --beat: 500ms; }
-:is(.wrapped, .ghosts)[data-slide="spot"] { --bg: #56f5b2; --fg: #101612; --beat: 750ms; }
-:is(.wrapped, .ghosts)[data-slide="partner"] { --bg: #fff1d6; --fg: #171310; --beat: 250ms; }
-:is(.wrapped, .ghosts)[data-slide="premium"] { --bg: #530823; }
-:is(.wrapped, .ghosts)[data-slide="summary"] { --bg: #090909; --fg: #f8f5ef; }
+[data-palette] { --bg: #cc0017; --fg: #fff1d6; color: var(--fg); }
+[data-palette="score"] { --bg: #e5fa45; --fg: #11120c; }
+[data-palette="excuse"] { --bg: #ff70af; --fg: #540b24; --beat: 460ms; }
+[data-palette="caught"] { --bg: #243fd2; --fg: #e5fa45; }
+[data-palette="credibility"] { --bg: #d2c1ff; --fg: #2a0f5c; --beat: 230ms; }
+[data-palette="type"] { --bg: #5d30c6; --beat: 500ms; }
+[data-palette="spot"] { --bg: #56f5b2; --fg: #101612; --beat: 750ms; }
+[data-palette="partner"] { --bg: #fff1d6; --fg: #171310; --beat: 250ms; }
+[data-palette="premium"] { --bg: #530823; }
+[data-palette="summary"] { --bg: #090909; --fg: #f8f5ef; }
 
 .stage {
   position: relative;
@@ -24,8 +24,9 @@ body:has(.wrapped)::after { content: none; }
   height: 100dvh;
   container-type: size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  overflow: hidden;
+  overflow: clip;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -34,21 +35,27 @@ body:has(.wrapped)::after { content: none; }
   padding-right: max(var(--edge), env(safe-area-inset-right));
 }
 .story-bar, .story-nav {
+  --bg: #090909;
+  --fg: #fff1d6;
+  color: var(--fg);
   gap: clamp(8px, 2vw, 32px);
   font: 700 clamp(.82rem, 1.2cqw, 1rem)/1 var(--display);
   padding-block: clamp(6px, 1.8cqh, 25px);
 }
+.story-bar[data-light="true"], .story-nav[data-light="true"] { filter: invert(1); }
 .story-bar {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   padding-top: calc(clamp(6px, 2.6cqh, 36px) + env(safe-area-inset-top));
 }
-.position { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+/* Pre-layout the tabular counter and reuse the existing progress bars. */
+.position { display: grid; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.position > span { grid-area: 1 / 1; will-change: opacity; }
+.position > [data-current="false"] { opacity: 0; }
 .segments { display: flex; gap: clamp(3px, .5cqw, 9px); }
 .segments i { position: relative; flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--fg) 24%, transparent); }
 .segments i[data-done="true"] { background: var(--fg); }
-.segments i[data-current="true"]::after { content: ""; position: absolute; inset: 0; background: var(--fg); transform-origin: left; animation: segment-fill .9s var(--entrance) both; }
 .wrapped .tools { gap: 6px; }
 .wrapped button { transition: transform .15s var(--spring); }
 .wrapped .circle {
@@ -61,7 +68,9 @@ body:has(.wrapped)::after { content: none; }
 .story-nav {
   padding-bottom: calc(clamp(6px, 3cqh, 40px) + env(safe-area-inset-bottom));
 }
+/* The global press transform forces layout on both touch down and up. */
 .story-nav button {
+  touch-action: manipulation;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -71,7 +80,9 @@ body:has(.wrapped)::after { content: none; }
   padding: 0;
   background: color-mix(in srgb, var(--fg) 13%, transparent);
 }
+.story-nav button:active { transform: none; }
 .story-nav button span { display: none; }
+.story-nav button:first-child { will-change: opacity; }
 .story-nav button:disabled { opacity: .3; }
 .story-nav svg { width: 1.3em; height: 1.3em; stroke-width: 2.5; }
 .story-nav .story-next { background: var(--fg); color: var(--bg); width: clamp(54px, 7.6cqh, 68px); height: clamp(54px, 7.6cqh, 68px); }
@@ -192,8 +203,8 @@ dialog.photo-viewer {
 }
 
 /* The cue finishes only the current reveal. It never advances a slide. */
-.kicker, .line, .card-hero, .actions { animation: rise .5s var(--entrance) both; }
-.prompt .word { display: inline-block; animation: word-in .7s var(--spring) calc(.1s + var(--i) * 55ms) both; }
+.kicker, .line, .card-hero, .actions { animation: rise .5s var(--entrance) backwards; }
+.prompt .word { display: inline-block; animation: word-in .7s var(--spring) calc(.1s + var(--i) * 55ms) backwards; }
 .line { animation-delay: .16s; }
 .card-hero { animation-delay: .09s; }
 .reveal-beat {
@@ -211,7 +222,7 @@ dialog.photo-viewer {
 }
 .reveal-beat::after { rotate: 180deg; }
 .wrapped[data-paused="true"] *, .wrapped[data-paused="true"] *::before, .wrapped[data-paused="true"] *::after { animation-play-state: paused !important; }
-.stat-payoff, .received, .title, .diagram, .destination { animation: payoff .58s var(--spring) both; }
+.stat-payoff, .received, .title, .diagram, .destination { animation: payoff .58s var(--spring) backwards; }
 .shards { position: absolute; inset: 0; pointer-events: none; animation: scatter-away .8s both; }
 .shards i { position: absolute; top: 50%; left: 50%; }
 .shards i::before {
@@ -233,7 +244,7 @@ dialog.photo-viewer {
   font: 900 min(17cqw, 12cqh)/.85 var(--poster);
   letter-spacing: -.015em;
   text-transform: uppercase;
-  animation: payoff .64s var(--spring) .14s both;
+  animation: payoff .64s var(--spring) .14s backwards;
 }
 .photo-spread {
   position: relative;
@@ -264,7 +275,7 @@ dialog.photo-viewer {
   box-shadow: 2px 4px 0 #151011;
   border: 2px solid #151011;
   rotate: var(--turn);
-  animation: photo-drop .68s var(--spring) calc(var(--i) * .09s) both;
+  animation: photo-drop .68s var(--spring) calc(var(--i) * .09s) backwards;
 }
 .photo-spread img, .poster-photos img, .puzzle-photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .photo-spread:not([data-count="1"]) > div { width: 52%; height: 73%; --x: 0%; --y: 6%; --turn: -12deg; }
@@ -302,9 +313,9 @@ dialog.photo-viewer {
 .estimate button[data-selected="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
 .guess-note { margin-top: 3cqh; display: flex; gap: 6px; justify-content: center; align-items: center; }
 .meter { margin-top: 3cqh; height: 22px; border: 3px solid var(--fg); border-radius: 22px; overflow: hidden; }
-.meter i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--fg) 0 10px, transparent 10px 18px); transform-origin: left; animation: fill-meter .75s var(--entrance) both; }
-[data-phase="building"] .dial svg { animation: windup .85s var(--entrance) both; }
-[data-phase="building"] .mystery-mark { animation: shrink .85s ease-in both; }
+.meter i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--fg) 0 10px, transparent 10px 18px); transform-origin: left; animation: fill-meter .75s var(--entrance) backwards; }
+.card[data-state="building"] .dial svg { animation: windup .85s var(--entrance) both; }
+.card[data-state="building"] .mystery-mark { animation: shrink .85s ease-in both; }
 
 /* Message exchange */
 .chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2cqh; width: min(100%, 670px); text-align: left; }
@@ -331,9 +342,9 @@ dialog.photo-viewer {
 .chat .typing i { width: .18em; height: .18em; background: var(--fg); border-radius: 50%; animation: typing-dot 1.15s infinite; }
 .chat .typing i:nth-child(2) { animation-delay: .15s; }
 .chat .typing i:nth-child(3) { animation-delay: .3s; }
-[data-phase="building"] .typing i { animation-duration: .38s; }
+.card[data-state="building"] .typing i { animation-duration: .38s; }
 .receipt { margin: 8px; font-weight: 650; }
-.wrapped[data-slide="excuse"][data-shown="true"] .figure { --fig-o: 0; }
+.scenery[data-palette="excuse"][data-revealed="true"] .figure { --fig-o: 0; }
 
 /* Type reveal */
 .emblem { position: relative; width: min(34cqw, 20cqh); }
@@ -347,7 +358,7 @@ dialog.photo-viewer {
 .deck b { display: grid; place-items: center; height: 100%; font: 900 min(48cqw, 28cqh)/1 var(--poster); }
 .deck svg { position: absolute; width: 18%; height: 14%; left: 6%; top: 5%; fill: currentColor; }
 .deck svg:last-child { top: auto; left: auto; bottom: 5%; right: 6%; rotate: 180deg; }
-[data-phase="building"] .deck span { animation: flip-deck .5s ease-in-out 2; }
+.card[data-state="building"] .deck span { animation: flip-deck .5s ease-in-out 2; }
 
 /* Location ticket */
 .pass {
@@ -365,8 +376,8 @@ dialog.photo-viewer {
 .wrapped .map-trigger:focus-visible { outline-offset: -6px; }
 @container (orientation: portrait) {
   /* Keep the zoom at full size. After landing, show more of the street grid on either side of the pin. */
-  .wrapped[data-shown="true"] .map-trigger { aspect-ratio: 3; overflow: hidden; }
-  .wrapped[data-shown="true"] .location-map { overflow: visible; }
+  .card[data-state="revealed"] .map-trigger { aspect-ratio: 3; overflow: hidden; }
+  .card[data-state="revealed"] .location-map { overflow: visible; }
 }
 .pass .instruction { padding: 16px; text-align: center; }
 .destination { padding: clamp(12px, 2cqh, 22px); }
@@ -394,7 +405,6 @@ dialog.photo-viewer {
   top: 6%;
   height: 64%;
   min-height: 0;
-  transition: translate .32s var(--entrance);
 }
 .puzzle-photo {
   width: 45%;
@@ -432,7 +442,7 @@ dialog.photo-viewer {
 .puzzle[data-joined="true"] .puzzle-slot { visibility: hidden; }
 @container (orientation: portrait) {
   /* Reclaim empty drag space above and below the joined pieces after the reveal. */
-  .wrapped[data-shown="true"] .puzzle[data-joined="true"] { margin-block: max(-9%, -5cqh, -60px); }
+  .card[data-state="revealed"] .puzzle[data-joined="true"] { margin-block: max(-9%, -5cqh, -60px); }
 }
 .diagram { display: grid; place-items: center; position: relative; width: 70%; aspect-ratio: 1; border: 2px solid; border-radius: 50%; }
 .diagram svg { width: 55%; height: 55%; }
@@ -501,10 +511,10 @@ dialog.photo-viewer {
   .puzzle { width: min(94%, 74cqh, 720px); }
   .card-partner .title { font-size: min(6.5cqw, 9.5cqh); }
   .pass { width: min(100%, 72cqh, 700px); }
-  .wrapped[data-slide="score"] .figure, .wrapped[data-slide="type"] .figure { --fig: 50cqw 38cqh; --fig-s: .75; }
-  .wrapped[data-slide="excuse"] .figure { --fig: -44cqw 36cqh; --fig-s: .75; }
-  .wrapped[data-slide="credibility"] .figure, .wrapped[data-slide="spot"] .figure { --fig: -44cqw 38cqh; --fig-o: 1; --fig-s: .7; }
-  .wrapped[data-slide="caught"] .figure, .wrapped[data-slide="premium"] .figure { --fig: 46cqw -24cqh; --fig-s: .8; }
+  .scenery[data-palette="score"] .figure, .scenery[data-palette="type"] .figure { --fig: 50cqw 38cqh; --fig-s: .75; }
+  .scenery[data-palette="excuse"] .figure { --fig: -44cqw 36cqh; --fig-s: .75; }
+  .scenery[data-palette="credibility"] .figure, .scenery[data-palette="spot"] .figure { --fig: -44cqw 38cqh; --fig-o: 1; --fig-s: .7; }
+  .scenery[data-palette="caught"] .figure, .scenery[data-palette="premium"] .figure { --fig: 46cqw -24cqh; --fig-s: .8; }
 }
 @container (height < 510px) and (orientation: landscape) {
   .card { --space: 12px; padding-block: 10px; }
@@ -539,7 +549,12 @@ dialog.photo-viewer {
 /* One continuous scene. The backdrop never remounts: each card only moves
    the shapes, the marquee and the photo to new positions. */
 .story-bar, .card, .story-nav { position: relative; z-index: 1; }
-.scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.backdrop { position: absolute; inset: 0; contain: strict; isolation: isolate; pointer-events: none; }
+.backdrop[data-active="false"] { opacity: 0; }
+/* Once a completed scene leaves, stop its child animations permanently.
+   Revisiting it never restarts the marquee or the reveal. */
+.stage > [data-settled="true"] * { animation: none !important; }
+.scenery { background: var(--bg); contain: strict; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .blob {
   --size: 68cqmax;
   position: absolute;
@@ -547,7 +562,6 @@ dialog.photo-viewer {
   top: calc(50% - var(--size) / 2);
   width: var(--size);
   aspect-ratio: 1;
-  transition: translate .85s var(--entrance), scale .85s var(--entrance), rotate .85s var(--entrance);
 }
 .blob.one { translate: var(--one); scale: var(--one-s, 1); rotate: var(--one-r, 0deg); border-radius: var(--one-shape, 50%); background: color-mix(in oklab, var(--bg) 80%, var(--fg)); }
 .blob.two { translate: var(--two); scale: var(--two-s, 1); rotate: var(--two-r, 0deg); border-radius: var(--two-shape, 42% 58% 61% 39% / 47% 39% 61% 53%); background: color-mix(in oklab, var(--bg) 88%, #000); }
@@ -567,7 +581,7 @@ dialog.photo-viewer {
   white-space: nowrap;
   color: transparent;
   -webkit-text-stroke: 2px color-mix(in srgb, var(--fg) 20%, transparent);
-  animation: fade-in .65s both;
+  animation: fade-in .65s backwards;
 }
 .marquee span { display: inline-block; white-space: pre; animation: marquee 40s linear infinite; }
 
@@ -587,67 +601,41 @@ dialog.photo-viewer {
   scale: var(--fig-s, 1);
   rotate: var(--fig-r, 0deg);
   opacity: var(--fig-o, 1);
-  transition: translate .8s var(--entrance), scale .8s var(--spring), rotate .8s var(--entrance), opacity .4s;
 }
 .figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; scale: 1.35; transform-origin: 50% 0; filter: grayscale(1) contrast(1.3) brightness(1.08); mix-blend-mode: multiply; }
 .figure::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--bg) 55%, #000); mix-blend-mode: lighten; }
 
 /* Per-card choreography: positions are offsets from the centre of the stage. */
 .scenery { --accent: #ff479e; --one: -38cqw -32cqh; --two: 42cqw 36cqh; --three: 46cqw -44cqh; --three-s: .8; --fig-o: 0; --fig-s: .5; }
-.wrapped[data-slide="score"] .scenery { --accent: #ff7433; --one: 40cqw -36cqh; --one-s: 1.2; --one-shape: 30% 70% 70% 30% / 30% 30% 70% 70%; --two: -46cqw 40cqh; --three: -50cqw -52cqh; --fig: 40cqw 30cqh; --fig-r: -9deg; --fig-o: 1; --fig-s: 1; --marquee-y: 76%; }
-.wrapped[data-slide="excuse"] .scenery { --accent: #e5fa45; --one: -42cqw 44cqh; --two: 46cqw -40cqh; --two-s: 1.15; --three: 52cqw 50cqh; --fig: -40cqw 32cqh; --fig-r: 8deg; --fig-shape: 50%; --fig-o: 1; --fig-s: .9; --marquee-y: 18%; --marquee-r: 5deg; }
-.wrapped[data-slide="caught"] .scenery { --accent: #ff479e; --one: 0 -62cqh; --one-s: 1.4; --two: -52cqw 30cqh; --two-s: .7; --three: 52cqw 46cqh; --fig: 40cqw -26cqh; --fig-r: 6deg; --fig-shape: 50%; --fig-o: 1; --fig-s: .85; --marquee-y: 80%; --marquee-r: -3deg; }
-.wrapped[data-slide="credibility"] .scenery { --accent: #8957ff; --one: -46cqw -40cqh; --one-s: .9; --two: 46cqw 42cqh; --two-s: 1.25; --three: -52cqw 52cqh; --fig: -48cqw -36cqh; --fig-r: -8deg; --fig-o: 0; --fig-s: .6; }
-.wrapped[data-slide="type"] .scenery { --accent: #ff479e; --one: 46cqw -46cqh; --one-shape: 0 50% 50% 50%; --one-r: 45deg; --two: -42cqw 46cqh; --three: 52cqw 4cqh; --fig: 44cqw -33cqh; --fig-r: -6deg; --fig-shape: 999px; --fig-o: 1; --fig-s: .75; --marquee-y: 12%; --marquee-r: -10deg; }
-.wrapped[data-slide="spot"] .scenery { --accent: #405cff; --one: -52cqw 0; --two: 52cqw -52cqh; --two-s: .9; --three: -46cqw -56cqh; --fig: -48cqw 40cqh; --fig-r: 10deg; --fig-shape: 24px; --fig-o: 0; --fig-s: .6; --marquee-y: 84%; }
-.wrapped[data-slide="partner"] .scenery { --accent: #ff3b4e; --one: 52cqw 52cqh; --one-s: 1.1; --two: -52cqw -46cqh; --three: 46cqw -56cqh; --fig-o: 0; --fig-s: 1.6; }
-.wrapped[data-slide="premium"] .scenery { --accent: #ff479e; --one: 0 58cqh; --one-s: 1.3; --two: -52cqw -40cqh; --two-s: .8; --three: 56cqw -30cqh; --fig: 44cqw -36cqh; --fig-s: .7; --fig-o: 1; --marquee-y: 8%; }
-.wrapped[data-slide="summary"] .scenery { --accent: #cc0017; --one: -46cqw -46cqh; --two: 46cqw 46cqh; --three: 0 -66cqh; --three-s: .5; --fig-o: 0; --fig-s: .4; }
+.scenery[data-palette="score"] { --accent: #ff7433; --one: 40cqw -36cqh; --one-s: 1.2; --one-shape: 30% 70% 70% 30% / 30% 30% 70% 70%; --two: -46cqw 40cqh; --three: -50cqw -52cqh; --fig: 40cqw 30cqh; --fig-r: -9deg; --fig-o: 1; --fig-s: 1; --marquee-y: 76%; }
+.scenery[data-palette="excuse"] { --accent: #e5fa45; --one: -42cqw 44cqh; --two: 46cqw -40cqh; --two-s: 1.15; --three: 52cqw 50cqh; --fig: -40cqw 32cqh; --fig-r: 8deg; --fig-shape: 50%; --fig-o: 1; --fig-s: .9; --marquee-y: 18%; --marquee-r: 5deg; }
+.scenery[data-palette="caught"] { --accent: #ff479e; --one: 0 -62cqh; --one-s: 1.4; --two: -52cqw 30cqh; --two-s: .7; --three: 52cqw 46cqh; --fig: 40cqw -26cqh; --fig-r: 6deg; --fig-shape: 50%; --fig-o: 1; --fig-s: .85; --marquee-y: 80%; --marquee-r: -3deg; }
+.scenery[data-palette="credibility"] { --accent: #8957ff; --one: -46cqw -40cqh; --one-s: .9; --two: 46cqw 42cqh; --two-s: 1.25; --three: -52cqw 52cqh; --fig: -48cqw -36cqh; --fig-r: -8deg; --fig-o: 0; --fig-s: .6; }
+.scenery[data-palette="type"] { --accent: #ff479e; --one: 46cqw -46cqh; --one-shape: 0 50% 50% 50%; --one-r: 45deg; --two: -42cqw 46cqh; --three: 52cqw 4cqh; --fig: 44cqw -33cqh; --fig-r: -6deg; --fig-shape: 999px; --fig-o: 1; --fig-s: .75; --marquee-y: 12%; --marquee-r: -10deg; }
+.scenery[data-palette="spot"] { --accent: #405cff; --one: -52cqw 0; --two: 52cqw -52cqh; --two-s: .9; --three: -46cqw -56cqh; --fig: -48cqw 40cqh; --fig-r: 10deg; --fig-shape: 24px; --fig-o: 0; --fig-s: .6; --marquee-y: 84%; }
+.scenery[data-palette="partner"] { --accent: #ff3b4e; --one: 52cqw 52cqh; --one-s: 1.1; --two: -52cqw -46cqh; --three: 46cqw -56cqh; --fig-o: 0; --fig-s: 1.6; }
+.scenery[data-palette="premium"] { --accent: #ff479e; --one: 0 58cqh; --one-s: 1.3; --two: -52cqw -40cqh; --two-s: .8; --three: 56cqw -30cqh; --fig: 44cqw -36cqh; --fig-s: .7; --fig-o: 1; --marquee-y: 8%; }
+.scenery[data-palette="summary"] { --accent: #cc0017; --one: -46cqw -46cqh; --two: 46cqw 46cqh; --three: 0 -66cqh; --three-s: .5; --fig-o: 0; --fig-s: .4; }
 
-/* The wash sits behind the scenery. Keep the exiting card in its original
-   grid cell and never restart its text, stickers or reveal animations. */
-.stage > .card, .ghosts > .card { grid-area: 2 / 1; }
-.ghosts { display: contents; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) {
-  .ghosts { display: none; }
-}
-.wash { position: absolute; inset: 0; background: var(--bg); animation: wash-out .55s both; }
-.ghosts > .card { min-height: 0; overflow: hidden; }
-.ghosts > .card *, .ghosts > .card *::before, .ghosts > .card *::after {
-  animation: none !important;
-  transition: none !important;
-}
-.ghosts[data-flow="forward"] > .card { animation: card-out .28s ease-in both; }
-.ghosts[data-flow="back"] > .card { animation: card-out-back .28s ease-in both; }
-.ghosts[data-flow="forward"] ~ .card { animation: card-in .5s var(--entrance) both; }
-.ghosts[data-flow="back"] ~ .card { animation: card-in-back .5s var(--entrance) both; }
-/* A second tap before the entry settles keeps the card and palette fade.
-   Park ambient motion until taps stop. Never silence a live reveal beat. */
-.ghosts[data-quick][data-flow] ~ .card { animation-duration: .2s; }
-.ghosts[data-quick][data-flow] ~ .scenery :is(.blob, .figure, .marquee span) {
-  transition: none;
-  animation-play-state: paused;
-}
-.ghosts[data-quick][data-flow] ~ .scenery .figure { opacity: 0; }
-.ghosts[data-quick] ~ .scenery .marquee,
-.ghosts[data-quick] ~ .story-bar .segments i::after,
-.ghosts[data-quick] ~ .card :is(.kicker, .word, .card-hero, .actions, .opener > span, .photo-spread > div) {
-  animation: none;
+/* Keep answers in one grid cell. Move parked cards out of hit testing
+   without changing layout or inherited styles. */
+.stage > .card { grid-area: 2 / 1; min-height: 0; contain: layout paint; }
+.stage > .card[aria-hidden] { opacity: 0; transform: translateX(-110%); }
+/* Give the compositor only the previous, current and next card to prepare. */
+.stage > [data-nearby="true"] { will-change: opacity; }
+.card:not([aria-hidden]) { animation: card-in .25s var(--entrance) backwards; }
+
+@media (max-width: 600px), (max-height: 510px) {
+  /* Cut directly between scenes. Keep the result and game timelines. */
+  .card:not([aria-hidden]) { animation: none; }
+  .wrapped button { transition: none; }
+  .scenery .marquee { display: none; }
+  .scenery :is(.blob, .figure), .photo-spread > .burst, .photo-spread > svg:last-child, .emblem .burst { animation: none; }
+  .card :is(.kicker, .word, .card-hero, .actions, .opener > span, .photo-spread > div) { animation: none; }
 }
 
-/* Revisited results move as one unit. Keep the animated reveal for the
-   first answer, including when a fast advance lands on an unanswered card. */
-.ghosts[data-revisit] ~ .card :is(.stat-payoff, .received, .title, .diagram, .destination, .line, .meter i) {
-  animation: none;
-}
-
-@keyframes wash-out { 55%, to { opacity: 0; } }
-@keyframes card-out { to { opacity: 0; transform: translateY(-10%); } }
-@keyframes card-out-back { to { opacity: 0; transform: translateY(10%); } }
-@keyframes card-in { from { opacity: 0; transform: translateY(12%); } }
-@keyframes card-in-back { from { opacity: 0; transform: translateY(-12%); } }
+@keyframes card-in { from { opacity: .5; transform: translateY(10px); } }
 @keyframes word-in { from { opacity: 0; transform: translateY(.5em) rotate(4deg); } }
-@keyframes segment-fill { from { transform: scaleX(0); } }
 @keyframes drift { to { transform: translate(3cqw, -2cqh) rotate(8deg); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes fade-in { from { opacity: 0; } }
