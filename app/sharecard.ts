@@ -1,4 +1,6 @@
 // Draws the shareable summary card locally on a canvas. Nothing is uploaded.
+import { sceneCopy } from "./scene";
+import { portraitFocus } from "./portraitFocus";
 import type { Story } from "./story";
 
 export const formats = {
@@ -20,18 +22,19 @@ const display = '"Space Grotesk Variable", sans-serif';
 
 // The track list and individual exports use identical text and ordering.
 export function resultRows(story: Story) {
+  const copy = sceneCopy(story);
   return [
     { id: "score", label: "Cheater Score", value: `${story.score}/100`, line: story.scoreLine, color: "#e5fa45" },
-    { id: "excuse", label: "Go-to excuse", value: `“${story.excuse}”`, line: "Read 2:14 a.m.", color: "#ff479e" },
+    { id: "excuse", label: "Go-to excuse", value: copy.reply, line: copy.excuseCaption, color: "#ff479e" },
     { id: "caught", label: "Odds of getting caught", value: `${story.caught}%`, line: story.caughtLine, color: "#405cff" },
     {
-      id: "lavender", label: "Lavender relationship probability", value: `${story.lavender}%`,
-      line: story.lavenderLine, color: "#c9b6ff",
+      id: "credibility", label: "Alibi credibility", value: `${story.credibility}%`,
+      line: story.credibilityLine, color: "#c9b6ff",
     },
     { id: "type", label: "Cheater type", value: story.type.title, line: story.type.line, color: "#8957ff" },
     {
-      id: "spot", label: "Cheat where", value: story.spot.place, color: "#ff7433",
-      line: `${story.spot.time.replace(/\.$/, "")}. Alibi: ${story.spot.alibi}. ${story.spot.line}`,
+      id: "spot", label: "Cheat where", value: copy.venue, color: "#ff7433",
+      line: copy.sceneCaption,
     },
     { id: "partner", label: "Cheating with", value: story.partner.title, line: story.partner.line, color: "#fff1d6" },
   ];
@@ -47,8 +50,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
-    // An unbroken 60-character name would otherwise reduce the entire
-    // headline to fine print. Keep each grapheme intact across lines.
+    // Keep scores and ordinary words intact so fitBlock can scale them as a unit.
+    // Split unusually long words only at grapheme boundaries.
     if (word.length > 16 && ctx.measureText(word).width > max && Intl.Segmenter) {
       if (line) lines.push(line);
       line = "";
@@ -85,7 +88,8 @@ async function drawPhoto(ctx: CanvasRenderingContext2D, file: File, x: number, y
   ctx.beginPath();
   ctx.roundRect(-size / 2 + 10, -size / 2 + 10, size - 20, size - 20, 20);
   ctx.clip();
-  ctx.drawImage(image, (image.width - crop) / 2, (image.height - crop) / 2, crop, crop,
+  const focus = portraitFocus(file) ?? { x: 0.5, y: 0.5 };
+  ctx.drawImage(image, (image.width - crop) * focus.x, (image.height - crop) * focus.y, crop, crop,
     -size / 2 + 10, -size / 2 + 10, size - 20, size - 20);
   ctx.restore();
   image.close();
@@ -215,14 +219,23 @@ function drawSpotlight(ctx: CanvasRenderingContext2D, {
   ctx.fillText(track?.label.toUpperCase() ?? "ASSESSMENT", left, divider + 18, inner);
   ctx.letterSpacing = "0px";
 
-  ctx.font = `700 ${size.value}px ${display}`;
-  ctx.fillStyle = track ? cream : ink;
-  const lines = wrap(ctx, track?.line ?? "We have a lot to unpack.", inner);
-  const baseline = top + available - lines.length * size.value * 1.2;
-  lines.forEach((line, index) => ctx.fillText(line, left, baseline + index * size.value * 1.2));
-
   const start = divider + labelHeight + 38;
-  const height = baseline - start;
+  const remaining = top + available - start;
+  const caption = track?.line ?? "We have a lot to unpack.";
+  // A receipt or alibi and its punchline share this space, including on square cards with a photo.
+  let captionSize = size.value;
+  let lines: string[];
+  do {
+    ctx.font = `700 ${captionSize}px ${display}`;
+    lines = wrap(ctx, caption, inner);
+    if (lines.length * captionSize * 1.2 <= remaining * .45 || captionSize <= 24) break;
+    captionSize -= 2;
+  } while (true);
+  const baseline = top + available - lines.length * captionSize * 1.2;
+  ctx.fillStyle = track ? cream : ink;
+  lines.forEach((line, index) => ctx.fillText(line, left, baseline + index * captionSize * 1.2, inner));
+
+  const height = baseline - start - 10;
   const answer = fitBlock(ctx, track?.value.toUpperCase() ?? "?", inner, height, Math.floor(height));
   ctx.fillStyle = track?.color ?? red;
   const offset = start + (height - answer.px * answer.lines.length) / 2;
@@ -239,8 +252,8 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
   const details = [
     ["Type", story.type.title],
     ["Cheating with", story.partner.title],
-    ["Go-to excuse", "“" + story.excuse + "”"],
-    ["Cheat spot", story.spot.place],
+    ["Go-to excuse", sceneCopy(story).reply],
+    ["Cheat spot", story.scene.venue],
   ].slice(0, size.details);
 
   const heading = title.toUpperCase();
@@ -253,7 +266,8 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
       const lines = wrap(ctx, value, max);
       if (paint) {
         ctx.fillStyle = color;
-        lines.forEach((line, i) => ctx.fillText(line, at, y + i * lineHeight));
+        // A short but wide word in a fixed-size summary must stay inside its column.
+        lines.forEach((line, i) => ctx.fillText(line, at, y + i * lineHeight, max));
       }
       return lines.length * lineHeight;
     };

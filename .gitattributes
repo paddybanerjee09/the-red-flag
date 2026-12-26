@@ -1,2 +1,3 @@
 public/wasm/** -text -diff linguist-vendored
 public/models/*.task binary
+public/models/*.tflite binary

@@ -111,6 +111,7 @@
 .end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 40px; }
 .endscreen .pill, .story-composer .pill { padding: 12px 20px; color: var(--ink); background: var(--lime); }
 .endscreen .pill.ghost, .story-composer .pill.ghost { color: var(--paper); background: transparent; box-shadow: inset 0 0 0 2px #fff4; }
+.share .share-warning { margin-top: 4px; color: var(--paper); font-size: .9rem; line-height: 1.45; }
 .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .share-actions .pill:first-child { grid-column: 1 / -1; }
 .share .share-actions .pill { padding: 10px 6px; gap: 6px; font-size: .925rem; }
@@ -126,7 +127,7 @@ dialog.story-composer {
 }
 .story-composer .share { border: 0; gap: 12px; padding: 20px; }
 .story-composer .share h2 { margin-right: 48px; min-height: 38px; }
-.story-composer .preview { height: clamp(156px, 100dvh - 446px, 440px); padding: 8px; }
+.story-composer .preview { height: clamp(156px, 100dvh - 492px, 440px); padding: 8px; }
 .story-composer .close { top: 12px; right: 12px; }
 .story-composer .share-note { min-height: 3em; }
 .story-composer button:focus-visible { outline-color: var(--paper); }
@@ -154,12 +155,12 @@ dialog.story-composer {
 .tracklist [data-result="caught"] .track-number { color: #6e86ff; }
 .tracklist [data-result="type"] .track-number { color: #a07dff; }
 .tracklist [data-result="excuse"] .track-number { color: #ff479e; }
-.tracklist [data-result="lavender"] .track-number { color: #c9b6ff; }
+.tracklist [data-result="credibility"] .track-number { color: #c9b6ff; }
 .tracklist [data-result="spot"] .track-number { color: #ff7433; }
 .tracklist [data-result="partner"] .track-number { color: #fff1d6; }
 .track-label { display: block; font: 700 .75rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .tracklist strong { display: block; margin-top: 6px; font: 700 clamp(1.3rem, 2vw, 1.7rem)/1.15 var(--display); letter-spacing: -.03em; overflow-wrap: anywhere; }
-.tracklist p { margin-top: 6px; color: #cfcdca; max-width: 52ch; }
+.tracklist p { margin-top: 6px; color: #cfcdca; max-width: 52ch; overflow-wrap: anywhere; }
 
 .end-details h2:not(:first-child) { margin-top: 56px; }
 .end-locked { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }

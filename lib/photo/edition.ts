@@ -1,27 +1,13 @@
-import type { PhotoCard } from "./calibration.ts";
-
-export type PhotoEdition = {
-  source: "vision";
-  observations: string[];
-  cards: PhotoCard[];
-};
+// Allow both full-resolution transfers and leave time for local decoding and delivery.
+export const personalProviderMs = 180_000;
+export const personalJobMs = personalProviderMs + 75_000;
+export const personalServerMs = personalJobMs + 5_000;
+export const personalBrowserMs = personalServerMs + 5_000;
 
 export const photoLimit = 5;
-export type PhotoResult = [PhotoEdition, ...PhotoEdition[]];
-
-export function isPhotoEdition(value: unknown): value is PhotoEdition {
-  if (!value || typeof value !== "object") return false;
-  const { source, observations, cards } = value as Partial<PhotoEdition>;
-  return source === "vision" && Array.isArray(observations)
-    && observations.every(item => typeof item === "string")
-    && Array.isArray(cards) && cards.length > 0
-    && cards.every(card => typeof card?.title === "string" && card.title.trim()
-      && typeof card.detail === "string" && card.detail.trim()
-      && (card.score === undefined || (Number.isFinite(card.score) && card.score >= 0 && card.score <= 100)));
-}
-
-export function isPhotoResult(value: unknown): value is PhotoResult {
-  return Array.isArray(value) && value.length > 0 && value.length <= photoLimit && value.every(isPhotoEdition);
-}
-
+export const originalLimitMiB = 12;
+export const fileByteLimit = originalLimitMiB * 1024 * 1024;
+// Re-encoding changes image sizes. Budget the PNGs independently of the originals.
+export const normalizedLimit = 60 * 1024 * 1024;
+export const personalPngLimit = 20_000_000;
 export const rejection = "This image could not be processed. Choose another still JPG, PNG or WebP.";

@@ -1,90 +1,117 @@
-import { FaceLandmarker, FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
-import type { FrameSummary } from "../photo/context";
+import { FaceLandmarker, FilesetResolver, ObjectDetector } from "@mediapipe/tasks-vision";
+import { fileByteLimit } from "../photo/edition";
+import { faceDetails, frameDetails } from "./landmarks";
+import { personRegion, personThreshold } from "./people";
+import { fitsPhoto } from "./still";
 
-// Only this worker is restricted. Model reads stay local and usage reports are blocked.
+const localHosts = ["localhost", "127.0.0.1", "[::1]"];
+const assets = new Set([
+  "/models/face_landmarker.task", "/models/efficientdet_lite0.tflite",
+  "/wasm/vision_wasm_internal.js", "/wasm/vision_wasm_internal.wasm",
+]);
+
+// This dedicated worker is the only context with a restricted fetch. The classic
+// loader runs from the same origin. Block usage reports even during model.close().
 const localFetch = self.fetch.bind(self);
 self.fetch = async (input, init) => {
   const request = new Request(input, init);
-  if (new URL(request.url).origin !== self.location.origin || request.method !== "GET") {
-    throw new TypeError("Only local asset reads are permitted.");
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || request.method !== "GET" || url.search || !assets.has(url.pathname)) {
+    throw new TypeError("Only local model assets are permitted.");
   }
-  return localFetch(request, { redirect: "error" });
+  return localFetch(request, { redirect: "error", credentials: "omit" });
 };
 
-function brightness(image: ImageBitmap): FrameSummary["brightness"] {
-  const context = new OffscreenCanvas(32, 32).getContext("2d");
-  if (!context) throw new Error("Canvas unavailable.");
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, 32, 32);
-  context.drawImage(image, 0, 0, 32, 32);
-  const { data } = context.getImageData(0, 0, 32, 32);
-  let total = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    total += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+async function oriented(file: File) {
+  if (!file.size || file.size > fileByteLimit || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
+    throw new Error("Unsupported file");
   }
-  const mean = total / (data.length / 4);
-  return mean < 85 ? "low" : mean < 170 ? "medium" : "high";
-}
-
-async function summarize(file: File, face: FaceLandmarker, pose: PoseLandmarker): Promise<FrameSummary> {
-  const image = await createImageBitmap(file);
-  let sample: ImageBitmap | undefined;
+  const source = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
-    const { width, height } = image;
-    if (!width || !height || width * height > 16_000_000 || Math.max(width, height) > 8192) {
-      throw new Error("Invalid photo dimensions.");
+    const { width, height } = source;
+    if (!fitsPhoto(width, height)) {
+      throw new Error("Invalid dimensions");
     }
-    if (Math.max(width, height) > 2048) {
-      sample = await createImageBitmap(image, width >= height ? { resizeWidth: 2048 } : { resizeHeight: 2048 });
-    }
-    const input = sample ?? image;
-    const light = brightness(input);
-    const faces = face.detect(input).faceLandmarks.length;
-    const result = pose.detect(input);
-    try {
-      return {
-        faces,
-        poses: result.landmarks.length,
-        framing: width === height ? "square" : width > height ? "landscape" : "portrait",
-        brightness: light,
-      };
-    } finally {
-      result.close();
-    }
+    const scale = Math.min(1, 2048 / Math.max(width, height));
+    const canvas = new OffscreenCanvas(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    // Use the same background as server normalization, including transparent PNGs.
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const details = frameDetails(context, width, height);
+    return { image: canvas.transferToImageBitmap(), details };
   } finally {
-    sample?.close();
-    image.close();
+    source.close();
   }
 }
 
-async function run(files: File[]) {
-  // The classic WASM loaders share ModuleFactory, so initialize sequentially.
+async function initialize() {
   const runtime = await FilesetResolver.forVisionTasks("/wasm");
+  // The two tasks share the classic WASM loader. Initialize them in sequence.
   const face = await FaceLandmarker.createFromOptions(runtime, {
     baseOptions: { modelAssetPath: "/models/face_landmarker.task" },
     runningMode: "IMAGE",
-    numFaces: 2,
-  });
-  let pose: PoseLandmarker | undefined;
+    numFaces: 7,
+    minFaceDetectionConfidence: 0.70,
+    minFacePresenceConfidence: 0.70,
+    outputFaceBlendshapes: false,
+  }).catch(() => undefined);
+  const person = await ObjectDetector.createFromOptions(runtime, {
+    baseOptions: { modelAssetPath: "/models/efficientdet_lite0.tflite" },
+    runningMode: "IMAGE",
+    categoryAllowlist: ["person"],
+    scoreThreshold: personThreshold,
+  }).catch(() => undefined);
+  return { face, person };
+}
+
+function suggestions(task: FaceLandmarker | undefined, image: ImageBitmap) {
+  if (!task) return null;
   try {
-    pose = await PoseLandmarker.createFromOptions(runtime, {
-      baseOptions: { modelAssetPath: "/models/pose_landmarker_full.task" },
-      runningMode: "IMAGE",
-      numPoses: 2,
-    });
-    const frames: FrameSummary[] = [];
-    for (const file of files) frames.push(await summarize(file, face, pose));
-    return frames;
-  } finally {
-    pose?.close();
-    face.close();
+    const faces = task.detect(image).faceLandmarks.map(faceDetails);
+    // Never auto-select a bystander if a box was invalid.
+    return faces.includes(null) ? null : faces;
+  } catch {
+    return null;
   }
 }
 
-self.onmessage = async ({ data }: MessageEvent<File[]>) => {
+function peopleInFrame(task: ObjectDetector | undefined, image: ImageBitmap) {
+  if (!task) return null;
   try {
-    self.postMessage(await run(data));
+    const boxes = task.detect(image).detections.map(item => personRegion(item, image.width, image.height));
+    return boxes.includes(null) ? null : boxes;
   } catch {
+    return null;
+  }
+}
+
+type Check = { kind: "face"; photoId: string; file: File };
+
+const local = localHosts.includes(self.location.hostname) && self.name === "face";
+const engine = local ? initialize().catch(() => undefined) : undefined;
+self.onmessage = async ({ data }: MessageEvent<Check>) => {
+  if (!local || data?.kind !== "face" || !data.photoId || !(data.file instanceof File)) {
     self.postMessage(null);
+    return;
+  }
+  const { file, photoId } = data;
+  try {
+    const { image, details } = await oriented(file);
+    try {
+      const { blank, ...summary } = details;
+      const tasks = await engine;
+      // A decoded, non-blank image can be marked even if a model could not load.
+      const faces = blank ? [] : suggestions(tasks?.face, image) ?? [];
+      const people = blank ? [] : peopleInFrame(tasks?.person, image) ?? [];
+      self.postMessage({ photoId, source: blank ? "blank" : "mediapipe", width: image.width,
+        ...summary, faces, people });
+    } finally {
+      image.close();
+    }
+  } catch {
+    self.postMessage({ photoId, source: "unavailable" });
   }
 };

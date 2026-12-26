@@ -1,9 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import {
-  Asterisk, Beer, BookOpen, Briefcase, Cake, CalendarDays, Camera, Check, Heart, HeartCrack,
-  House, Martini, Music, PartyPopper, Plane,
-} from "lucide-react";
-import type { Spot } from "./story";
+import { Asterisk, Building, Cake, Camera, Check, Heart, HeartCrack } from "lucide-react";
 
 export function Wordmark() {
   return (
@@ -98,13 +94,15 @@ export function FlagArt() {
   );
 }
 
+const stepIcons = [Cake, Asterisk, Heart, HeartCrack, Camera, Check];
+
 export function StepArt({ step }: { step: number }) {
-  const Icon = [Cake, CalendarDays, Asterisk, Heart, HeartCrack, Camera, Check][step - 1];
+  const Icon = stepIcons[step - 1];
   return (
     <div className="step-art" aria-hidden="true">
       <div className="echoes">
         {[0, 1, 2, 3].map((layer) => (
-          <span key={layer}>{step === 7 ? "OK" : "0" + step}</span>
+          <span key={layer}>{step === stepIcons.length ? "OK" : "0" + step}</span>
         ))}
       </div>
       <div className="stamp"><Icon strokeWidth={2.4} /></div>
@@ -112,49 +110,24 @@ export function StepArt({ step }: { step: number }) {
   );
 }
 
-// Block centres on the illustrated street grid, in SVG units.
-const mapSites = {
-  vacation: { x: -105, y: 24, icon: Plane },
-  work: { x: -35, y: -120, icon: Briefcase },
-  bar: { x: 35, y: 72, icon: Martini },
-  ex: { x: 175, y: -72, icon: House },
-  party: { x: -175, y: 24, icon: PartyPopper },
-  club: { x: 35, y: -120, icon: Music },
-  frat: { x: 175, y: 120, icon: Beer },
-  library: { x: -105, y: -72, icon: BookOpen },
-} satisfies Record<Spot, { x: number; y: number; icon: typeof Plane }>;
-
-type MapProps = { spot: Spot; phase: "hidden" | "building" | "revealed" };
-
-function CityBlock({ spot }: { spot: Spot }) {
-  const columns = spot === "frat" || spot === "library";
-  const canopy = spot === "club" || spot === "bar";
+function CityBlock() {
   return (
     <g className="map-block">
       <rect x="-31" y="-20" width="62" height="40" fill="#b3e2ca" />
       <path d="M-23-8H23V15H-23Z" fill="#326e58" />
       <path d="M-21-8H21V13H-21Z" fill="#ffe4bc" />
       <path d="M-23-13H23V7H-23Z" fill="#ff784f" />
-      {spot === "vacation" || spot === "work" ? (
-        <>
-          <rect x="-19" y="-10" width="38" height="14" fill={spot === "vacation" ? "#4aceff" : "#ffb282"} />
-          <path d="M-17 10H17" stroke="#813747" strokeWidth="4" strokeDasharray="4 2" />
-        </>
-      ) : (
-        <>
-          <path d="M-23 7L-15-3H15L23 7Z" fill="#d43833" />
-          <path d="M-23-13L-15-3-23 7ZM23-13L15-3 23 7Z" fill="#ff5543" />
-          <path d="M-18 10H18" stroke="#813747" strokeWidth="6" strokeDasharray={columns ? "3 3" : "6 4"} />
-          {canopy && <path d="M-22 9H22" stroke="#ff423b" strokeWidth="6" strokeDasharray="4 4" />}
-        </>
-      )}
+      <path d="M-23 7L-15-3H15L23 7Z" fill="#d43833" />
+      <path d="M-23-13L-15-3-23 7ZM23-13L15-3 23 7Z" fill="#ff5543" />
+      <path d="M-18 10H18" stroke="#813747" strokeWidth="6" strokeDasharray="6 4" />
     </g>
   );
 }
 
-export function LocationMap({ spot, phase }: MapProps) {
+export function LocationMap({ phase }: { phase: "hidden" | "building" | "revealed" }) {
   const id = useId();
-  const { x, y, icon: Venue } = mapSites[spot];
+  // Fixed block centre on the illustrated grid, in SVG units.
+  const x = -105, y = -72;
   const camera = { "--pan-x": `${-x}px`, "--pan-y": `${-y}px` } as CSSProperties;
 
   return (
@@ -191,7 +164,7 @@ export function LocationMap({ spot, phase }: MapProps) {
         <rect x="-900" y="-600" width="1800" height="1200" fill={`url(#${id}-blocks)`} />
         <use href={"#" + id + "-park"} x="-175" y="-96" />
         <use href={"#" + id + "-park"} x="105" y="96" />
-        {phase !== "hidden" && <g transform={`translate(${x} ${y})`}><CityBlock spot={spot} /></g>}
+        {phase !== "hidden" && <g transform={`translate(${x} ${y})`}><CityBlock /></g>}
         <g fill="none">
           <use href={"#" + id + "-river"} stroke="#62dc9e" strokeWidth="55" />
           <use href={"#" + id + "-river"} stroke="#258bdf" strokeWidth="41" />
@@ -213,7 +186,7 @@ export function LocationMap({ spot, phase }: MapProps) {
         <circle cy="-51" r="49" fill="#fff1d6" stroke="#101612" strokeWidth="5" />
         {phase === "hidden"
           ? <text x="0" y="-21" textAnchor="middle" fill="#101612" fontFamily="var(--display)" fontWeight="700" fontSize="88">?</text>
-          : <Venue x="-29" y="-80" size={58} color="#101612" strokeWidth={2.3} />}
+          : <Building x="-29" y="-80" size={58} color="#101612" strokeWidth={2.3} />}
       </g>
     </svg>
   );

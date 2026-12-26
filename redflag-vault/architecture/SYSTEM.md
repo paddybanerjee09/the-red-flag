@@ -1,6 +1,6 @@
 ---
 id: system
-date: 2026-12-12
+date: 2026-12-25
 status: active
 tags: [architecture, nextjs, privacy]
 ---
@@ -9,18 +9,36 @@ tags: [architecture, nextjs, privacy]
 
 ## Context
 
-The Next.js client holds answers, selected files and the completed story in memory. The [Wrapped report decision](../decisions/2026-12-12-wrapped-report.md) defines the data boundary.
+The Next.js client holds answers, the uploader’s declaration, selected files and any completed story in memory. See [adult photo eligibility](../decisions/2026-12-24-adult-photo-eligibility.md).
 
 ## Decision
 
-1. `GET /api/photo` sets a 30-minute HttpOnly session cookie and reports whether a server key is configured.
-2. After consent, the browser runs [local MediaPipe processing](../features/photo-analysis/CONTEXT.md). Landmark coordinates stay inside the worker. Only frame orientation, brightness, face count and pose count leave it.
-3. `POST /api/photo` accepts one still per image request. The server sends a normalized PNG to Gemini and streams progress, validated results and a session-bound signature over the observations.
-4. A final JSON POST to the same route uses `X-Photo-Request: wrapped`. Validate a maximum 8 KiB payload, quiz fields, frame summaries and signed observations. Gemini receives the summaries, labels and catalog to [select the report](../features/report-generation/CONTEXT.md). Keep the entered name, exact age and birthday out of both request types.
+In the ordinary Next.js app, the subject must be 18–125 and the uploader must separately confirm being 18 or older before the photo screen mounts. Only then does `GET /api/photo` establish a 30-minute HttpOnly, SameSite=Strict session. It reports `vision: false`. The picker and camera support previews. When the browser is on loopback, a successful disabled response permits [on-device review](../decisions/2026-12-25-local-mediapipe.md) after permission. This path ends on the photo screen without sending answers or files. It cannot request server eligibility, upload grants or reports. The route reads no provider credentials and rejects all POSTs.
+
+The [Python face comparison](../decisions/2026-12-25-face-recheck-evaluation.md) belongs to the test suite. Node passes normalized public and synthetic fixtures to a local process after Chrome closes. Both the Next route and the private demo run without Python.
+
+The [private launcher](../decisions/2026-12-25-repeat-luna.md) serves the built page and local assets on IPv4 loopback. A separate availability field allows the review to request explicit authorization. The private preflight confirms that the server key is still available and bound to this process. The simulated challenge remains confined to the offline route. The same admission checks bind the declared age, ordered file hashes, selections and answers before upload. The [picker](../decisions/2026-12-26-consumer-stills.md) prepares large files and additional still formats on the device before review. The service decodes each approved still, normalizes orientation, strips metadata, applies adaptive PNG filtering, checks size and framing, then reserves US$0.02 before the SDK count. A [local SQLite ledger](../../lib/photo/personal-budget.ts) serializes the spending checks across restarts and concurrent processes. Reconcile each verified charge once and retain unresolved holds. Follow [D277](../decisions/2026-12-25-face-suggestions.md) to send manual points and group centres in percentages. Keep face rectangles on the local machine. The browser checks each photo and requires a valid suggestion or deliberate manual point for every retained frame before private review, upload, token count and generation. Person boxes stay in the browser. The private server verifies files, manifest and bounds but cannot verify the detector decision independently. It has no content moderation service. No test verdicts or fixture responses are installed in the launcher. The server expands the compact private response into the version 2 report. Both server and client check its evidence and writing.
+
+The following submission contract runs only with test doubles.
+
+1. After explicit permission, submit the exact subject age and uploader confirmation to `POST /api/photo` with `X-Photo-Request: eligibility`. Check whole years and `uploaderAdult: true`. Return a one-use approval bound to the session and age for 30 minutes.
+2. Run the [simulated face and person checks](../features/photo-analysis/CONTEXT.md) on new photos. Require a suggested region or a supported manual point on each. Changing files or targets invalidates admission. Ignore stale responses.
+3. **Continue** sends the ordered manifest and a fresh simulated challenge to [preflight](../decisions/2026-12-25-mock-admission.md) with a one-use age approval. Check the signed session, trusted network and hourly, daily and spend limits. The five-minute grant permits one exact upload. Send one [bounded batch](../decisions/2026-12-25-luna-batch.md) using `X-Photo-Request: wrapped`, `X-Photo-Consent: permission,luna,quiz` and `X-Photo-Approval`. Consume the matching approval before reading. Require the exact quiz and ordered manifest, unique IDs, valid selections, lengths and matching byte digests. The digest checks pairing within one upload. It cannot establish trust in the client.
+4. Test specialist screening on all originals, then on the full normalized PNGs. Only after all pass, simulate general screening on those PNGs. The older region comparison tests also check matching face counts and a unique 0.50 intersection over union match. Verify the cleared bytes again before the single [mock request](../features/report-generation/CONTEXT.md).
+5. Recheck availability and claim the report start and full cost reservation in a single simulated transaction immediately before dispatch. Send only the exact questionnaire, image framing and brightness, applicable selection points, numbered full frames, feature vocabulary, writing instructions, schema and eligible catalog to the test transport. Keep cookies, uploader status, approvals, IDs, digests, regions, face counts, raw landmarks and failure reasons out. Both service and browser check the combined observations and report against the original order. The browser resolves the selected scene and sources.
+6. Expiry preserves reviews and selections. Require fresh permission and an explicit action to refresh the session and eligibility. Every new submission needs a new approval.
+7. The [sitewide stop](../decisions/2026-12-25-mock-emergency-stop.md) cancels pending work, revokes unspent approvals and grants, and withholds unfinished results across all workers sharing the store. A rapid restart cannot release those results. Preserve quotas and reconcile any charge once.
+
+
+[D250–D259](../decisions/2026-12-25-luna-workshop.md) isolate Codex authoring, standalone playback, fake count requests, disconnected Turnstile adapters and a real Python face comparison. None provides a live website transport. The loopback server skips recompressing the shared WASM file and revalidates it on load.
 
 ## Consequences
 
-Keep the key server-side and responses uncached. Abort stale work on cancellation or exit. Open [Wrapped](../features/wrapped/CONTEXT.md) only after every stage succeeds. Playback, replay and PNG generation use the completed local story. Starting over clears answers, files and results.
+Service tests pass the same [in-memory store](../../lib/photo/admission.ts) to multiple worker instances. A lost response keeps its cost reservation. The store models transactional admission locally. Real PostgreSQL, Turnstile, deployment limits and paid usage remain outside this build.
+
+Only Node tests inject the [offline Luna adapter](../decisions/2026-12-25-offline-luna-adapter.md). The SDK serializes the request into an in-memory responder. The service checks bounded JSON, the response model and final usage before validating the report. The application route has no SDK client or generation transport.
+
+Keep responses uncached. Abort stale work on cancellation or exit. Open [Wrapped](../features/wrapped/CONTEXT.md) only after every stage succeeds. Playback, replay and PNG generation use the completed local story. Starting over clears answers, files and results.
 
 ## Affected files
 

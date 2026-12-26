@@ -1,6 +1,6 @@
 ---
 id: overview
-date: 2026-12-12
+date: 2026-12-24
 status: active
 tags: [product, onboarding]
 ---
@@ -13,11 +13,11 @@ Cheater Wrapped uses a deadpan research voice throughout the experience.
 
 ## Decision
 
-The questionnaire ends with one to five required photos. Gemini uses validated visible details, local MediaPipe summaries and quiz context to select one [Wrapped report](../decisions/2026-12-12-wrapped-report.md) for the selection.
+Ask about age, gender, attraction and relationship before the photo question. Adults can preview one to five photos locally. On localhost, [MediaPipe review](../decisions/2026-12-25-local-mediapipe.md) also lets them check face selections and supported cues on the device. The [eligibility decision](../decisions/2026-12-24-adult-photo-eligibility.md) limits the submission and report flow to mocked tests.
 
 ## Consequences
 
-Open [ten full-screen cards](../features/wrapped/CONTEXT.md) directly after the report succeeds. The end screen offers all seven results, replay, profile editing and an optional PNG export with a local preview.
+In tests, open [ten full-screen cards](../features/wrapped/CONTEXT.md) directly after the report succeeds. The end screen offers all seven results, replay, profile editing and an optional PNG export with a local preview.
 
 ## Affected files
 

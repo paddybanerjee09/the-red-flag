@@ -1,6 +1,6 @@
 ---
 id: ui-guide
-date: 2026-12-12
+date: 2026-12-26
 status: active
 tags: [design, ui, accessibility, copy]
 ---
@@ -415,7 +415,7 @@ Do not use it between every ordinary questionnaire question.
 
 # 7. Website Architecture
 
-The primary user journey:
+The app supports the questionnaire and local photo previews. The browser suite exercises the complete journey with simulated services.
 
 Landing page → Start → Questionnaire → Photo analysis → Wrapped → Summary → Share or replay.
 
@@ -566,7 +566,9 @@ Suggested headline:
 
 **Let's make this personal.**
 
-Collect a first name on the homepage. Ask “How old is NAME?” before birth month and day. Continue reveals the zodiac sign with an animated symbol and a Next button. Use a static reveal with manual advancement for reduced motion. Offer Male, Female and Other for gender, then Male, Female, Both and Other for attraction. Use the first name until “I am NAME” is selected. Apply that choice to edits, profile, scenes and summary. Require the photo edition after the relationship reply.
+Collect a first name on the homepage. Ask “How old is NAME?” and require whole years from 18 through 125. Block invalid ages. Back during an edit restores the saved profile. Offer Male, Female and Other for gender, then Male, Female, Both and Other for attraction. Use the supplied attraction answer in the combined mock request. Saving a changed answer requires **Update Wrapped** and renewed permission. Use the first name until “I am NAME” is selected. Apply that choice to edits, profile, scenes and summary. Require the photo edition after the relationship reply.
+
+Before the first photo selection in a run, ask the uploader “Are you 18 or older?” in a modal. Focus the heading and leave both answers unselected. Back and Escape preserve the answers. An underage declaration clears the run. Keep the picker, drop zone and camera unavailable until the uploader confirms adulthood.
 
 ## 9.1 Portrait interface
 
@@ -587,11 +589,25 @@ When a picture is selected:
 
 Label this interaction as portrait preparation, not behavioural analysis.
 
+### On-device photo review
+
+Show the picker limits of 64 MiB and 72 MP. Identify browser-dependent formats and explain the 16,384-pixel edge limit on error. For a [local copy](../decisions/2026-12-26-consumer-stills.md), show a full-frame PNG notice before checking and the prepared dimensions beside the numbered item at review. Keep single PNG failures on the affected item. Show combined failures above the set. Preserve unaffected checks and require new permission after a timeout.
+
+For multiple photos, ask the uploader to check that the same person is selected in each frame. Keep the full photo in its original proportions. Overlay numbered rings on suggestions with matching numbered buttons and pressed states. Auto-select one face only when there is no evidence of another person. Otherwise require a choice. When the photo has no numbered face, show “Tap the person you mean.” Allow tapping the photo to override a suggestion. A tap inside the selected ring places a marker there. Choose the matching numbered button to restore the suggestion. Show a marker. Enter places it and the arrow keys move it by 1%, or 10% with Shift. Keep Retry for technical errors and retain Replace and Remove. See [face suggestions](../decisions/2026-12-25-face-suggestions.md).
+
+Apply the [local person check](../decisions/2026-12-25-person-check.md) to every retained photo. Accept a marker outside the suggestions. Allow a manual choice when neither detector finds anyone. For a uniform frame show “This photo appears blank. Replace or remove it.” For a technical failure show “Photo check unavailable. Try again.” with Retry. Preserve the other selections and block submission until all photos have a selection. Keep refusal, incomplete response and validation messages distinct. Never display raw model diagnostics.
+
+Keep the controls on the photo screen. On loopback, offer **Check photos on this device** after permission. Show the selection status beside the image. Keep the manual marker visible and announce its position. End with “Photo review complete. Report generation is unavailable.” when ready. This is the ordinary Next.js review. The [private launcher](../decisions/2026-12-25-repeat-luna.md) instead adds the reviewed answers, image details, any group or manual positions, both transfers and separate permission and grant declarations. Require both again for each new submission. After checks, keep **Generate** visible in gray while disabled. List the current photo numbers needing a subject and update the list after every change. Enable **Generate** only for a complete selection and explicit confirmations. Keep Enter from initiating a transfer. Display errors above the retained selections. Checking availability must never send the photos. In the simulated report flow only, after Analyze photos, require Continue once all displayed files have a selection. Clear permission on a target or file change and show the session-expiration message if a new approval is needed after expiry. Keep other valid reviews intact.
+
 ## 9.2 Privacy
 
-Require one to five photos from files or the camera. Keep selection and previews available without credentials. Before analysis, obtain permission to send photos, framing, brightness, face and pose counts, age range, zodiac sign, gender, attraction and relationship to Google Gemini. Clear consent on selection changes. Show progress through local processing, photo analysis and report generation. Open Wrapped directly when the report is ready. Offer Back and retry on failure.
+Show [Report a problem](../decisions/2026-12-25-local-problem-form.md) beside Back only on the idle loopback photo screen. Focus the dialog heading on open. Keep the local preview notice visible above four unselected radio choices. Display the optional description with a 500-character counter and privacy guidance. Enable Test submission after a choice. On completion, focus Close and associate it with the confirmation. Restore focus to the opener on dismissal. Use two columns on wide, short screens and one on phones in portrait.
 
-Keep the entered name, exact age, birthday and landmark coordinates out of analysis requests. Present one report for the selection. Keep profile editing accessible from the first card and the summary.
+Require one to five photos from files or the camera. Explain that previews stay in this tab. The regular Next route keeps uploads and generation disabled even if credentials are configured. The uploader’s age declaration is self-reported and does not establish someone else’s permission.
+
+In the simulated flow, show the [conditional disclosure](../decisions/2026-12-25-mock-disclosure.md) above the original permission checkbox. State that no photos are sent to OpenAI. Keep the purpose, exact age and attraction visible. Make the remaining details keyboard accessible without changing consent. Require the exact subject age from the eligibility check in the mock questionnaire. See the [eligibility decision](../decisions/2026-12-24-adult-photo-eligibility.md) for the server boundary. Clear consent on selection changes. After a [sitewide stop](../decisions/2026-12-25-mock-emergency-stop.md), keep the selections and clear permission. Show the existing unavailable or uncertain-result warning above the photos. Rechecking permission alone must never start a submission. Show progress through local processing, photo analysis and report generation. Open Wrapped directly when the report is ready. Offer Back and retry on failure.
+
+Keep landmark coordinates out of requests. The [local mock](../decisions/2026-12-25-luna-batch.md) includes the entered first name and exact questionnaire answers. Present one report for the selection. Keep profile editing accessible from the first card and the summary. Any saved answer change requires fresh permission and an updated report.
 
 Do not use facial geometry, body posture, perceived attractiveness or other physical characteristics to assign behavioural or personality judgments.
 
@@ -605,14 +621,15 @@ The questionnaire should feel like an interactive personality game rather than a
 
 ## 10.1 Structure
 
-Target approximately 8–12 questions, completed within 1–2 minutes.
+Show five steps in order. Ask about age, gender, attraction, relationship and photos. The uploader prompt is separate from the five progress segments.
+
+For extended questionnaire formats, target approximately 8–12 questions, completed within 1–2 minutes.
 
 Display one question per screen.
 
 Use a combination of:
 
 - Multiple-choice questions.
-- Scenario-based questions.
 - Illustrated answer selections.
 - Two-option decisions.
 - Selectable preference cards.
@@ -650,20 +667,12 @@ On mobile, make use of the full available width.
 
 ## 10.3 Question example
 
-Category:
+**Who is NAME into?**
 
-THE SCENARIO
-
-Question:
-
-**Your crush leaves you on read. What's your next move?**
-
-Answers:
-
-- Pretend I never cared.
-- Send something even funnier.
-- Consult the group chat.
-- Check my phone approximately 47 times.
+- Male
+- Female
+- Both
+- Other
 
 Each option should have its own subtle icon or expressive visual treatment.
 
@@ -691,7 +700,7 @@ Completed segments use brand red or the current section accent.
 
 The active segment may gently expand or pulse once when the question changes.
 
-Include explicit progress text, such as “Question 4 of 10.”
+Include explicit progress text, such as “Question 4 of 5.”
 
 Do not rely exclusively on colour.
 
@@ -710,6 +719,8 @@ When navigating backward, reverse the directional motion and restore the previou
 Transitions should communicate spatial continuity.
 
 ## 10.7 Progressive visual intensity
+
+Apply the final-question treatment to the photo step. For longer questionnaires, use the following progression.
 
 Questions 1–3:
 
@@ -731,7 +742,7 @@ The interface should visually build toward the Wrapped.
 
 ## 10.8 Questionnaire microcopy
 
-Use deadpan copy throughout onboarding. After relationship confirmation, show the chosen answer, a typing indicator and an incoming reply on a dedicated screen. Advance directly to the photo when the reply is empty.
+Use deadpan copy throughout onboarding. After relationship confirmation, show the chosen answer, a typing indicator and an incoming reply on a dedicated screen. When the reply is empty, proceed directly to the uploader prompt or, if already confirmed, the photo step.
 
 Occasionally introduce playful transitional lines:
 
@@ -787,6 +798,10 @@ The Wrapped begins when ready. Do not make the user sit through a fake loading s
 
 # 12. Wrapped Experience
 
+### Private player review
+
+The [standalone review](../decisions/2026-12-25-luna-workshop.md) is a local file outside the public app. Use a numbered synthetic photo gallery with visible source labels and a distinct cover for the moved-watch comparison. Preserve the actual player, citations, sound, keyboard control and replay. On a file URL offer PNG downloads and a return to the examples. Never copy a local file path as a site link.
+
 The Wrapped is the centrepiece of TheRedFlag.
 
 It must feel like a deliberately choreographed, personalized animated presentation, not a sequence of similarly formatted slides.
@@ -821,7 +836,11 @@ Provide:
 
 Use manual advancement for the live [ten-card sequence](../features/wrapped/CONTEXT.md). Hold the background to pause a reveal. Reduced motion shows the result immediately after the required interaction.
 
-Do not advance while the user is interacting with sharing controls.
+Show numbered [source buttons](../decisions/2026-12-24-wrapped-photo-references.md) only on revealed result cards. Use 44px or larger tap targets and wrap onto additional rows. Share one row by the title for identical photo sets. When they differ, keep a full row by each piece of text. Pause on open, show the entire local image with its checked details, and return focus to the button when the dialog closes.
+
+Use the [reviewed subject position](../decisions/2026-12-26-consumer-stills.md) as the crop and zoom origin during playback. Keep right-edge selections inside the body of the puzzle piece and separate the summary thumbnails so one photo cannot cover the next. Preserve that position on replay and on the optional first-photo export. The review and numbered viewer always show the whole frame.
+
+Do not advance while the user is interacting with the photo viewer or sharing controls.
 
 ## 12.3 Composition principles
 
@@ -851,7 +870,11 @@ Welcome the user, establish anticipation and introduce their score.
 
 **Act II — Explore the personality**
 
-Reveal memorable questionnaire responses, comedic patterns, archetypes and scenarios.
+Reveal the alibi, archetype, location and partner.
+
+Use the [selected partner’s scene](../decisions/2026-12-24-candidate-scenes.md) for cards three and seven. Show the first-person reply in the chat bubble, followed by the read time and a deadpan reaction. Fade out the decorative portrait on reveal. Keep the existing map zoom with a generic building and pin. In portrait, shorten the map after the zoom. Reveal the venue, check-in time, alibi and payoff. Format both clocks with a.m. or p.m. Keep source buttons near the cited words. Group matching sets in reply then reaction order, or venue then alibi then payoff order. Keep both clocks free of source labels. Let the card scroll between fixed controls for longer text.
+
+Show one [cheater type and one partner](../decisions/2026-12-24-custom-roles.md) on cards six and eight respectively. Allow room for a 40-character title and a 90-character line with separate photo labels. Weak catalog matches have no labels. Use a puzzle piece for new partner titles and retain the existing symbols for catalog entries. In portrait, reclaim empty drag space around the joined puzzle after reveal. Keep the unused candidate out of the player, end screen and PNGs.
 
 **Act III — Deliver the payoff**
 
@@ -861,7 +884,9 @@ Introduce the final title, summarize the experience and generate a shareable car
 
 # 13. Wrapped Storyboard
 
-The live [ten-card sequence](../features/wrapped/CONTEXT.md) uses Gemini selections based on photo observations, local MediaPipe summaries and the quiz. The storyboard below is a design reference for future formats.
+Browser tests exercise the [ten-card sequence](../features/wrapped/CONTEXT.md) with a simulated report. Card five asks “How well does the alibi hold up?” Keep the purple artwork. A single tap or Next reveals Alibi Credibility and the corresponding line. Keep both readable with a 90-character line.
+
+The storyboard below is a design reference for future formats.
 
 ## Slide 01 — The Opening
 
@@ -1133,6 +1158,8 @@ Provide:
 - Replay Wrapped.
 - Start over.
 
+Show the short [share warning](../decisions/2026-12-25-mock-disclosure.md) after the name and photo toggles in both composers. Keep it visible when action feedback changes. Exclude it from the PNG.
+
 Let the user preview exactly what will be shared and exclude any personal information or photograph they do not wish to disclose.
 
 Do not automatically create public profiles or shareable pages containing private answers.
@@ -1175,7 +1202,6 @@ Develop reusable components rather than individually styling every page.
 - `QuestionnaireShell`
 - `QuestionScreen`
 - `AnswerCard`
-- `ScenarioQuestion`
 - `BinaryChoice`
 - `QuestionProgress`
 - `QuestionTransition`
@@ -1269,6 +1295,8 @@ Implementation guidelines:
 - Avoid unnecessary WebGL.
 - Pause off-screen animation loops.
 - Provide lightweight animation fallbacks.
+
+For [Wrapped playback](../features/wrapped/PERFORMANCE.md), fade the previous background on its own layer. Keep the palette of each card fixed. When another tap interrupts an entrance, move the new card as a unit, skip the outgoing copy and pause decorative motion until navigation settles. Use the lighter path for backward navigation and for returning to answers on compact screens (up to 600px wide or 510px high). Keep controls responsive during the change. Preserve first reveals and respect reduced motion throughout.
 
 The perceived responsiveness of the product is more important than adding additional visual effects.
 

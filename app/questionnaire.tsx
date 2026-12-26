@@ -5,13 +5,12 @@ import {
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
 import PhotoStep from "./PhotoStep";
-import { ageGroup, type QuizSummary } from "../lib/photo/context";
+import { ageMessage, parseSubjectAge, type QuizSummary } from "../lib/photo/context";
 import type { Story } from "./story";
 import Wrapped from "./wrapped";
-import { BirthdayFields, ZodiacReveal } from "./Zodiac";
-import { months, zodiacSign } from "../lib/zodiac";
+import { AgeGate } from "./AgeGate";
 
-const steps = ["age", "birthday", "gender", "attraction", "relationship", "photo", "profile", "wrapped"] as const;
+const steps = ["age", "gender", "attraction", "relationship", "photo", "profile", "wrapped"] as const;
 type Step = typeof steps[number];
 const questionCount = steps.indexOf("profile");
 
@@ -35,23 +34,22 @@ const relationships = [
 
 type Answers = {
   age: string;
-  month: number;
-  day: number;
+  uploaderAdult: boolean;
   gender: string;
   attraction: string;
   relationship: string;
-  report?: { story: Story; files: File[]; quiz: QuizSummary };
+  report?: { story?: Story; files: File[]; quiz: QuizSummary };
 };
 
 export const emptyAnswers: Answers = {
-  age: "", month: 0, day: 0, gender: "", attraction: "", relationship: "",
+  age: "", uploaderAdult: false, gender: "", attraction: "", relationship: "",
 };
 
 type Props = {
   name: string;
   answers: Answers;
   setAnswers: (answers: Answers) => void;
-  onExit: (clear: boolean) => void;
+  onExit: (clear: boolean, restricted?: boolean) => void;
   soundButton: ReactNode;
   onSound?: (frequency: number) => void;
 };
@@ -59,15 +57,20 @@ type Props = {
 export default function Questionnaire({ name, answers, setAnswers, onExit, soundButton, onSound }: Props) {
   const [responding, setResponding] = useState(false);
   const [requestedStep, setStep] = useState<Step>("age");
-  const { report } = answers;
-  const step = !report && (requestedStep === "profile" || requestedStep === "wrapped") ? "photo" : requestedStep;
+  const [invalidAge, setInvalidAge] = useState(false);
+  const { report, age, gender, attraction, relationship, uploaderAdult } = answers;
+  const subjectAge = parseSubjectAge(age);
+  const destination = (requestedStep === "profile" && !report) || (requestedStep === "wrapped" && !report?.story)
+    ? "photo" : requestedStep;
+  const showGate = destination === "photo" && !uploaderAdult && subjectAge !== null;
+  // Never mount the picker or request a session behind the dialog.
+  const step = subjectAge === null ? "age" : showGate ? "relationship" : destination;
   const index = steps.indexOf(step);
   const [backwards, setBackwards] = useState(false);
   const [editing, setEditing] = useState<Answers>();
   const heading = useRef<HTMLHeadingElement>(null);
   const reopen = useRef<HTMLButtonElement>(null);
   const restorePlayerFocus = useRef(false);
-  const { age, month, day, gender, attraction, relationship } = answers;
   const self = relationship === "Self";
   const subject = self ? "you" : name;
   const possessive = self ? "your" : name + "’s";
@@ -75,11 +78,12 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
   const choiceField = step === "gender" || step === "attraction" || step === "relationship" ? step : null;
   const options = step === "relationship" ? relationships : step === "attraction" ? attractions : genders;
   const choice = choiceField && answers[choiceField];
-  const sign = zodiacSign(month, day);
-  const quiz = { ageGroup: ageGroup(Number(age)), sign, gender, attraction, relationship };
-  const needsUpdate = report && (Object.keys(quiz) as (keyof QuizSummary)[]).some(key => quiz[key] !== report.quiz[key]);
+  const quiz: QuizSummary | null = subjectAge === null ? null : { name, age: subjectAge, gender, attraction, relationship };
+  const needsUpdate = report && (!report.story || !quiz ||
+    (Object.keys(quiz) as (keyof QuizSummary)[]).some(key => quiz[key] !== report.quiz[key]));
 
   useEffect(() => {
+    if (showGate) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     if (step === "profile" && restorePlayerFocus.current) {
       restorePlayerFocus.current = false;
@@ -88,9 +92,10 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     }
     const target = step === "age" ? document.getElementById("age") : heading.current;
     target?.focus({ preventScroll: true });
-  }, [step, responding]);
+  }, [step, responding, showGate]);
 
   function move(next: Step) {
+    setInvalidAge(false);
     const destination = steps.indexOf(next);
     setBackwards(destination < index);
     setStep(next);
@@ -105,7 +110,6 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
 
   const questions = {
     age: self ? <>How old are <em>you?</em></> : <>How old is <em>{name}?</em></>,
-    birthday: <>When is <em>{possessive}</em> birthday?</>,
     gender: <>What is <em>{possessive}</em> gender?</>,
     attraction: <>Who {self ? "are" : "is"} <em>{subject}</em> into?</>,
     relationship: <>Who is <em>{name}?</em></>,
@@ -114,16 +118,15 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
 
   const summary = [
     ["age", "Age", Number(age)],
-    ["birthday", "Birthday", sign && months[month - 1].name + " " + day + " · " + sign],
     ["gender", "Gender", gender],
     ["attraction", "Attracted to", attraction],
     ["relationship", "Relationship", self ? "You" : relationship],
     ["photo", "Photo edition", !report ? "Required" : report.files.length === 1 ? "1 photo" : `${report.files.length} photos`],
   ] as const;
 
-  if (step === "wrapped") return report && (
+  if (step === "wrapped") return report?.story && (
     <Wrapped name={name} self={self} story={report.story}
-      profile={{ age, birthday: `${months[month - 1].name} ${day} · ${sign}`, gender, into: attraction, relationship, photos: report.files }}
+      profile={{ age, gender, into: attraction, relationship, photos: report.files }}
       onClose={() => { restorePlayerFocus.current = true; move("profile"); }}
       onRestart={() => onExit(true)} soundButton={soundButton} onSound={onSound} />
   );
@@ -143,12 +146,15 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           <button type="button" className="circle" aria-label="Exit and clear answers" title="Exit and clear answers" onClick={() => onExit(true)}><X /></button>
         </div>
       </header>
-      {responding && step === "birthday" ? (
-        <ZodiacReveal month={month} day={day} subject={self ? "You" : name} onNext={advance} />
-      ) : responding && reply ? (
+      {showGate && (
+        <AgeGate restricted={false} onBack={() => move("relationship")}
+          onAccept={() => setAnswers({ ...answers, uploaderAdult: true })}
+          onDecline={() => onExit(true, true)} />
+      )}
+      {responding && reply ? (
         <Reaction reply={reply} answer={self ? "I am " + name : relationship} onNext={advance} />
-      ) : step === "photo" ? (
-        <PhotoStep onSound={onSound} quiz={quiz} initialFiles={report?.files}
+      ) : step === "photo" ? uploaderAdult && quiz && (
+        <PhotoStep step={index + 1} uploaderAdult={uploaderAdult} onSound={onSound} quiz={quiz} initialFiles={report?.files}
           onBack={() => {
             move(editing ? "profile" : "relationship");
             setEditing(undefined);
@@ -164,7 +170,16 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           <form className="panel" onSubmit={(event) => {
             event.preventDefault();
             if (step === "profile") return;
-            if (step === "birthday" || (step === "relationship" && reply)) {
+            if (step === "age" && subjectAge === null) {
+              setInvalidAge(true);
+              return;
+            }
+            if (editing && report && ((step === "age" && editing.age !== age) ||
+                (choiceField && editing[choiceField] !== answers[choiceField]))) {
+              // Returning to a previous answer must not revive a retired story.
+              setAnswers({ ...answers, report: { files: report.files, quiz: report.quiz } });
+            }
+            if (step === "relationship" && reply) {
               setResponding(true);
               onSound?.(310);
               return;
@@ -173,17 +188,25 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           }}>
             <h1 ref={heading} id="question" tabIndex={-1}>{questions[step]}</h1>
             {step === "age" && (
-              <label className="age">
-                <input id="age" value={age} required type="text" inputMode="numeric" enterKeyHint="next"
-                  pattern="0*[1-9][0-9]*" title="Enter an age in whole years above zero"
-                  maxLength={3} aria-labelledby="question" placeholder="Age" autoComplete="off"
-                  onChange={(event) => setAnswers({ ...answers, age: event.target.value })} />
-                years old
-              </label>
-            )}
-            {step === "birthday" && (
-              <BirthdayFields month={month} day={day}
-                onChange={(month, day) => setAnswers({ ...answers, month, day })} />
+              <>
+                <label className="age">
+                  <input id="age" value={age} ref={input => input?.setCustomValidity(subjectAge === null ? ageMessage : "")}
+                    required type="text" inputMode="numeric" enterKeyHint="next"
+                    title={ageMessage} aria-labelledby="question" placeholder="Age" autoComplete="off"
+                    aria-invalid={invalidAge} aria-describedby={invalidAge ? "age-error" : undefined}
+                    onInvalid={event => {
+                      event.preventDefault();
+                      event.currentTarget.focus();
+                      setInvalidAge(true);
+                    }}
+                    onChange={event => {
+                      setInvalidAge(false);
+                      setAnswers({ ...answers, age: event.currentTarget.value });
+                    }} />
+                  years old
+                </label>
+                {invalidAge && <p role="alert" id="age-error">{ageMessage}</p>}
+              </>
             )}
             {choiceField && (
               <div className="options" data-field={choiceField} role="radiogroup" aria-labelledby="question">
@@ -226,8 +249,8 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
             )}
             {step !== "profile" && (
               <button type="submit" className="pill next"
-                disabled={choiceField ? !choice : step === "age" ? !age : !sign}>
-                {editing && step !== "relationship" && step !== "birthday" ? "Save" : "Continue"} <ArrowRight size={20} />
+                disabled={choiceField !== null && !choice}>
+                {editing && step !== "relationship" ? "Save" : "Continue"} <ArrowRight size={20} />
               </button>
             )}
             {step !== "profile" && (
