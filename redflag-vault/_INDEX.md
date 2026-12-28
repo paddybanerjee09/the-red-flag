@@ -47,7 +47,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [decisions/2026-12-24-wrapped-photo-references.md](decisions/2026-12-24-wrapped-photo-references.md) | Checked photo references and paused local viewer | accepted | feature playback reports testing |
 | [decisions/2026-12-24-custom-roles.md](decisions/2026-12-24-custom-roles.md) | Contextual role writing, checked sources and local partner selection | accepted | feature reports playback privacy testing |
 | [decisions/2026-12-24-candidate-scenes.md](decisions/2026-12-24-candidate-scenes.md) | Version 2 replies, venues, clocks and candidate-specific sources | accepted | feature reports playback privacy testing |
-| [decisions/2026-12-25-luna-writing-prompt.md](decisions/2026-12-25-luna-writing-prompt.md) | Approved Luna writing instructions for the local report mock | accepted | feature reports writing testing |
+| [decisions/2026-12-25-luna-writing-prompt.md](decisions/2026-12-25-luna-writing-prompt.md) | Luna’s writing brief for the private launcher and offline rehearsal | accepted | feature reports writing testing |
 | [decisions/2026-12-25-photo-context.md](decisions/2026-12-25-photo-context.md) | Checked tight crops, spatial relationships and repeated arrangements | accepted | feature reports privacy testing |
 | [decisions/2026-12-25-luna-batch.md](decisions/2026-12-25-luna-batch.md) | Single mock request, exact quiz, custom objects and candidate count | accepted | feature reports privacy testing |
 | [decisions/2026-12-25-mock-disclosure.md](decisions/2026-12-25-mock-disclosure.md) | Mock permission, processing details and share warning | accepted | feature privacy sharing testing |

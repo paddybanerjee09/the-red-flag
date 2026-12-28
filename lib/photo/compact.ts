@@ -6,12 +6,25 @@ import { hasFields, type FrameSummary, type QuizSummary } from "./context.ts";
 import { photoLimit } from "./edition.ts";
 import { validateReply } from "./reply.ts";
 
+export const compactEffort = "medium";
+
 function object<T extends Record<string, unknown>>(properties: T) {
   return { type: "object", additionalProperties: false, required: Object.keys(properties), properties };
 }
 
 const integer = (minimum: number, maximum: number) => ({ type: "integer", minimum, maximum });
 const text = (maxLength = maxLineLength) => ({ type: "string", minLength: 1, maxLength });
+const sentence = { ...text(), pattern: "[.!?]$" };
+
+// The opener may contrast two frames. Later cards focus on a single moment.
+type SourceUse = "opener" | "required" | "optional";
+function photoSources(count: number, use: SourceUse) {
+  return {
+    type: "array", minItems: use === "optional" ? 0 : 1,
+    maxItems: use === "opener" ? Math.min(count, 2) : 1, items: integer(1, count),
+  };
+}
+
 const observation = object({
   context: { type: "string", enum: ["framing", "brightness"] },
   detail: { anyOf: [text(32), { type: "null" }] },
@@ -22,15 +35,25 @@ const observation = object({
 // positions, so the writer never has to reproduce a formatted observation label.
 export function compactSchema(quiz: QuizSummary, count: number) {
   if (!Number.isInteger(count) || count < 1 || count > photoLimit) throw new Error("Invalid photo count");
-  const sources = (minItems: number) => ({
-    type: "array", minItems, maxItems: count, items: integer(1, count),
+  const role = (description: string) => object({
+    photos: photoSources(count, "required"),
+    title: {
+      ...text(maxTitleLength),
+      description: "A familiar human type starting with The. Use ordinary words people actually say. No invented jobs or labels for props.",
+    },
+    line: { ...sentence, description },
   });
-  const role = object({ title: text(maxTitleLength), line: text(), photos: sources(1) });
-  const line = (min = 0, limit = maxLineLength) => object({ text: text(limit), photos: sources(min) });
+  const line = (description: string, use: SourceUse = "optional", limit?: number) => object({
+    photos: photoSources(count, use), text: { ...(limit ? text(limit) : sentence), description },
+  });
   const candidate = object({
-    role, reply: line(), reaction: line(), venue: line(0, maxVenueLength),
+    reply: line("Answer who was that?? Start with I or We. Say how you know them in a few casual words. No names. Let one word slip."),
+    reaction: line("Give a deadpan response to what the sender accidentally admitted. No quoting, grammar commentary or photos. Under twelve words."),
+    venue: line("A public place that fits the excuse and the photo. Avoid defaulting to cafés.", "optional", maxVenueLength),
     checkInMinute: integer(0, 1439), minutesUntilRead: integer(1, 120),
-    alibi: line(0, maxAlibiLength), payoff: line(1),
+    alibi: line("Their excuse as one simple phrase in three to six English words. No punctuation or names.", "optional", maxAlibiLength),
+    payoff: line("What would be perfectly normal on a date here but absurd on this errand? Show it happening.", "required"),
+    role: role("A fresh habit that makes this person a perfect match. Leave the venue behind. Never reuse the check-in joke."),
   });
   const pools = Object.keys(storyCatalog(quiz.attraction).partners);
   const partners = object({
@@ -41,8 +64,15 @@ export function compactSchema(quiz: QuizSummary, count: number) {
   return object({
     observations: { type: "array", minItems: count, maxItems: count, items: observation },
     report: object({
-      score, scoreLine: line(), caught: score, caughtLine: line(),
-      credibility: score, credibilityLine: line(), type: role, partners,
+      // Write the scene before judging its plausibility.
+      score, scoreLine: line("The biggest gap between looking casual and the effort it took. One concrete detail, then a punchline.", "opener"),
+      partners,
+      caught: score, caughtLine: line("Use a different picture if available. One small, embarrassing way the secret would get out."),
+      credibility: score,
+      credibilityLine: line(pools.length === 2
+        ? "The viewer sees ONE excuse only. Make the same dry joke work for either. Never mention options, alternatives, both or two excuses."
+        : "One dry joke about the excuse itself. No score explanation. No props."),
+      type: role("Show a familiar dating habit taken too far. The photo is the inspiration. Do not just describe the pose."),
     }),
   });
 }
@@ -63,6 +93,14 @@ function writing(raw: unknown) {
   if (typeof raw !== "string" || /[\p{Cc}\p{Cf}\p{Cs}]/u.test(raw)) invalid();
   return raw.replace(/[\u2028\u2029]/gu, " ").replace(/ {2,}/g, " ").trim()
     .replace(/^(?:"(.+)"|“(.+)”|'(.+)'|‘(.+)’)$/u, "$1$2$3$4").trim();
+}
+
+// A string that runs into a provider length cap can still be valid JSON.
+// Withhold unfinished prose rather than supplying the missing words.
+function prose(raw: unknown) {
+  const value = writing(raw);
+  if (!/[^\s.,;:!?…–—-][.!?]$/u.test(value) || /\b(?:a|an|the|and|or|but)[.!?]$/iu.test(value)) invalid();
+  return value;
 }
 
 function clock(minute: number) {
@@ -103,19 +141,20 @@ export function expandCompact(value: unknown, quiz: QuizSummary, frames: FrameSu
   const report = checkFields(outer.report, schema.properties.report);
   const partners = checkFields(report.partners, schema.properties.report.properties.partners);
 
-  function sources(photos: unknown, required = false) {
-    if (!Array.isArray(photos) || photos.length > rows.length || (required && !photos.length)) invalid();
+  function sources(photos: unknown, use: SourceUse) {
+    const { minItems, maxItems } = photoSources(rows.length, use);
+    if (!Array.isArray(photos) || photos.length < minItems || photos.length > maxItems) invalid();
     return Array.from(new Set(photos), photo => {
       if (typeof photo !== "number" || !Number.isInteger(photo) || !rows[photo - 1]) invalid();
       return rows[photo - 1].cue;
     });
   }
 
-  function line(value: unknown, field: string) {
+  function line(value: unknown, field: string, use: SourceUse = "optional") {
     if (!hasFields(value, ["text", "photos"])) invalid();
     return {
-      text: writing(value.text),
-      refs: sources(value.photos, field === "sceneLine").map(cue => ({ ...cue, field })),
+      text: field === "venue" || field === "alibi" ? writing(value.text) : prose(value.text),
+      refs: sources(value.photos, use).map(cue => ({ ...cue, field })),
     };
   }
 
@@ -123,11 +162,11 @@ export function expandCompact(value: unknown, quiz: QuizSummary, frames: FrameSu
     if (!hasFields(value, ["title", "line", "photos"])) invalid();
     const title = writing(value.title);
     const existing = roleCatalog(slot).find(r => keyOf(r.title) === keyOf(title) || r.roleId === title);
-    const refs = sources(value.photos, true);
+    const refs = sources(value.photos, "required");
     return {
       roleId: existing?.roleId ?? null, customTitle: existing ? null : title,
-      customLine: writing(value.line), titleCueRefs: refs, lineCueRefs: refs,
-      match: new Set(refs.map(ref => ref.detail)).size > 1 ? "paired" : "clear", fallbackReason: null,
+      customLine: prose(value.line), titleCueRefs: refs, lineCueRefs: refs,
+      match: "clear", fallbackReason: null,
     };
   }
 
@@ -141,7 +180,7 @@ export function expandCompact(value: unknown, quiz: QuizSummary, frames: FrameSu
     const reaction = line(v.reaction, "reactionLine");
     const venue = line(v.venue, "venue");
     const alibi = line(v.alibi, "alibi");
-    const payoff = line(v.payoff, "sceneLine");
+    const payoff = line(v.payoff, "sceneLine", "required");
     return {
       role: role(v.role, pool),
       excuse: { firstPersonText: reply.text, reactionLine: reaction.text, readTime: clock(start + delay) },
@@ -150,7 +189,7 @@ export function expandCompact(value: unknown, quiz: QuizSummary, frames: FrameSu
     };
   }
 
-  const score = line(report.scoreLine, "scoreLine");
+  const score = line(report.scoreLine, "scoreLine", "opener");
   const caught = line(report.caughtLine, "caughtLine");
   const credibility = line(report.credibilityLine, "credibilityLine");
   return validateReply({

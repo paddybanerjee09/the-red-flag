@@ -33,6 +33,7 @@ try {
       let cited = false;
       for (const card of ["intro", "score", "excuse", "caught", "credibility", "type", "spot", "partner", "summary"]) {
         await page.locator('[data-slide="' + card + '"]').waitFor();
+        if (card === "score") assert.match(await slide.locator(".stage > .card .prompt").textContent(), /^How ambitious is .+ plan\?$/);
         if (await slide.getAttribute("data-shown") === "false") await step();
         await page.locator('[data-slide="' + card + '"][data-shown="true"]').waitFor();
         if (!cited && await page.locator(".photo-labels button").count()) {

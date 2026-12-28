@@ -17,6 +17,13 @@ test("the private schema and player agree for every requested pool and batch len
       const { male, female } = data.report.partners;
       const partners = attraction === "Male" ? { male } : attraction === "Female" ? { female } : data.report.partners;
       const schema = compactSchema(answers, count);
+      const shared = attraction === "Both" || attraction === "Other";
+      assert.deepEqual(schema.properties.report.properties.scoreLine.required, ["photos", "text"]);
+      const opener = schema.properties.report.properties.scoreLine.properties.text;
+      assert.ok("pattern" in opener);
+      assert.equal(opener.pattern, "[.!?]$");
+      assert.equal(compactInstructions(attraction).includes("ONE shared premise"), shared);
+      assert.equal(schema.properties.report.properties.credibilityLine.properties.text.description.includes("ONE excuse only"), shared);
       assert.deepEqual(schema.properties.report.properties.partners.required.sort(), Object.keys(partners).sort());
       assert.equal(schema.properties.report.properties.scoreLine.properties.photos.items.maximum, count);
       const result = expandCompact({ ...data, report: { ...data.report, partners } }, answers, frames);
@@ -40,17 +47,68 @@ test("optional labels are filtered independently while source numbers follow the
     { detail: "Alex", context: "framing", confidence: 0.85 },
     { detail: null, context: "framing", confidence: 0 },
   ];
-  data.report.scoreLine.photos = [2, 1, 1, 3, 4];
+  data.report.scoreLine.photos = [2, 1];
+  data.report.caughtLine.photos = [3];
+  data.report.credibilityLine.photos = [4];
   data.report.partners.male.reply.text = "  “I was returning the umbrella.”  ";
   const checked = expandCompact(data, quiz, frames);
   assert.ok(!JSON.stringify(checked).includes("Alex"));
   const story = storyFromReply(checked, quiz, frames);
   assert.deepEqual(story.sources.score?.line, [
     { photo: 1, details: ["Wristwatch"] }, { photo: 2, details: ["High brightness"] },
-    { photo: 3, details: ["Blue umbrella"] }, { photo: 4, details: ["Landscape framing"] },
   ]);
+  assert.deepEqual(story.sources.caught?.line, [{ photo: 3, details: ["Blue umbrella"] }]);
+  assert.deepEqual(story.sources.credibility?.line, [{ photo: 4, details: ["Landscape framing"] }]);
   assert.deepEqual(story.sources.spot?.line, [{ photo: 5, details: ["Portrait framing"] }]);
   assert.equal(story.excuse.firstPersonText, "I was returning the umbrella.");
+});
+
+test("the opener needs a photo and a comparison stops at two frames", () => {
+  const fields = compactSchema(quiz, 3).properties.report.properties;
+  assert.equal(fields.scoreLine.properties.photos.minItems, 1);
+  assert.equal(fields.scoreLine.properties.photos.maxItems, 2);
+  assert.equal(fields.type.properties.photos.maxItems, 1);
+  const data = compactFixture(3);
+  const check = () => expandCompact(data, quiz, [frame, landscape, frame]);
+  data.report.type.photos = [1, 2];
+  assert.throws(check);
+  data.report.type.photos = [1];
+  data.report.scoreLine.photos = [];
+  assert.throws(check);
+  data.report.scoreLine.photos = [1, 2, 3];
+  assert.throws(check);
+  data.report.scoreLine.photos = [2, 2];
+  assert.equal(storyFromReply(check(), quiz, [frame, landscape, frame]).sources.score?.line.length, 1);
+  data.report.partners.female.payoff.photos = [1, 2, 3];
+  assert.throws(check);
+});
+
+test("longer private copy survives intact, but cut-off prose never reaches the player", () => {
+  const data = compactFixture();
+  const check = () => expandCompact(data, quiz, [frame]);
+  const full = "A".repeat(158) + "𐐀.";
+  assert.equal(Array.from(full).length, 160);
+  data.report.credibilityLine.text = full;
+  data.report.partners.male.alibi.text = "A".repeat(60);
+  const story = storyFromReply(check(), quiz, [frame]);
+  assert.equal(story.credibilityLine, full);
+  assert.equal(story.scene.alibi, "A".repeat(60));
+  const { male } = data.report.partners;
+  for (const field of [data.report.scoreLine, data.report.caughtLine, data.report.credibilityLine,
+    male.reply, male.reaction, male.payoff]) {
+    const original = field.text;
+    for (const bad of ["I only needed a", "I only needed a.", "I was just...", "I was just…", full.slice(0, -1) + "x."]) {
+      field.text = bad;
+      assert.throws(check);
+    }
+    field.text = original;
+  }
+  for (const role of [data.report.type, male.role]) {
+    const original = role.line;
+    role.line = "Always asks for the";
+    assert.throws(check);
+    role.line = original;
+  }
 });
 
 test("Unicode display wraps become spaces before the same server and browser checks", () => {
@@ -112,6 +170,7 @@ test("the writer receives only the chosen positions, and commentary cannot repla
   ] };
   const run = (output: unknown[]) => generateReport(async body => {
     assert.equal(body.instructions, compactInstructions(quiz.attraction));
+    assert.equal(body.reasoning.effort, "medium");
     assert.match(body.instructions, /Never switch to a larger or clearer face/);
     assert.match(body.instructions, /Exclude objects worn, held or used by anyone else/);
     assert.match(body.instructions, /Omit all gendered pronouns/);

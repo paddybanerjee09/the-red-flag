@@ -27,7 +27,7 @@ async function request(index = 0): Promise<Parameters<MockTransport>[0]> {
   assert.ok(header.type === "input_text");
   const { questionnaire, photoCount } = JSON.parse(header.text);
   return {
-    ...count, store: false, max_output_tokens: 8192, instructions: compactInstructions(questionnaire.attraction),
+    ...count, reasoning: { effort: "medium" }, store: false, max_output_tokens: 8192, instructions: compactInstructions(questionnaire.attraction),
     text: { format: { ...count.text.format, schema: compactSchema(questionnaire, photoCount) } },
   };
 }
@@ -91,7 +91,8 @@ test("invalid settings or a changed model, prompt, schema or image fail before t
   const body = await request();
   for (const override of [
     { model: "other" }, { instructions: "changed" }, { text: {} }, { tools: [{}] }, { tool_choice: "auto" },
-    { store: true }, { service_tier: "priority" }, { max_output_tokens: 8193 }, { reasoning: { effort: "high" } },
+    { store: true }, { service_tier: "priority" }, { max_output_tokens: 8193 },
+    { reasoning: { effort: "low" } }, { reasoning: { effort: "high" } },
   ]) {
     await assert.rejects(createPersonalLuna(key, offline).transport(Object.assign({}, body, override), signal), error);
   }

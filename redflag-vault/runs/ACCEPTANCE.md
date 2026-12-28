@@ -469,3 +469,11 @@ The production build and 16 story tests passed. All four synthetic reports compl
 ### 2026-12-28 · Long replies and exports
 
 Production Chrome passed all six viewport sizes in standard and reduced motion. The 390×844 reduced-motion fixture filled all eight 160-character prose fields, two 40-character titles, the 48-character venue and the 60-character alibi. The joined partner reveal fit without scrolling. The caption and citations remained reachable on the chat and map. All three PNG sizes kept text clear of the footer. Story summaries retained the full score line with and without a photo. Offline checks at 320×568 and 568×320 also reached the last line with maximum-length content.
+
+### 2026-12-28 · Private writing review
+
+The old prompt cut the first score off at 90 characters and repeated a visual joke. The revised brief and compact schema were evaluated with three to five photos per batch, covering all 20 consented inputs across completed reports. The last three- and five-photo runs displayed all seven reveals with a single requested candidate and with both candidate pools. Neither needed scrolling at 390×844. Each showed a complete opening, a readable check-in and a distinct final observation. Earlier drafts sometimes reused the same joke, mentioned an unselected premise or added an invented name. The final guidance addresses those failures. Visual relevance, natural dialogue and humour still require human judgment.
+
+Of 22 attempts including the baseline and intermediate experiments, 14 reached playback. Two connections failed during counting, three lost confirmation after dispatch, two high-effort reports ended incomplete and one reply failed validation. Unknown costs stayed debited. The local ledger increased by US$0.116072, including three US$0.02 reservations for unconfirmed usage. No automatic retries or budget resets. Only aggregate evidence belongs here.
+
+All 262 Node tests passed with a temporary directory outside Git. Type checking and lint passed. The offline Chrome player completed four synthetic reports in all three sizes, including the score question, citations, replay and downloads.
