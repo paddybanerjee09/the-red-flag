@@ -4,7 +4,7 @@ import { outputLimit } from "./budget.ts";
 import { featureNames } from "./calibration.ts";
 import { isPoint, type FrameSummary, type Point, type QuizSummary } from "./context.ts";
 import { compactInstructions, lunaReportInstructions } from "./luna-prompt.ts";
-import { compactSchema, expandCompact } from "./compact.ts";
+import { compactEffort, compactSchema, expandCompact } from "./compact.ts";
 import { ReportFailure } from "./report-failure.ts";
 import { replySchema, validateReply } from "./reply.ts";
 
@@ -35,7 +35,7 @@ function requestBody(quiz: QuizSummary, frames: FrameSummary[], images: Buffer[]
   });
   return {
     model: "gpt-6-luna", store: false, tools: [], tool_choice: "none",
-    reasoning: { effort: "low" }, max_output_tokens: outputLimit,
+    reasoning: { effort: compact ? compactEffort : "low" }, max_output_tokens: outputLimit,
     instructions: compact ? compactInstructions(quiz.attraction) : lunaReportInstructions(quiz.attraction),
     input: [{ role: "user", content }],
     text: { format: {

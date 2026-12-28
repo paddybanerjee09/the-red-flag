@@ -176,10 +176,3 @@ export function makeStory(
     partner: resolveRole(selected.role, pool, player),
   };
 }
-
-// Labels only. These categories have no generated result.
-export const premium = [
-  { id: "physiology", title: "Physiological tests" },
-  { id: "couple", title: "Couple prediction" },
-  { id: "apps", title: "Hinge extension" },
-];

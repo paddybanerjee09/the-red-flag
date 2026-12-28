@@ -29,7 +29,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [product/OVERVIEW.md](product/OVERVIEW.md) | Product intent and current scope | active | product onboarding |
 | [features/presets-and-player/CONTEXT.md](features/presets-and-player/CONTEXT.md) | Fictional presets and signal inspection | active | feature presets player |
 | [features/wrapped/CONTEXT.md](features/wrapped/CONTEXT.md) | Wrapped playback and accessibility | active | feature playback |
-| [features/wrapped/HANDOFF.md](features/wrapped/HANDOFF.md) | Ten cards, end screen and export handoff | active | feature wrapped handoff |
+| [features/wrapped/HANDOFF.md](features/wrapped/HANDOFF.md) | Nine cards, end screen and export handoff | active | feature wrapped handoff |
 | [features/wrapped/PERFORMANCE.md](features/wrapped/PERFORMANCE.md) | Playback timing, causes of dropped frames and reproduction steps | active | feature wrapped performance testing |
 | [features/photo-analysis/CONTEXT.md](features/photo-analysis/CONTEXT.md) | Adult declaration, review and per-photo recovery | active | feature uploads privacy |
 | [features/report-generation/CONTEXT.md](features/report-generation/CONTEXT.md) | Simulated photo analysis and report validation | active | feature reports validation |
@@ -47,7 +47,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [decisions/2026-12-24-wrapped-photo-references.md](decisions/2026-12-24-wrapped-photo-references.md) | Checked photo references and paused local viewer | accepted | feature playback reports testing |
 | [decisions/2026-12-24-custom-roles.md](decisions/2026-12-24-custom-roles.md) | Contextual role writing, checked sources and local partner selection | accepted | feature reports playback privacy testing |
 | [decisions/2026-12-24-candidate-scenes.md](decisions/2026-12-24-candidate-scenes.md) | Version 2 replies, venues, clocks and candidate-specific sources | accepted | feature reports playback privacy testing |
-| [decisions/2026-12-25-luna-writing-prompt.md](decisions/2026-12-25-luna-writing-prompt.md) | Approved Luna writing instructions for the local report mock | accepted | feature reports writing testing |
+| [decisions/2026-12-25-luna-writing-prompt.md](decisions/2026-12-25-luna-writing-prompt.md) | Luna’s writing brief for the private launcher and offline rehearsal | accepted | feature reports writing testing |
 | [decisions/2026-12-25-photo-context.md](decisions/2026-12-25-photo-context.md) | Checked tight crops, spatial relationships and repeated arrangements | accepted | feature reports privacy testing |
 | [decisions/2026-12-25-luna-batch.md](decisions/2026-12-25-luna-batch.md) | Single mock request, exact quiz, custom objects and candidate count | accepted | feature reports privacy testing |
 | [decisions/2026-12-25-mock-disclosure.md](decisions/2026-12-25-mock-disclosure.md) | Mock permission, processing details and share warning | accepted | feature privacy sharing testing |

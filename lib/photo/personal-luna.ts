@@ -6,7 +6,7 @@ import { modeledMicros, outputLimit } from "./budget.ts";
 import { hasFields, isQuizSummary } from "./context.ts";
 import { verifiedCost } from "./luna-adapter.ts";
 import { compactInstructions } from "./luna-prompt.ts";
-import { compactSchema } from "./compact.ts";
+import { compactEffort, compactSchema } from "./compact.ts";
 import { personalProviderMs } from "./edition.ts";
 import type { MockTransport } from "./report.ts";
 
@@ -49,7 +49,7 @@ function countBody(body: Parameters<MockTransport>[0]) {
   const { questionnaire, photoCount } = JSON.parse(first.text);
   if (!isQuizSummary(questionnaire) || !Number.isInteger(photoCount) || photoCount < 1 || photoCount > 5
     || content.length !== 1 + 2 * photoCount || model !== "gpt-6-luna" || outputLimit !== 8192
-    || !isDeepStrictEqual(tools, []) || tool_choice !== "none" || !isDeepStrictEqual(reasoning, { effort: "low" })
+    || !isDeepStrictEqual(tools, []) || tool_choice !== "none" || !isDeepStrictEqual(reasoning, { effort: compactEffort })
     || instructions !== compactInstructions(questionnaire.attraction)
     || !isDeepStrictEqual(text, { format: {
       name: "cheater_wrapped", type: "json_schema", strict: true, schema: compactSchema(questionnaire, photoCount),

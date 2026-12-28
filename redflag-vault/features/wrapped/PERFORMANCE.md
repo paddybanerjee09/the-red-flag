@@ -13,7 +13,7 @@ Repeated taps through an existing Wrapped produced visible pauses on desktop. Th
 
 ## Decision
 
-Keep the ten cards, reveals, sounds, controls, source photos and export quality. Reduce work in the time between a press and the next painted frame.
+Keep the nine cards, reveals, sounds, controls, source photos and export quality. Reduce work in the time between a press and the next painted frame.
 
 ### Where the time went
 

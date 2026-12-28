@@ -17,7 +17,7 @@ Ask about age, gender, attraction and relationship before the photo question. Ad
 
 ## Consequences
 
-In tests, open [ten full-screen cards](../features/wrapped/CONTEXT.md) directly after the report succeeds. The end screen offers all seven results, replay, profile editing and an optional PNG export with a local preview.
+In tests, open [nine full-screen cards](../features/wrapped/CONTEXT.md) directly after the report succeeds. The end screen offers all seven results, replay, profile editing and an optional PNG export with a local preview.
 
 ## Affected files
 

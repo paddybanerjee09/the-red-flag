@@ -3,7 +3,7 @@ import test from "node:test";
 import { clockText, sceneCopy } from "../app/scene.ts";
 import type { RolePick } from "../app/roles.ts";
 import type { ReportInput } from "../lib/photo/context.ts";
-import { makeStory, parsePicks, premium, storyCatalog, storySchema, type StoryPicks } from "../app/story.ts";
+import { makeStory, parsePicks, storyCatalog, storySchema, type StoryPicks } from "../app/story.ts";
 
 function weak(roleId: string): RolePick {
   return {
@@ -207,7 +207,7 @@ test("a new title and its description need independent support, even in a single
 });
 
 test("custom titles and captions enforce separate Unicode limits and plain text", () => {
-  const valid = { ...original, customTitle: "W".repeat(39) + "𐐀", customLine: "C".repeat(89) + "𐐀" };
+  const valid = { ...original, customTitle: "W".repeat(39) + "𐐀", customLine: "C".repeat(159) + "𐐀" };
   const create = (type: unknown) => makeStory({ ...picks, type }, "Other", "Both", photos);
   assert.deepEqual(create(valid).type, { title: valid.customTitle, line: valid.customLine });
   for (const field of ["customTitle", "customLine"] as const) {
@@ -271,10 +271,10 @@ test("malformed, incomplete and out-of-range picks never yield a story", () => {
 test("each response needs three distinct, bounded plain-text lines and no legacy fields", () => {
   const schema = storySchema("Both");
   for (const field of ["scoreLine", "caughtLine", "credibilityLine"] as const) {
-    assert.deepEqual(schema.properties[field], { type: "string", minLength: 1, maxLength: 90 });
+    assert.deepEqual(schema.properties[field], { type: "string", minLength: 1, maxLength: 160 });
     const sentence = "The hotel: a remarkably quiet witness.";
     assert.equal(parsePicks({ ...picks, [field]: sentence }, photos, "Both")[field], sentence);
-    const longest = "A".repeat(89) + "🥀";
+    const longest = "A".repeat(159) + "🥀";
     assert.equal(parsePicks({ ...picks, [field]: longest }, photos, "Both")[field], longest);
     for (const invalid of ["", "  ", "Extra ", "0", longest + ".", "a\nb", "a\rb", "a\tb",
       "A\u2028B", "A\u202eB", "<a>text</a>", "https://example.com", "www.example.org", "name@example.org",
@@ -357,8 +357,8 @@ test("venue and alibi must be distinct from all writing in either scene", () => 
 test("all five scene fields accept their Unicode limits and reject a single extra character", () => {
   const male = picks.partners.male;
   for (const [group, key, prefix, length] of [
-    ["excuse", "firstPersonText", "I was ", 90], ["excuse", "reactionLine", "Reaction ", 90],
-    ["scene", "venue", "Booth ", 48], ["scene", "alibi", "Returning ", 36], ["scene", "line", "Point ", 90],
+    ["excuse", "firstPersonText", "I was ", 160], ["excuse", "reactionLine", "Reaction ", 160],
+    ["scene", "venue", "Booth ", 48], ["scene", "alibi", "Returning ", 60], ["scene", "line", "Point ", 160],
   ] as const) {
     const write = (value: string) => parsePicks({ ...picks, partners: { ...picks.partners,
       male: { ...male, [group]: { ...male[group], [key]: value } } } }, photos, "Both");
@@ -366,12 +366,4 @@ test("all five scene fields accept their Unicode limits and reject a single extr
     assert.doesNotThrow(() => write(valid));
     assert.throws(() => write(valid + "X"));
   }
-});
-
-test("Premium lists three labels without promises or results", () => {
-  assert.deepEqual(premium, [
-    { id: "physiology", title: "Physiological tests" },
-    { id: "couple", title: "Couple prediction" },
-    { id: "apps", title: "Hinge extension" },
-  ]);
 });

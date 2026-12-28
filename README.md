@@ -1,6 +1,6 @@
 # The Red Flag
 
-Enter a first name, then answer five questions covering age, gender, attraction, relationship and photos. Adults can preview one to five photos in the browser. The regular Next.js site disables uploads and generation. A [separate personal launcher](#private-localhost-reports) supports repeated reports on this computer. The browser tests exercise the ten-card Cheater Wrapped with simulated services.
+Enter a first name, then answer five questions covering age, gender, attraction, relationship and photos. Adults can preview one to five photos in the browser. The regular Next.js site disables uploads and generation. A [separate personal launcher](#private-localhost-reports) supports repeated reports on this computer. The browser tests exercise the nine-card Cheater Wrapped with simulated services.
 
 ## Local setup
 
@@ -34,7 +34,7 @@ Run `npm run rehearse:luna -- "<existing folder outside Git>"` to generate a sel
 
 ## Play the synthetic reports
 
-Run `npm run rehearse:player -- "<existing private folder outside Git>"` and open the printed HTML file for ten-card playback with the handwritten examples. [Local playback instructions](redflag-vault/workflows/LOCAL_SETUP.md#standalone-wrapped-playback) also cover a separate Codex writing review using the same synthetic inputs. Generated pages and replies stay outside Git. A local file supports PNG downloads and has no public result URL.
+Run `npm run rehearse:player -- "<existing private folder outside Git>"` and open the printed HTML file for nine-card playback with the handwritten examples. [Local playback instructions](redflag-vault/workflows/LOCAL_SETUP.md#standalone-wrapped-playback) also cover a separate Codex writing review using the same synthetic inputs. Generated pages and replies stay outside Git. A local file supports PNG downloads and has no public result URL.
 
 ## Simulated Wrapped flow
 

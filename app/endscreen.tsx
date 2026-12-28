@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Download, Link2, LockKeyhole, Pencil, RotateCcw, Share2, X } from "lucide-react";
+import { Download, Link2, Pencil, RotateCcw, Share2, X } from "lucide-react";
 import { Wordmark } from "./artwork";
 import { Portrait } from "./portrait";
 import { drawShareCard, formats, resultRows, type Format } from "./sharecard";
-import { premium, type Story } from "./story";
+import type { Story } from "./story";
 
 type Props = {
   story: Story;
@@ -149,7 +149,6 @@ function ShareComposer({ story, name, photos, result }: ShareProps) {
 }
 
 export default function EndScreen({ story, name, self, profile, soundButton, onReplay, onClose, onRestart }: Props) {
-  const [locked, setLocked] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const possessive = self ? "Your" : name + "’s";
   const results = resultRows(story);
@@ -210,22 +209,6 @@ export default function EndScreen({ story, name, self, profile, soundButton, onR
               </li>
             ))}
           </ol>
-
-          <h2>Premium</h2>
-          <ul className="end-locked">
-            {premium.map((item) => (
-              <li key={item.id}>
-                <LockKeyhole aria-hidden="true" />
-                <strong>{item.title}</strong>
-                <span className="blurred" aria-hidden="true"><i /><i /><i /></span>
-                <span className="visually-hidden">Locked</span>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="pill ghost unlock" onClick={() => setLocked("Premium is coming soon.")}>
-            <LockKeyhole size={18} /> Unlock with Premium
-          </button>
-          <p className="share-note" role="status">{locked}</p>
 
           <h2>Profile</h2>
           <dl className="end-profile">

@@ -15,7 +15,6 @@ body:has(.wrapped)::after { content: none; }
 :is(.wrapped, .ghosts)[data-slide="type"] { --bg: #5d30c6; --beat: 500ms; }
 :is(.wrapped, .ghosts)[data-slide="spot"] { --bg: #56f5b2; --fg: #101612; --beat: 750ms; }
 :is(.wrapped, .ghosts)[data-slide="partner"] { --bg: #fff1d6; --fg: #171310; --beat: 250ms; }
-:is(.wrapped, .ghosts)[data-slide="premium"] { --bg: #530823; }
 :is(.wrapped, .ghosts)[data-slide="summary"] { --bg: #090909; --fg: #f8f5ef; }
 
 .stage {
@@ -326,6 +325,7 @@ dialog.photo-viewer {
   letter-spacing: -.045em;
   rotate: -3deg;
 }
+.received[data-long="true"] { font-size: clamp(1.2rem, 5.3cqmin, 2.5rem); line-height: 1.12; rotate: -1deg; }
 .reply-trigger { display: grid; gap: 20px; justify-self: start; font: 700 1rem var(--display); }
 .chat .typing { display: flex; align-items: center; gap: .14em; padding: .35em .65em; border-radius: 36px 36px 36px 5px; font-size: clamp(3rem, 10cqmin, 6rem); }
 .chat .typing i { width: .18em; height: .18em; background: var(--fg); border-radius: 50%; animation: typing-dot 1.15s infinite; }
@@ -441,25 +441,6 @@ dialog.photo-viewer {
 .diagram i:last-child { left: 83%; top: 68%; }
 .card-partner .title { font-size: min(12cqw, 8.6cqh); }
 
-/* Locked categories */
-.locked { display: grid; gap: 14px; width: min(100%, 650px); margin: 0; padding: 0; list-style: none; }
-.locked li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: clamp(14px, 3cqh, 36px) 18px;
-  border-block: 1px solid #ff479e88;
-  text-align: left;
-}
-.locked svg { flex: none; }
-.locked strong { font: 700 clamp(1.1rem, 4.2cqmin, 2.4rem)/1.1 var(--display); letter-spacing: -.035em; }
-.locked .blurred { position: absolute; inset: 20% 4%; z-index: -1; display: flex; gap: 14px; filter: blur(6px); opacity: .35; }
-.locked .blurred i { flex: 2; border-radius: 10px; background: #ff479e; }
-.locked .blurred i:first-child { flex: 5; }
-.locked .blurred i:last-child { flex: 1; }
-.locked-note { min-height: 1.3em; font-size: 1rem; font-weight: 600; }
-
 /* Summary */
 .poster { display: grid; gap: clamp(10px, 1.5cqh, 20px); width: min(100%, 590px); padding: clamp(16px, 3cqmin, 36px); border-radius: 18px; color: #090909; background: #fff1d6; text-align: left; }
 .poster-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -474,6 +455,21 @@ dialog.photo-viewer {
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .wrapped .pill { padding: 12px 20px; color: #090909; background: #e5fa45; }
 .wrapped .pill.ghost { color: var(--paper); background: transparent; box-shadow: inset 0 0 0 2px #fff4; }
+
+@container (orientation: portrait) and (width < 600px) {
+  .wrapped[data-shown="true"] :is(.card-excuse, .card-spot, .card-partner, .card-type) {
+    --space: 12px;
+    padding-block: 10px;
+  }
+  .wrapped[data-shown="true"] .card-hero { gap: 10px; }
+  .wrapped[data-shown="true"] .map-trigger { aspect-ratio: 4; }
+  .destination { padding: 10px 12px; }
+  .destination > strong { font-size: 7cqw; }
+  .pass dl { gap: 8px; margin-top: 8px; }
+  .pass dl > div:nth-child(3) { grid-column: 1 / -1; }
+  .wrapped[data-long-name="false"] .pass dl { grid-template-columns: 1fr 1fr 1fr; }
+  .wrapped[data-long-name="false"] .pass dl > div:last-child { grid-area: 1 / 3; }
+}
 
 /* Landscape */
 @container (orientation: landscape) {
@@ -504,7 +500,7 @@ dialog.photo-viewer {
   .wrapped[data-slide="score"] .figure, .wrapped[data-slide="type"] .figure { --fig: 50cqw 38cqh; --fig-s: .75; }
   .wrapped[data-slide="excuse"] .figure { --fig: -44cqw 36cqh; --fig-s: .75; }
   .wrapped[data-slide="credibility"] .figure, .wrapped[data-slide="spot"] .figure { --fig: -44cqw 38cqh; --fig-o: 1; --fig-s: .7; }
-  .wrapped[data-slide="caught"] .figure, .wrapped[data-slide="premium"] .figure { --fig: 46cqw -24cqh; --fig-s: .8; }
+  .wrapped[data-slide="caught"] .figure { --fig: 46cqw -24cqh; --fig-s: .8; }
 }
 @container (height < 510px) and (orientation: landscape) {
   .card { --space: 12px; padding-block: 10px; }
@@ -525,8 +521,6 @@ dialog.photo-viewer {
   .destination > strong { font-size: 1.5rem; }
   .pass dl { gap: 6px 10px; margin-top: 6px; }
   .pass dd { font-size: .85rem; }
-  .locked { gap: 6px; }
-  .locked li { padding: 9px 12px; }
 }
 @container (width < 370px) {
   .estimate button { padding-inline: .54em; }
@@ -601,7 +595,6 @@ dialog.photo-viewer {
 .wrapped[data-slide="type"] .scenery { --accent: #ff479e; --one: 46cqw -46cqh; --one-shape: 0 50% 50% 50%; --one-r: 45deg; --two: -42cqw 46cqh; --three: 52cqw 4cqh; --fig: 44cqw -33cqh; --fig-r: -6deg; --fig-shape: 999px; --fig-o: 1; --fig-s: .75; --marquee-y: 12%; --marquee-r: -10deg; }
 .wrapped[data-slide="spot"] .scenery { --accent: #405cff; --one: -52cqw 0; --two: 52cqw -52cqh; --two-s: .9; --three: -46cqw -56cqh; --fig: -48cqw 40cqh; --fig-r: 10deg; --fig-shape: 24px; --fig-o: 0; --fig-s: .6; --marquee-y: 84%; }
 .wrapped[data-slide="partner"] .scenery { --accent: #ff3b4e; --one: 52cqw 52cqh; --one-s: 1.1; --two: -52cqw -46cqh; --three: 46cqw -56cqh; --fig-o: 0; --fig-s: 1.6; }
-.wrapped[data-slide="premium"] .scenery { --accent: #ff479e; --one: 0 58cqh; --one-s: 1.3; --two: -52cqw -40cqh; --two-s: .8; --three: 56cqw -30cqh; --fig: 44cqw -36cqh; --fig-s: .7; --fig-o: 1; --marquee-y: 8%; }
 .wrapped[data-slide="summary"] .scenery { --accent: #cc0017; --one: -46cqw -46cqh; --two: 46cqw 46cqh; --three: 0 -66cqh; --three-s: .5; --fig-o: 0; --fig-s: .4; }
 
 /* The wash sits behind the scenery. Keep the exiting card in its original

@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Brain, Calculator, Car, Check, Code, Crown,
-  Dumbbell, Eye, Flag, Gem, GraduationCap, Guitar, Heart, Laptop, LockKeyhole,
+  Dumbbell, Eye, Flag, Gem, GraduationCap, Guitar, Heart, Laptop,
   Martini, MessageCircle, Music, Orbit, Palette, PawPrint, Piano, Puzzle,
   RotateCcw, Salad, ScrollText, Search, Share2, Sparkles, Star, Sun, X,
 } from "lucide-react";
@@ -11,7 +11,7 @@ import { PlaybackPortraits, Portrait } from "./portrait";
 import { PhotoLabels, PhotoViewer } from "./PhotoViewer";
 import type { PhotoSource } from "../lib/photo/references";
 import { sceneCopy } from "./scene";
-import { premium, type Story } from "./story";
+import type { Story } from "./story";
 
 type Props = {
   story: Story;
@@ -33,7 +33,6 @@ const cards = [
   { id: "type", label: "Cheater Type" },
   { id: "spot", label: "Cheat Where" },
   { id: "partner", label: "Cheating With" },
-  { id: "premium", label: "Premium" },
   { id: "summary", label: "Summary" },
 ] as const;
 type Card = typeof cards[number]["id"];
@@ -264,7 +263,6 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
   const [building, setBuilding] = useState(false);
   const [paused, setPaused] = useState(false);
   const [guesses, setGuesses] = useState<Partial<Record<Card, number>>>({});
-  const [locked, setLocked] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const slide = useRef<HTMLElement>(null);
   const exitLayer = useRef<HTMLDivElement>(null);
@@ -272,7 +270,7 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
   const held = useRef(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const { id, label } = cards[index];
-  const result = id !== "intro" && id !== "premium" && id !== "summary";
+  const result = id !== "intro" && id !== "summary";
   const shown = !result || revealed.includes(id);
   const phase: Phase = shown ? "revealed" : building ? "building" : "hidden";
   const possessive = self ? "Your" : name + "’s";
@@ -285,7 +283,6 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
     setEnded(false);
     setRevealed([]);
     setGuesses({});
-    setLocked(false);
     flow(exitLayer.current, slide.current, id, true, false);
     setIndex(0);
   }
@@ -410,14 +407,13 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
   }
 
   const questions: Record<Exclude<Card, "intro">, string> = {
-    score: `How likely ${is} to cheat?`,
+    score: `How ambitious is ${self ? "your" : possessive} plan?`,
     excuse: `What’s ${self ? "your" : possessive} go-to excuse?`,
     caught: `How likely ${is} to get caught?`,
     credibility: "How well does the alibi hold up?",
     type: `What kind of cheater ${is}?`,
     spot: "Where does it happen?",
     partner: `Who ${is} cheating with?`,
-    premium: "The full picture.",
     summary: "That’s a wrap.",
   };
   const copy = sceneCopy(story);
@@ -437,7 +433,7 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
       case "excuse": return <div className="chat">
         <p className="bubble sent">who was that??</p>
         {shown ? <>
-          <p className="bubble received">{copy.reply}</p>
+          <p className="bubble received" data-long={copy.reply.length > 72}>{copy.reply}</p>
           <p className="receipt">{copy.receipt}</p>
         </> : <button className="reply-trigger" type="button" onClick={reveal}>
           <span className="typing" aria-hidden="true">?<i /><i /><i /></span>
@@ -474,18 +470,6 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
         </div> : <p className="instruction">{building ? "Locating destination…" : "Tap to zoom in"}</p>}
       </div>;
       case "partner": return <PartnerPuzzle photo={photos[0]} title={story.partner.title} phase={phase} connect={reveal} />;
-      case "premium": return <>
-        <ul className="locked">
-          {premium.map(item => <li key={item.id}>
-            <span className="blurred" aria-hidden="true"><i /><i /><i /></span>
-            <LockKeyhole aria-hidden="true" /><strong>{item.title}</strong><span className="visually-hidden">Locked</span>
-          </li>)}
-        </ul>
-        <button type="button" className="pill" onClick={() => setLocked(true)}>
-          <LockKeyhole size={18} /> Unlock with Premium
-        </button>
-        <p className="locked-note" role="status">{locked && "Premium is coming soon."}</p>
-      </>;
       case "summary": return <Summary photos={photos} story={story} possessive={possessive} />;
     }
   }
@@ -497,7 +481,7 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
         <div className="ghosts" ref={exitLayer} aria-hidden="true" />
         <Scenery card={id} word={label.toUpperCase()} photo={photos[0]} />
         <header className="story-bar">
-          <span className="position">{String(index + 1).padStart(2, "0")} / {cards.length}</span>
+          <span className="position">{String(index + 1).padStart(2, "0")} / {String(cards.length).padStart(2, "0")}</span>
           <div className="segments" role="progressbar" aria-label="Story progress"
             aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={index + 1}
             aria-valuetext={`${index + 1} of ${cards.length}: ${label}`}>

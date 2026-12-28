@@ -3,7 +3,7 @@ import { hasFields } from "../lib/photo/context.ts";
 import { cueSchema, parseCueRefs, type CueRef, type PhotoReference } from "../lib/photo/references.ts";
 
 export const maxTitleLength = 40;
-export const maxLineLength = 90;
+export const maxLineLength = 160;
 export type PartnerPool = "male" | "female";
 type Slot = "type" | PartnerPool;
 type CatalogRole = { roleId: string; title: string; line: string };
