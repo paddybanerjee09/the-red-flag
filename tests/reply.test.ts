@@ -143,12 +143,12 @@ test("an unused scene still needs a valid clock and a read receipt one to 120 mi
 test("invalid scene writing in the unused candidate withholds the report without substitution", () => {
   const { scene, excuse } = picks.partners.female;
   expectUnavailableReports([
-    ...["The book was late.", "I went with him.", '"I was reading."', "I " + "a".repeat(89)]
+    ...["The book was late.", "I went with him.", '"I was reading."', "I " + "a".repeat(159)]
       .map(firstPersonText => femaleReply({ excuse: { ...excuse, firstPersonText } })),
-    femaleReply({ excuse: { ...excuse, reactionLine: "A".repeat(91) } }),
+    femaleReply({ excuse: { ...excuse, reactionLine: "A".repeat(161) } }),
     femaleReply({ scene: { ...scene, venue: "A".repeat(49) } }),
-    femaleReply({ scene: { ...scene, alibi: "A".repeat(37) } }),
-    femaleReply({ scene: { ...scene, line: "A".repeat(91) } }),
+    femaleReply({ scene: { ...scene, alibi: "A".repeat(61) } }),
+    femaleReply({ scene: { ...scene, line: "A".repeat(161) } }),
     femaleReply({ scene: { ...scene, line: excuse.reactionLine } }),
     femaleReply({ scene: { ...scene, line: "See https://example.test" } }),
   ]);
@@ -180,7 +180,7 @@ test("invalid generated lines cannot be replaced by stock copy or retried", () =
     { ...picks, caughtLine: null },
     { ...picks, credibilityLine: 10 },
     { ...picks, scoreLine: "7" },
-    { ...picks, caughtLine: "A".repeat(91) },
+    { ...picks, caughtLine: "A".repeat(161) },
     { ...picks, credibilityLine: "See https://example.test" },
     { ...picks, scoreLine: "<b>Book</b>" },
     { ...picks, caughtLine: "First\nSecond" },

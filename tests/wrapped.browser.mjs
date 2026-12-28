@@ -1536,7 +1536,7 @@ async function checkShareWarning(root) {
   }
 }
 
-async function checkSpotlight(page, id, expected, maxScene, screenshot) {
+async function checkSpotlight(page, id, expected, allFormats, screenshot) {
   const { label, value, line } = expected.results[id];
   await page.locator(".story-share").click();
   const dialog = page.getByRole("dialog");
@@ -1556,11 +1556,11 @@ async function checkSpotlight(page, id, expected, maxScene, screenshot) {
     assert.ok(!painted.includes(shareWarning));
     checkUnusedPartner(painted, expected);
     assert.ok(painted.includes(label.toUpperCase() + " " + line + " " + value.toUpperCase()), painted);
-    if (id === "excuse" || id === "spot") assert.deepEqual(clipped, [], "Scene text outside the PNG");
+    assert.deepEqual(clipped, [], `${label} text outside the PNG or overlapping the footer`);
   };
   await verify(1920);
   if (id === "score") await screenshot("share-warning");
-  if (maxScene) {
+  if (allFormats) {
     await dialog.getByRole("checkbox", { name: "Show photo" }).check();
     await verify(1920);
     for (const [format, height] of [["Portrait", 1350], ["Square", 1080]]) {
@@ -1578,20 +1578,26 @@ async function playback(page, reduced, screenshot, expected) {
   await page.evaluate(() => {
     const fillText = CanvasRenderingContext2D.prototype.fillText;
     let latest;
+    let footerTop;
     CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
       if (this.canvas.width === 1080) {
         if (latest !== this.canvas) {
           window.exportText = [];
           window.clippedText = [];
           latest = this.canvas;
+          footerTop = this.canvas.height;
         }
         window.exportText.push(text);
         const [x, y, maxWidth = Infinity] = args;
         const metrics = this.measureText(text);
         const width = Math.min(metrics.width, maxWidth);
         const left = x - (this.textAlign === "center" ? width / 2 : this.textAlign === "right" ? width : 0);
-        if (left < 0 || left + width > this.canvas.width || y - metrics.actualBoundingBoxAscent < 0 ||
-            y + metrics.actualBoundingBoxDescent > this.canvas.height) window.clippedText.push(text);
+        const top = y - metrics.actualBoundingBoxAscent;
+        const bottom = y + metrics.actualBoundingBoxDescent;
+        if (left < 0 || left + width > this.canvas.width || top < 0 || bottom > this.canvas.height ||
+            (this.textAlign !== "right" && bottom > footerTop)) window.clippedText.push(text);
+        // The footer is painted before the results. Only the right-aligned site shares its row.
+        if (text === "DON’T GET YOUR HOPES UP.") footerTop = top;
       }
       return fillText.call(this, text, ...args);
     };
@@ -1692,7 +1698,7 @@ async function playback(page, reduced, screenshot, expected) {
           return card.scrollTop === 0 && prompt.top >= bounds.top && prompt.bottom <= piece.top &&
             piece.bottom <= title.top && line.bottom <= bounds.bottom;
         });
-        assert.ok(visible, "The full 40-character title and 90-character line should fit the phone on reveal");
+        assert.ok(visible, "The full 40-character title and 160-character line should fit the phone on reveal");
       }
       const maxScene = (id === "excuse" || id === "spot") && width === 390 && reduced;
       if (maxScene) {
@@ -1730,7 +1736,7 @@ async function playback(page, reduced, screenshot, expected) {
       }
       await checkReferences(page, slide(id), id, screenshot, expected.partnerPhoto);
       if (id === "score" && !reduced) await page.getByText(/Outside range/).waitFor();
-      await checkSpotlight(page, id, expected, maxScene, screenshot);
+      await checkSpotlight(page, id, expected, width === 390 && reduced, screenshot);
       assert.ok(await slide(id).isVisible());
       if (id === "excuse" || id === "partner" || id === "type") {
         if (id === "excuse") await page.mouse.click(4, Math.round(height / 2));
@@ -1776,6 +1782,14 @@ async function conclusion(page, name, expected) {
   assert.ok((await image.getAttribute("alt")).includes(name));
   const digest = () => image.evaluate(async el => window.digest(await (await fetch(el.src)).blob()));
   const share = () => button(page, "Share").click();
+  const checkSummary = async label => {
+    const { painted, clipped } = await page.evaluate(() => ({
+      painted: window.exportText.join(" "), clipped: window.clippedText,
+    }));
+    assert.deepEqual(clipped, [], `${label} summary outside the PNG or overlapping the footer`);
+    if (label === "Story") assert.ok(painted.includes(expected.results.score.line), "Missing Story score line");
+    return painted;
+  };
   for (const [label, height] of [["Story", 1920], ["Portrait", 1350], ["Square", 1080]]) {
     await page.getByRole("radio", { name: new RegExp("^" + label) }).check();
     const size = await image.evaluate(async el => {
@@ -1783,7 +1797,7 @@ async function conclusion(page, name, expected) {
       return [el.naturalWidth, el.naturalHeight];
     });
     assert.deepEqual(size, [1080, height]);
-    const painted = await page.evaluate(() => window.exportText.join(" "));
+    const painted = await checkSummary(label);
     assert.doesNotMatch(painted, /Photo [1-5]|Mirror selfie|Two or more phones|Square framing/i);
     assert.ok(!painted.includes(shareWarning));
     assert.ok(painted.includes("CHEATER SCORE 73 /100 GETTING CAUGHT 82 %"), painted);
@@ -1804,6 +1818,7 @@ async function conclusion(page, name, expected) {
     if (label === "Story") {
       await showPhoto.check();
       const withPhoto = await digest();
+      await checkSummary(label);
       assert.notDeepEqual(withPhoto, preview);
       await showName.uncheck();
       assert.notDeepEqual(await digest(), withPhoto);
@@ -1901,26 +1916,38 @@ async function run(browser, width, height, reducedMotion) {
       : width === 844 && reduced ? "Male" : width === 1440 && !reduced ? "Other" : "Both";
     const picks = { ...linkedPicks };
     if (width === 390 && reduced) {
-      picks.credibilityLine += " " + picks.caughtLine;
+      picks.scoreLine = "The mirror received a written request to keep the evening confidential. It chose to omit the address and supplied a second view of everything else at no charge.";
+      picks.caughtLine = "Both phones went silent at the start of dinner. When the waiter asked which anniversary they were celebrating, two different dates lit up on the mahogany table.";
+      picks.credibilityLine = "The second phone was listed as a spare in case the first one died. Both batteries were full. The spare had already sent a message confirming the first one died.";
+      picks.type = {
+        ...picks.type,
+        customTitle: "The Curator of Two Independent Calendars",
+        customLine: "The mirror shows exactly what fits inside the square. The rest of the evening is now available by appointment, provided these two calendars can agree on a date.",
+      };
       const { male } = picks.partners;
       const role = {
         ...male.role,
         customTitle: "The Director of Secondary Communications",
-        customLine: "Both phones fit in the square. His explanation requires an annex, a diagram and a witness.",
+        customLine: "He takes both phones to dinner and leaves just enough room in the square for the itemized receipt. When asked who paid, he requests one copy for each household.",
       };
       const excuse = {
         ...male.excuse,
-        firstPersonText: "I was holding his spare phone as he called mine to see which one of us would answer first.",
-        reactionLine: "The mirror has submitted another account of the handover. It reverses the order of events.",
+        firstPersonText: "I was holding his spare phone when he called mine to see which one still worked. I saved his number under the dentist because I had to remember the appointment.",
+        reactionLine: "The mirror watched the entire handover. The phone changed hands twice and returned to its original owner with a new dentist and an appointment on Tuesday night.",
       };
       const scene = {
         ...male.scene,
         venue: "The after-hours desk for unclaimed mobile phones",
-        alibi: "Checking the mirror for small cracks",
-        line: "The mirror puts both phones in the frame. Their owners have requested separate interviews.",
+        alibi: "I was checking the mirror for a crack along the bottom edge.",
+        line: "The mirror at the desk gave a perfect view of the handover. He claimed the phone, signed the register and came back nine minutes later to claim the same number.",
       };
-      assert.deepEqual([role.customTitle, role.customLine, excuse.firstPersonText, excuse.reactionLine,
-        scene.venue, scene.alibi, scene.line].map(text => Array.from(text).length), [40, 90, 90, 90, 48, 36, 90]);
+      for (const line of [picks.scoreLine, picks.caughtLine, picks.credibilityLine, picks.type.customLine,
+        role.customLine, excuse.firstPersonText, excuse.reactionLine, scene.line]) {
+        assert.equal(Array.from(line).length, 160);
+        assert.ok(line.endsWith("."));
+      }
+      assert.deepEqual([picks.type.customTitle, role.customTitle, scene.venue, scene.alibi]
+        .map(text => Array.from(text).length), [40, 40, 48, 60]);
       picks.partners = { ...picks.partners, male: { ...male, role, excuse, scene } };
     } else if (reduced && [768, 1024].includes(width)) {
       const key = attraction === "Female" ? "female" : "male";

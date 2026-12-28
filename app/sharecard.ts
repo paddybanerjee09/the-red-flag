@@ -257,7 +257,7 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
   ].slice(0, size.details);
 
   const heading = title.toUpperCase();
-  const titleSize = fitBlock(ctx, heading, inner, available * .33, size.title).px;
+  let titleSize = fitBlock(ctx, heading, inner, available * .33, size.title).px;
 
   const layout = (paint: boolean, start: number) => {
     let y = start;
@@ -331,12 +331,10 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
   };
 
   let contentHeight = layout(false, 0);
-  // Long excuses or titles can crowd the footer: drop the one-liner first.
-  if (contentHeight > available && size.quote) {
-    size.quote = false;
-    contentHeight = layout(false, 0);
-  }
-  while (contentHeight > available && size.value > 24) {
+  // Make room for longer replies and the Story punchline by scaling the
+  // headline too. Re-wrap after each step so the footer stays clear.
+  while (contentHeight > available && size.value > 2) {
+    titleSize *= .95;
     size.value -= 2;
     size.gap *= .9;
     size.big *= .95;

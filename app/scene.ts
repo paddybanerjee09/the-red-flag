@@ -3,7 +3,7 @@ import { parseSceneReferences, sceneReferenceSchema, type SceneReference } from 
 import { checkPronouns, maxLineLength, parseRole, readLine, roleSchema, type PartnerPool, type RolePick } from "./roles.ts";
 
 export const maxVenueLength = 48;
-export const maxAlibiLength = 36;
+export const maxAlibiLength = 60;
 
 export type SceneWriting = {
   excuse: { firstPersonText: string; readTime: string; reactionLine: string };

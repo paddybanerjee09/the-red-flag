@@ -465,3 +465,7 @@ Personal launcher, app/, lib/, tests/ and the vault
 ### 2026-12-28 · Nine-card ending
 
 The production build and 16 story tests passed. All four synthetic reports completed offline playback in Chrome at 390×844, 844×390 and 1440×960. The partner now leads directly to the summary. Replay, photo citations and three PNG download checks passed.
+
+### 2026-12-28 · Long replies and exports
+
+Production Chrome passed all six viewport sizes in standard and reduced motion. The 390×844 reduced-motion fixture filled all eight 160-character prose fields, two 40-character titles, the 48-character venue and the 60-character alibi. The joined partner reveal fit without scrolling. The caption and citations remained reachable on the chat and map. All three PNG sizes kept text clear of the footer. Story summaries retained the full score line with and without a photo. Offline checks at 320×568 and 568×320 also reached the last line with maximum-length content.

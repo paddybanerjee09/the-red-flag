@@ -407,7 +407,7 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
   }
 
   const questions: Record<Exclude<Card, "intro">, string> = {
-    score: `How likely ${is} to cheat?`,
+    score: `How ambitious is ${self ? "your" : possessive} plan?`,
     excuse: `What’s ${self ? "your" : possessive} go-to excuse?`,
     caught: `How likely ${is} to get caught?`,
     credibility: "How well does the alibi hold up?",
@@ -433,7 +433,7 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
       case "excuse": return <div className="chat">
         <p className="bubble sent">who was that??</p>
         {shown ? <>
-          <p className="bubble received">{copy.reply}</p>
+          <p className="bubble received" data-long={copy.reply.length > 72}>{copy.reply}</p>
           <p className="receipt">{copy.receipt}</p>
         </> : <button className="reply-trigger" type="button" onClick={reveal}>
           <span className="typing" aria-hidden="true">?<i /><i /><i /></span>
