@@ -461,3 +461,7 @@ The production build, lint and typecheck passed. A three-image offline service p
 ## Affected files
 
 Personal launcher, app/, lib/, tests/ and the vault
+
+### 2026-12-28 · Nine-card ending
+
+The production build and 16 story tests passed. All four synthetic reports completed offline playback in Chrome at 390×844, 844×390 and 1440×960. The partner now leads directly to the summary. Replay, photo citations and three PNG download checks passed.

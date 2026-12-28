@@ -834,7 +834,7 @@ Provide:
 - Optional sound toggle.
 - A static results alternative.
 
-Use manual advancement for the live [ten-card sequence](../features/wrapped/CONTEXT.md). Hold the background to pause a reveal. Reduced motion shows the result immediately after the required interaction.
+Use manual advancement for the live [nine-card sequence](../features/wrapped/CONTEXT.md). Hold the background to pause a reveal. Reduced motion shows the result immediately after the required interaction.
 
 Show numbered [source buttons](../decisions/2026-12-24-wrapped-photo-references.md) only on revealed result cards. Use 44px or larger tap targets and wrap onto additional rows. Share one row by the title for identical photo sets. When they differ, keep a full row by each piece of text. Pause on open, show the entire local image with its checked details, and return focus to the button when the dialog closes.
 
@@ -884,7 +884,7 @@ Introduce the final title, summarize the experience and generate a shareable car
 
 # 13. Wrapped Storyboard
 
-Browser tests exercise the [ten-card sequence](../features/wrapped/CONTEXT.md) with a simulated report. Card five asks “How well does the alibi hold up?” Keep the purple artwork. A single tap or Next reveals Alibi Credibility and the corresponding line. Keep both readable with a 90-character line.
+Browser tests exercise the [nine-card sequence](../features/wrapped/CONTEXT.md) with a simulated report. Card five asks “How well does the alibi hold up?” Keep the purple artwork. A single tap or Next reveals Alibi Credibility and the corresponding line. Keep both readable with a 90-character line.
 
 The storyboard below is a design reference for future formats.
 
@@ -1131,7 +1131,7 @@ Include:
 - TheRedFlag branding.
 - A local preview with the name enabled by default and the first photo available by opt-in.
 - All seven results and their accompanying lines.
-- Locked Premium categories and the profile with local photo thumbnails.
+- The profile with local photo thumbnails.
 - Profile edits, replay and poster sharing.
 
 Use a coordinated colour palette derived from the user's Wrapped.

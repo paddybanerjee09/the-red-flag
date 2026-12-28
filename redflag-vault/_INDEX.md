@@ -29,7 +29,7 @@ Maintain this table with every active note addition, rename, or retirement.
 | [product/OVERVIEW.md](product/OVERVIEW.md) | Product intent and current scope | active | product onboarding |
 | [features/presets-and-player/CONTEXT.md](features/presets-and-player/CONTEXT.md) | Fictional presets and signal inspection | active | feature presets player |
 | [features/wrapped/CONTEXT.md](features/wrapped/CONTEXT.md) | Wrapped playback and accessibility | active | feature playback |
-| [features/wrapped/HANDOFF.md](features/wrapped/HANDOFF.md) | Ten cards, end screen and export handoff | active | feature wrapped handoff |
+| [features/wrapped/HANDOFF.md](features/wrapped/HANDOFF.md) | Nine cards, end screen and export handoff | active | feature wrapped handoff |
 | [features/wrapped/PERFORMANCE.md](features/wrapped/PERFORMANCE.md) | Playback timing, causes of dropped frames and reproduction steps | active | feature wrapped performance testing |
 | [features/photo-analysis/CONTEXT.md](features/photo-analysis/CONTEXT.md) | Adult declaration, review and per-photo recovery | active | feature uploads privacy |
 | [features/report-generation/CONTEXT.md](features/report-generation/CONTEXT.md) | Simulated photo analysis and report validation | active | feature reports validation |

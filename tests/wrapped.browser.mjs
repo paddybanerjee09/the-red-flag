@@ -10,7 +10,7 @@ import { photos } from "./reference-photos.mjs";
 
 const origin = new URL(process.env.BASE_URL || "http://localhost:3000").origin;
 const viewports = [[390, 844], [844, 390], [768, 1024], [1024, 768], [900, 1440], [1440, 900]];
-const slides = ["intro", "score", "excuse", "caught", "credibility", "type", "spot", "partner", "premium", "summary"];
+const slides = ["intro", "score", "excuse", "caught", "credibility", "type", "spot", "partner", "summary"];
 const weakRole = roleId => ({
   roleId, customTitle: null, customLine: null, match: "weak", fallbackReason: "no_relevant_detail",
   titleCueRefs: [], lineCueRefs: [],
@@ -1354,16 +1354,6 @@ async function questionnaire(page, { requests, submissions }, name, self, screen
   }
 }
 
-async function checkPremium(page) {
-  const list = page.locator(".locked li, .end-locked li");
-  assert.equal(await list.count(), 3);
-  for (const label of ["Physiological tests", "Couple prediction", "Hinge extension"]) {
-    assert.equal(await list.filter({ hasText: label }).count(), 1);
-  }
-  await button(page, /Unlock/).click();
-  await page.getByText("Premium is coming soon.", { exact: true }).waitFor();
-}
-
 async function puzzle(page, touch) {
   const piece = page.locator(".puzzle-piece");
   const slot = page.locator(".puzzle-slot");
@@ -1409,7 +1399,7 @@ async function checkLayout(page, id, reduced) {
     };
   });
   assert.ok(layout.full && !layout.overflow, `Viewport overflow or stage sizing on ${id}`);
-  if (slides.slice(1, 8).includes(id)) assert.ok(layout.arranged, `Question and answer layout on ${id}`);
+  if (slides.slice(1, -1).includes(id)) assert.ok(layout.arranged, `Question and answer layout on ${id}`);
   if (reduced) assert.equal(layout.moving, false, `Motion on ${id}`);
 }
 
@@ -1632,6 +1622,12 @@ async function playback(page, reduced, screenshot, expected) {
       assert.ok(await start.locator("img").count() >= photos.length, "Both local portraits present");
     }
     if (id === "summary") {
+      assert.equal(await page.getByRole("progressbar").getAttribute("aria-valuemax"), String(slides.length));
+      assert.equal(await page.locator(".segments i").count(), slides.length);
+      await page.keyboard.press("ArrowLeft");
+      await slide("partner").waitFor();
+      await forward();
+      await start.waitFor();
       const rows = await start.locator(".poster dl > div").allTextContents();
       checkUnusedPartner(rows.join(" "), expected);
       const labels = { caught: "Getting caught", type: "Type", excuse: "Excuse", spot: "Cheat spot" };
@@ -1744,7 +1740,7 @@ async function playback(page, reduced, screenshot, expected) {
         await forward();
         await slide(id).waitFor();
       }
-    } else if (id === "premium") await checkPremium(page);
+    }
     await next.click();
   }
   await page.locator(".endscreen").waitFor();
@@ -1759,7 +1755,7 @@ async function conclusion(page, name, expected) {
   assert.equal(await page.locator(".end-profile dd").nth(3).textContent(), expected.attraction);
   checkUnusedPartner(await page.locator(".endscreen").textContent(), expected);
   const rows = page.locator(".tracklist li");
-  assert.deepEqual(await rows.evaluateAll(list => list.map(row => row.dataset.result)), slides.slice(1, 8));
+  assert.deepEqual(await rows.evaluateAll(list => list.map(row => row.dataset.result)), slides.slice(1, -1));
   for (const [id, { label, value, line }] of Object.entries(expected.results)) {
     const row = page.locator(`.tracklist li[data-result="${id}"]`);
     assert.deepEqual(await row.locator(".track-label, strong").allTextContents(), [label, value]);
@@ -1768,7 +1764,8 @@ async function conclusion(page, name, expected) {
   assert.equal(await page.locator(".end-profile img").count(), photos.length);
   assert.equal(await page.locator(".end-photos img").count(), photos.length);
   assert.ok((await page.locator(".end-profile").textContent()).includes(name));
-  await checkPremium(page);
+  assert.deepEqual(await page.locator(".end-details h2").allTextContents(), ["Everything", "Profile"]);
+  assert.equal(await page.getByRole("button", { name: /unlock|premium/i }).count(), 0);
 
   const image = page.locator(".preview img");
   const showName = page.getByRole("checkbox", { name: "Show name" });
@@ -1829,7 +1826,7 @@ async function checkReplay(page, id, expected) {
 }
 
 async function keyboardReplay(page, expected) {
-  for (const id of slides.slice(2, 8)) {
+  for (const id of slides.slice(2, -1)) {
     await page.keyboard.press("ArrowRight");
     await page.locator(`.wrapped[data-slide="${id}"][data-phase="hidden"]`).waitFor();
     if (id === "partner") {

@@ -3,7 +3,7 @@ import test from "node:test";
 import { clockText, sceneCopy } from "../app/scene.ts";
 import type { RolePick } from "../app/roles.ts";
 import type { ReportInput } from "../lib/photo/context.ts";
-import { makeStory, parsePicks, premium, storyCatalog, storySchema, type StoryPicks } from "../app/story.ts";
+import { makeStory, parsePicks, storyCatalog, storySchema, type StoryPicks } from "../app/story.ts";
 
 function weak(roleId: string): RolePick {
   return {
@@ -366,12 +366,4 @@ test("all five scene fields accept their Unicode limits and reject a single extr
     assert.doesNotThrow(() => write(valid));
     assert.throws(() => write(valid + "X"));
   }
-});
-
-test("Premium lists three labels without promises or results", () => {
-  assert.deepEqual(premium, [
-    { id: "physiology", title: "Physiological tests" },
-    { id: "couple", title: "Couple prediction" },
-    { id: "apps", title: "Hinge extension" },
-  ]);
 });

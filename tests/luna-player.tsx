@@ -65,7 +65,7 @@ function PlayerReview() {
     <main className="screening bounds">
       <header className="topbar"><Wordmark /><div className="tools"><small>Offline review</small>{soundButton}</div></header>
       <h1>Cheater <em>Wrapped.</em></h1>
-      <p>Choose a set to play all ten cards and save a poster.</p>
+      <p>Choose a set to play Wrapped and save a poster.</p>
       <div className="collection">
         {examples.map((entry, index) => (
           <button type="button" key={index} id={"play-" + index} onClick={() => {

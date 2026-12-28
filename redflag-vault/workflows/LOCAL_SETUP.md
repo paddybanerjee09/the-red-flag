@@ -54,7 +54,7 @@ npm run test:luna-player -- "<absolute path to the printed review.html>"
 npm run rehearse:counts
 ```
 
-The first command validates the handwritten examples through the fake service and builds a standalone player in a fresh private folder. Open the file directly to choose a case, navigate ten cards, inspect citations, save PNGs and replay. Leave previous files untouched. The browser command tests phone, landscape and desktop with networking disabled. The count command exercises boundary values with a fake SDK transport. The amounts printed are simulations.
+The first command validates the handwritten examples through the fake service and builds a standalone player in a fresh private folder. Open the file directly to choose a case, navigate nine cards, inspect citations, save PNGs and replay. Leave previous files untouched. The browser command tests phone, landscape and desktop with networking disabled. The count command exercises boundary values with a fake SDK transport. The amounts printed are simulations.
 
 ### Writing with Luna in Codex
 
