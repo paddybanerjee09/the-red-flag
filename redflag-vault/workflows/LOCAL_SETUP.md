@@ -103,6 +103,8 @@ The evaluator permits one report at a time and 100 attempts per job across revis
 
 #### Development work after a closed holdout
 
+Read `generations.writer` and `generations.editor` in new round summaries for verified calls, refusals, incomplete responses, other rejections and byte counts for token-limited output. The byte totals exclude hidden reasoning. A count failure may have no generation event. Check `uncertain` separately and reconcile holds against the private ledger before continuing. Never use a missing generation event as a reason to repeat a started case.
+
 With fresh authorization to investigate failures, retain the original grant ceiling, job, approval ID, reviewed selections, ledger and stage history. Verify remaining grant coverage and expiry before dispatch. Use `followup1`, `followup2` and `followup3` in sequence for independently revised requests. Each stage requires a new contract or instructions. These stages are development-only. They cannot regenerate a holdout result or provide a new independent accuracy estimate. A previous holdout score applies only to the version tested at the time.
 
 To limit the first pass, use the original dry run variables and marker map. This example selects the first four cases in the original content-sorted development partition. Omit the marker option if there was no map. Reuse the same probe size with `--resume`. Later stages take the full development partition without the probe option.

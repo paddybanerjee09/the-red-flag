@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
-import { inventory, metrics, plan, sha } from "../evaluation/inventory.mjs";
+import { generationMetrics, inventory, metrics, plan, sha } from "../evaluation/inventory.mjs";
 import { prepare } from "../evaluation/plan.mjs";
 import { journal, splitDigest } from "../evaluation/checkpoints.mjs";
 import { makeBatch } from "../lib/photo/batch.ts";
@@ -228,4 +228,24 @@ test("changing a label cannot change either serialized SDK count or generation",
   assert.deepEqual(await requests(second), before);
   assert.equal(state.inspect().runs, 2);
   assert.equal(network.mock.callCount(), 0);
+});
+
+test("generation summaries isolate pass failures without text or guessing missing usage", () => {
+  const usage = [
+    { stage: "writer", branch: "high" }, { stage: "editor", issue: "duplicate-line", field: "private" },
+    { stage: "writer", issue: "report-incomplete", incomplete: {
+      reason: "token-limit", textBytes: 211, whitespaceBytes: 190, text: "private",
+    } },
+    { stage: "writer", issue: "report-incomplete" },
+    { stage: "writer", issue: "report-refused" },
+    { stage: "writer", branch: "low" }, { stage: "editor", issue: "report-incomplete",
+      incomplete: { reason: "filtered", textBytes: 40, whitespaceBytes: 3 } },
+  ];
+  assert.deepEqual(generationMetrics(usage), {
+    writer: { verified: 5, refused: 1, incomplete: 2, rejected: 0,
+      tokenLimit: { count: 1, textBytes: 211, whitespaceBytes: 190 } },
+    editor: { verified: 2, refused: 0, incomplete: 1, rejected: 1,
+      tokenLimit: { count: 0, textBytes: 0, whitespaceBytes: 0 } },
+  });
+  assert.equal(generationMetrics([]).writer.verified, 0);
 });

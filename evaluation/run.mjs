@@ -11,7 +11,7 @@ import { outsideGit, writeReview } from "../tests/luna-output.ts";
 import { playerPage, preparePlayer } from "../tests/luna-player-build.mjs";
 import { prepare } from "./plan.mjs";
 import { journal, record, selectRound, splitDigest, validStage } from "./checkpoints.mjs";
-import { metrics, sha } from "./inventory.mjs";
+import { generationMetrics, metrics, sha } from "./inventory.mjs";
 
 const args = process.argv.slice(2);
 const root = args.shift();
@@ -121,7 +121,7 @@ async function main() {
     // Attach expected bands only after predictions have been finalized.
     const report = { prompt, split, stage, ...metrics(rows.map((r,i) => ({...r,expected:group[i].expected}))),
       uncertain: rows.filter(row => row.status === "uncertain").length,
-      elapsedMs: Date.now() - start, calls: usage.length,
+      elapsedMs: Date.now() - start, calls: usage.length, generations: generationMetrics(usage),
       ...Object.fromEntries(["input","output","reasoning","micros","edits"].map(k =>
         [k,usage.reduce((total,row) => total + (row[k] ?? 0),0)])) };
     await record(join(dir,stage+".json"), report);

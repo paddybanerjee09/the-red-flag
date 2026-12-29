@@ -95,3 +95,25 @@ export function metrics(rows) {
     skipped: rows.filter(r => r.status === "skipped").length, refused: rows.filter(r => r.status === "refused").length,
     invalid: rows.filter(r => r.status === "invalid").length };
 }
+
+// Summarize verified generation events. A lost response or failed count
+// remains in the separate uncertain total for the round.
+export function generationMetrics(usage) {
+  function summarize(stage) {
+    const calls = usage.filter(row => row.stage === stage);
+    const failures = calls.filter(row => row.issue);
+    const incomplete = failures.filter(row => row.issue === "report-incomplete");
+    const capped = incomplete.filter(row => row.incomplete?.reason === "token-limit");
+    const refused = failures.filter(row => row.issue === "report-refused").length;
+    const bytes = key => capped.reduce((sum, row) => {
+      const n = row.incomplete[key];
+      return sum + (Number.isSafeInteger(n) && n >= 0 ? n : 0);
+    }, 0);
+    return {
+      verified: calls.length, refused, incomplete: incomplete.length,
+      rejected: failures.length - refused - incomplete.length,
+      tokenLimit: { count: capped.length, textBytes: bytes("textBytes"), whitespaceBytes: bytes("whitespaceBytes") },
+    };
+  }
+  return { writer: summarize("writer"), editor: summarize("editor") };
+}
