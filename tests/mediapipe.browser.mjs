@@ -89,6 +89,7 @@ async function open(context, collect) {
     await page.locator(".options").getByText(value, { exact: true }).click();
     await button(page, "Continue").click();
   }
+  await button(page, "Next").click();
   await button(page, "I’m 18 or older").click();
   return page;
 }

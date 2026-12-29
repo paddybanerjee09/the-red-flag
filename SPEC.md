@@ -2,7 +2,7 @@
 
 ## Voice and homepage
 
-Treat the pseudoscience with complete seriousness. Use the dry voice of a research report. Never describe the experience as fictional, speculative or satirical in the interface, generated text, slides, summaries or exports. Let the details carry the humour. Keep the original research proposal in How it works, including the separate mirror-selfie baseline. State data handling accurately.
+Treat the premise with complete seriousness. Use the approved copy in `app/page.tsx` with a sticky landing header and a top link. Retain the smiley without a slogan. The only exceptions to the public voice are the identical footer and spouse overlay in `app/disclaimer.ts`. Preserve the wording in both places and state data handling accurately.
 
 ## Onboarding
 
@@ -11,7 +11,7 @@ Enter a first name and ask five questions in order.
 1. Ask “How old is NAME?” using the supplied first name. Accept only whole years from 18 through 125 inclusive.
 2. Ask for gender using Male, Female and Other.
 3. Ask “Who is NAME into?” Offer Male, Female, Both and Other for attraction, independently of the subject’s gender. Use the supplied answer to select the required partner pool or pools in the mock.
-4. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, playback and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
+4. Display Partner, Spouse, Ex, A friend, None of your business and Talking Stage/Situationship after the self option. Retain the internal Undisclosed value. Ask about the relationship and play the selected reply. Use the entered name throughout the questions, profile, playback and summary. Only selecting “I am NAME” changes references to “you” and “your”, including when revisiting earlier questions.
 5. Require one to five photos from the camera, file picker or both. Before opening the picker or camera for the first time in a run, ask the uploader to confirm they are at least 18. This is a self-declaration. Back or Escape preserves the answers. An underage declaration ends the run and clears the answers.
 
 Keep the sound toggle, Back navigation and profile edits. Block progression on an invalid age. Back cancels an edit and restores the saved profile. Starting over clears the profile and the uploader’s declaration.
@@ -24,7 +24,7 @@ The app supports [local previews](redflag-vault/features/photo-analysis/CONTEXT.
 
 The [private launcher](redflag-vault/decisions/2026-12-25-repeat-luna.md) permits repeated owner-initiated reports on this computer. Require explicit review, permission for full images and answers and a fresh grant-only declaration for each Generate click. Validate the selection against the manifest and the normalized image orientation. Keep detector results local and use the [D277 position rule](redflag-vault/decisions/2026-12-25-face-suggestions.md) in the input count and any subsequent generation. Reserve the maximum cost before contacting OpenAI. Never retry automatically. Use medium reasoning effort for both the private count and generation with the unchanged 8,192-token output limit. The [writing brief](redflag-vault/decisions/2026-12-25-luna-writing-prompt.md) allows a two-photo contrast on the opening score. Later lines can each cite one photo at most. Require a complete sentence ending on private prose. Titles, venues and short alibis can be phrases. The simulated checks below apply to offline fixtures.
 
-On loopback, offer [Report a problem](redflag-vault/decisions/2026-12-25-local-problem-form.md) on the photo screen when idle. This local preview accepts one category and an optional description of up to 500 characters. Clear the draft on test submission or dismissal. Keep it separate from the photo form and preserve the current run. No delivery, storage or public issue link.
+Show photo guidance before submission. Keep review compact, with a full-frame precision view and a W arrangement at five. Pair photo permission with a visible OpenAI notice wherever a real transfer can happen. Label local and simulated states accurately. Keep separate operator checks private.
 
 The browser tests simulate a submission. With files selected, display the [conditional processing notice](redflag-vault/decisions/2026-12-25-mock-disclosure.md) before the existing permission checkbox. Keep the mock status, purpose, recipient, exact age and attraction visible. Expand the remaining fields and selection details on demand without changing permission or making requests. Require permission before the [eligibility check](redflag-vault/decisions/2026-12-24-adult-photo-eligibility.md) and reset it when the selection changes. Check eligibility before local analysis, upload or generation. The server in service tests validates the uploader’s adult declaration and the subject’s exact age. Require a single-use approval bound to the session and the same whole-year age, valid for 30 minutes.
 

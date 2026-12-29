@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, ScanLine } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { makeBatch } from "../lib/photo/batch";
 import { hasFields, isSubjectAge, type PhotoSelection, type Point, type QuizSummary } from "../lib/photo/context";
 import { storyFromReply } from "../lib/photo/reply";
 import { checkPhoto, PhotoWorkers } from "../lib/vision/client";
 import { checkedPhoto, reviewFiles, selectionFor, targetChanged, type ReviewPhoto } from "../lib/vision/review";
 import {
-  availability, checkEligibility, isLoopback, PermissionRequired, preflight, reportMessage, requestReport,
+  availability, checkEligibility, PermissionRequired, preflight, reportMessage, requestReport,
   SessionExpired, type PhotoMode,
 } from "./photoRequests";
 import { PersonalReview } from "./PersonalReview";
 import { PhotoReview } from "./PhotoReview";
-import { ProblemDialog } from "./ProblemDialog";
+import { ReportWait } from "./ReportWait";
 import type { Story } from "./story";
-import { StepArt } from "./artwork";
 import { PhotoPicker } from "./portrait";
 import { rememberFocus } from "./portraitFocus";
 import styles from "./PhotoStep.module.css";
@@ -27,8 +26,8 @@ type Props = {
   onDone: (report: { story: Story; files: File[]; quiz: QuizSummary }) => void;
   onSound?: (frequency: number) => void;
 };
-export const localNotice = "Face and person checks run on this device. Photos stay in this tab.";
-const personalNotice = "Face and person checks run on this device. Photos stay in this tab until you choose Generate.";
+export const localNotice = "Local checks run without uploading your photos or answers.";
+const personalNotice = "OpenAI receives these images for analysis";
 const personalStatus = {
   key: "Generate needs an OpenAI key on the private server. You can still check photos on this device.",
   unavailable: "The private server isn’t ready to generate a report. You can still check photos on this device.",
@@ -45,9 +44,8 @@ function PhotoDisclosure() {
   return (
     <div className={styles.disclosure}>
       <div id="photo-notice">
-        <p className={styles.previewNotice}>No photos are sent to OpenAI.</p>
-        <p>The Red Flag would receive your selected photos and answers to create a personalized Cheater Wrapped. You’d see the result.</p>
-        <p>OpenAI would process the photos for The Red Flag. It would also receive the subject’s exact age and who they’re into.</p>
+        <p className={styles.previewNotice}>Simulation only. No photos are sent to OpenAI.</p>
+        <p>OpenAI would process the photos and answers, including exact age and attraction, for your Cheater Wrapped.</p>
       </div>
       <details>
         <summary>What happens to my information? <ChevronDown aria-hidden="true" size={18} /></summary>
@@ -70,13 +68,13 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
   const [consent, setConsent] = useState(false);
   const [photos, setPhotos] = useState<ReviewPhoto[]>(() => reviewFiles(initialFiles ?? []));
   const [checking, setChecking] = useState(false);
-  const [problemOpen, setProblemOpen] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [reviewed, setReviewed] = useState<Story>();
   const run = useRef<AbortController | null>(null);
   const admission = useRef<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const files = photos.map(photo => photo.file);
   const selecting = stage === "select";
-  const canReport = selecting && !checking && mode !== undefined && isLoopback();
   const personal = typeof mode === "object" ? mode.personal : undefined;
   const onDevice = mode === "local" || !!personal;
   const canCheck = onDevice || mode === "mock";
@@ -129,7 +127,8 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
   function reset() {
     run.current?.abort();
     run.current = null;
-    if (!personal) setPhotos([]);
+    setWaiting(false);
+    setReviewed(undefined);
     invalidate();
     setStage("select");
   }
@@ -148,7 +147,7 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
   }
 
   async function start(retry?: ReviewPhoto, generating = false) {
-    if (!canCheck || uploaderAdult !== true || !isSubjectAge(quiz.age) || !consent ||
+    if (!selecting || !canCheck || uploaderAdult !== true || !isSubjectAge(quiz.age) || !consent ||
         checking || run.current || !photos.length) return;
     const targets = retry ? [retry] : pending;
     // Enter or a local retry can check images, but only the dedicated Generate button can send them.
@@ -157,6 +156,7 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
     const controller = new AbortController();
     const { signal } = controller;
     run.current = controller;
+    setWaiting(!targets.length);
     setFailure("");
     onSound?.(540);
     try {
@@ -251,7 +251,7 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
       if (!response.ok) throw new Error();
       const story = storyFromReply(value, quiz, selections.map(({ frame }) => frame));
       selections.forEach((selection, index) => rememberFocus(files[index], selection));
-      onDone({ story, files, quiz });
+      setReviewed(story);
     } catch (error) {
       if (signal.aborted) return;
       if (error instanceof SessionExpired) {
@@ -269,17 +269,21 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
   }
 
   return (
-    <section className={`question bounds ${styles.step}`} data-state={stage}>
-      <StepArt step={step} />
+    <section className={`bounds ${styles.step}`} data-state={stage}>
       <form className="panel" onSubmit={event => {
         event.preventDefault();
         if (selecting) void start();
       }}>
-        <p className={styles.eyebrow}><ScanLine size={19} /> Photo edition · Required</p>
-        <h1 tabIndex={-1} ref={heading}>
-          {selecting ? <>Upload <em>image</em></> : <>One <em>moment.</em></>}
-        </h1>
+        <div className={styles.title}>
+          <span aria-hidden="true">{step}</span>
+          <h1 tabIndex={-1} ref={heading}>
+            {selecting ? reviewing ? <>Review <em>photos</em></> : <>Upload <em>photos</em></> : <>One <em>moment.</em></>}
+          </h1>
+        </div>
         {selecting && <>
+          {!reviewing && <p className={styles.guidance}>
+            The Red Flag works best if the photos of the subject are genuine and give us an insight as to what kind of person the target is. We don’t want selfies where you mog the camera. <strong>Show us who you really are!</strong>
+          </p>}
           {failure && <p className={styles.failure} role="alert">{failure}</p>}
           {batchTooLarge && <p className={styles.failure} role="alert">
             These photos exceed 60 MiB after PNG conversion. Remove or replace a photo.
@@ -291,7 +295,7 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
                 onClick={checkAgain}>Check again</button>
             </div>
           )}
-          <PhotoPicker local={onDevice && personal !== "ready"} files={files} checking={checking} setChecking={setChecking} onChange={next => {
+          <PhotoPicker files={files} checking={checking} setChecking={setChecking} onChange={next => {
             invalidate();
             setPhotos(reviewFiles(next, photos));
           }} review={reviewing ? index => (
@@ -305,12 +309,14 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
             <>
               {expired && <p role="alert">Your session expired. Confirm permission again.</p>}
               {onDevice ? (
-                <p id="photo-notice" className={styles.disclosure}>{personal === "ready" ? personalNotice : localNotice}</p>
+                <p id="photo-notice" className={styles.disclosure}>{personal === "ready" ? <>
+                  <strong>{personalNotice}</strong> when you choose Generate. OpenAI uses the full photos, answers and any group or manual selections to prepare and review your Wrapped.
+                </> : localNotice}</p>
               ) : <PhotoDisclosure />}
               <label className={styles.consent}>
                 <input type="checkbox" required aria-describedby="photo-notice" checked={consent}
                   onChange={event => event.target.checked ? setConsent(true) : invalidate()} />
-                I have permission to use these photos. Everyone shown in the images is 18+ and agreed to The Red Flag processing them.
+                <span><strong>I have permission to use these photos</strong><br />Everyone shown is 18+ and agreed to this processing.</span>
               </label>
               {(pending.length > 0 || mode === "mock") && (
                 <button className="pill next" type="submit" disabled={checking || !consent || (!pending.length && !ready)}>
@@ -322,7 +328,7 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
                 <>
                   <p className={styles.note} id="generate-help" role="status">
                     {missingSubjects.length > 0
-                      ? `Select a subject in ${missingSubjects.length === 1 ? "Photo" : "Photos"} ${new Intl.ListFormat("en").format(missingSubjects.map(String))}. Tap the person or choose a numbered face.`
+                      ? `Select a person in ${missingSubjects.length === 1 ? "Photo" : "Photos"} ${new Intl.ListFormat("en").format(missingSubjects.map(String))}. Tap the person or choose a numbered face.`
                       : batchTooLarge ? "Remove or replace a photo to reduce the total size."
                       : pending.length ? "Check the remaining photos before generating."
                       : !ready ? "Resolve the photo warnings above before generating."
@@ -342,27 +348,22 @@ export default function PhotoStep({ step, uploaderAdult, quiz, initialFiles, onB
             </>
           ) : (
             <p className={styles.note} role="status">{!mode ? "Checking availability…"
-              : personal === "ready" ? personalNotice
+              : personal === "ready" ? "Private review. Only Generate sends photos for analysis."
               : onDevice ? localNotice
               : mode === "mock" ? "No photos are sent to OpenAI."
-              : "Photo analysis is unavailable. Selected files stay in this browser."}</p>
+              : "Preview only. No uploads or reports are available."}</p>
           )}
           {mode === "preview" && <button type="button" className="pill next" onClick={checkAgain}>Check again</button>}
         </>}
-        {!selecting && <p role="status" className="hint">{progress[stage]}</p>}
+        {!selecting && (waiting
+          ? <ReportWait ready={!!reviewed} onFinish={() => { if (reviewed) onDone({ story: reviewed, files, quiz }); }} />
+          : <p role="status" className="hint">{progress[stage]}</p>)}
         <div className={styles.footer}>
           <button type="button" onClick={selecting ? onBack : reset}>
             <ArrowLeft size={18} /> {selecting ? "Back" : "Cancel"}
           </button>
-          {canReport && (
-            <button type="button" className={styles.problem} aria-haspopup="dialog" onClick={event => {
-              event.currentTarget.focus({ preventScroll: true });
-              setProblemOpen(true);
-            }}>Report a problem</button>
-          )}
         </div>
       </form>
-      {canReport && problemOpen && <ProblemDialog onClose={() => setProblemOpen(false)} />}
     </section>
   );
 }

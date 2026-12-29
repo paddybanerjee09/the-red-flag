@@ -8,7 +8,7 @@ tags: [design, ui, accessibility, copy]
 # TheRedFlag
 ## UI/UX & Art Direction Bible
 
-**Slogan:** Don't get your hopes up.
+Keep the smiley without lettering and omit slogans.
 
 **Design philosophy:** Controlled chaos.
 
@@ -68,14 +68,8 @@ Retain the following identifying characteristics:
 - Contrasting typography for “The” and “Flag.”
 - Faceted red flag.
 - Computer-vision-inspired corner brackets.
-- Slogan: “Don't get your hopes up.”
 
-Create four logo configurations:
-
-1. Full wordmark with slogan.
-2. Wordmark without slogan.
-3. Standalone flag icon.
-4. Compact flag icon with viewfinder brackets.
+Use the wordmark, standalone flag or compact flag with viewfinder brackets.
 
 On dark backgrounds, change the charcoal portions of the wordmark to off-white while preserving the red elements.
 
@@ -438,21 +432,7 @@ No account creation should be required for the initial experience.
 
 ## 8.1 Navigation
 
-Use a minimal horizontal navigation bar.
-
-Left:
-
-- TheRedFlag wordmark.
-
-Right:
-
-- How It Works.
-- About.
-- Start Experience button.
-
-The navigation should initially sit against a transparent dark background and gain a solid surface when scrolling.
-
-On mobile, prioritize the logo and primary CTA.
+Pin the dark header to the top on the landing page. Keep the wordmark, How it works, About and sound usable together on mobile. Respect safe areas and offset the anchors. Onboarding retains its own header.
 
 ## 8.2 Hero section
 
@@ -514,49 +494,11 @@ Mobile users should be able to swipe through the previews.
 
 ## 8.4 How it works
 
-Use three large editorial blocks rather than small generic feature cards.
+Keep the dating-app opening and the approved text in `app/page.tsx`. The only emphasized red phrase is **national security**. End the adjacent paragraph with the accessible “expose a cheater” link to the top. Keep the small shared disclaimer legible in the footer.
 
-**01 — Make it personal**
+## 8.5 Relationship feedback
 
-Enter a first name.
-
-**02 — Tell us about yourself**
-
-Answer a short series of entertaining relationship questions.
-
-**03 — Get wrapped**
-
-Watch your dating storyline unfold.
-
-Each stage should have an accompanying graphic derived from the brand motif library.
-
-## 8.5 Closing section
-
-Use a full-width brand-red or warm-cream background.
-
-Oversized headline:
-
-**STILL CURIOUS?**
-
-Supporting line:
-
-“Don't get your hopes up.”
-
-CTA:
-
-**Start my Wrapped**
-
-Include a large flag that partially extends beyond the edges of the section.
-
-## 8.6 Footer
-
-The footer should be concise.
-
-Include the wordmark and slogan. Keep About and privacy information easy to find.
-
-Avoid a large corporate-style multi-column footer.
-
----
+Keep self first, then Partner, Spouse, Ex, A friend, None of your business and Talking Stage/Situationship. Use equal footprints and allow two lines. Only “disclaimer” opens the spouse overlay. Pause advancement for focus, hover and touch. Restore focus on dismissal. Use the same string in the footer and overlay. These are the only public exceptions to the deadpan voice.
 
 # 9. Experience Introduction & Portrait Personalization
 
@@ -601,7 +543,7 @@ Keep the controls on the photo screen. On loopback, offer **Check photos on this
 
 ## 9.2 Privacy
 
-Show [Report a problem](../decisions/2026-12-25-local-problem-form.md) beside Back only on the idle loopback photo screen. Focus the dialog heading on open. Keep the local preview notice visible above four unselected radio choices. Display the optional description with a 500-character counter and privacy guidance. Enable Test submission after a choice. On completion, focus Close and associate it with the confirmation. Restore focus to the opener on dismissal. Use two columns on wide, short screens and one on phones in portrait.
+Place the step number and prominent guidance above the selection grid. Arrange five frames as three above two, with lower frames centred below gaps. State the same-person instruction in green. Supply textual status, keyboard correction and a larger full-frame view. Keep operator checks separate from the compact transfer notice beside permission.
 
 Require one to five photos from files or the camera. Explain that previews stay in this tab. The regular Next route keeps uploads and generation disabled even if credentials are configured. The uploader’s age declaration is self-reported and does not establish someone else’s permission.
 
@@ -756,315 +698,19 @@ These should be playful interjections, not claims about the user's morality or p
 
 ---
 
-# 11. Intermission Sequence
+# 11. Review in progress
 
-After the questionnaire, transition into a short cinematic intermission.
+Start work at submission. Stack non-repeating progress lines at 2–3 seconds each. Finish the active line gracefully when ready. Give Finalizing wrapped about two seconds, pending until validation. These bars have no numeric percentages. Support cancellation and reduced motion. Never expose a writer draft.
 
-The purpose is to build anticipation while preparing the actual results.
+# 12. Wrapped experience
 
-## 11.1 Visual design
+Use [the accepted story](../features/wrapped/CONTEXT.md) with six manual reveals and a summary. Keep onboarding progress out of the player. Preserve Back, pause, exit, sound, top-right Share, keyboard, swipe, tap, replay and full static results. Carry visual motifs between scenes and vary reveal pacing. Leave text scrollable between safe controls. Reduced motion retains the interactions.
 
-Use a full-screen dark background with an enormous animated low-poly flag.
+Show only the cited images alongside the line they support. Use both frames for a comparison. Open the entire image without changing reveal position. Keep the reviewed point in the moving market marker. Remove decorative photos from transitions and posters. Use the shared name renderer for every personalized line, question and caption, including accessibility and exported copy.
 
-Polygon fragments orbit, assemble and disperse around the centre.
+# 13. Storyboard
 
-Alternating words may appear in oversized typography behind the flag.
-
-## 11.2 Status messages
-
-Suggested sequence:
-
-- Collecting the plot twists...
-- Reviewing your questionable decisions...
-- Assembling the receipts...
-- Adding unnecessary dramatic tension...
-- Your Wrapped is ready.
-
-These messages should be clearly playful, not representations of a scientific assessment.
-
-## 11.3 Final reveal
-
-The flag expands across the viewport.
-
-The screen transitions from near-black into a highly saturated colour.
-
-A large headline appears:
-
-**IT'S TIME.**
-
-The Wrapped begins when ready. Do not make the user sit through a fake loading sequence.
-
----
-
-# 12. Wrapped Experience
-
-### Private player review
-
-The [standalone review](../decisions/2026-12-25-luna-workshop.md) is a local file outside the public app. Use a numbered synthetic photo gallery with visible source labels and a distinct cover for the moved-watch comparison. Preserve the actual player, citations, sound, keyboard control and replay. On a file URL offer PNG downloads and a return to the examples. Never copy a local file path as a site link.
-
-The Wrapped is the centrepiece of TheRedFlag.
-
-It must feel like a deliberately choreographed, personalized animated presentation, not a sequence of similarly formatted slides.
-
-## 12.1 Presentation format
-
-Mobile:
-
-- Full-screen portrait layout.
-- Use the dynamic viewport height.
-- Respect safe-area insets.
-- Story-style navigation.
-
-Desktop:
-
-- Fill the dynamic viewport. Split the question and reveal in landscape and stack them in portrait.
-- Keep progress and navigation reachable while taller content scrolls between them.
-- Decorative background graphics derived from the current slide.
-
-## 12.2 Story controls
-
-Provide:
-
-- Segmented progress bar at the top.
-- Previous and next controls.
-- Tap or swipe navigation.
-- Keyboard arrow navigation.
-- Pause and play controls if autoplay is enabled.
-- Exit button.
-- Optional sound toggle.
-- A static results alternative.
-
-Use manual advancement for the live [nine-card sequence](../features/wrapped/CONTEXT.md). Hold the background to pause a reveal. Reduced motion shows the result immediately after the required interaction.
-
-Show numbered [source buttons](../decisions/2026-12-24-wrapped-photo-references.md) only on revealed result cards. Use 44px or larger tap targets and wrap onto additional rows. Share one row by the title for identical photo sets. When they differ, keep a full row by each piece of text. Pause on open, show the entire local image with its checked details, and return focus to the button when the dialog closes.
-
-Use the [reviewed subject position](../decisions/2026-12-26-consumer-stills.md) as the crop and zoom origin during playback. Keep right-edge selections inside the body of the puzzle piece and separate the summary thumbnails so one photo cannot cover the next. Preserve that position on replay and on the optional first-photo export. The review and numbered viewer always show the whole frame.
-
-Do not advance while the user is interacting with the photo viewer or sharing controls.
-
-## 12.3 Composition principles
-
-Each slide should contain one dominant idea.
-
-A slide may revolve around:
-
-- A number.
-- A sentence.
-- An illustration.
-- An archetype.
-- A ranking.
-- A comedic reveal.
-- A personalized graphic.
-
-Never cram multiple competing statistics into one scene.
-
-Every major slide should have its own visual composition and animation sequence.
-
-## 12.4 Narrative structure
-
-The Wrapped should follow a three-act structure.
-
-**Act I — Establish the story**
-
-Welcome the user, establish anticipation and introduce their score.
-
-**Act II — Explore the personality**
-
-Reveal the alibi, archetype, location and partner.
-
-Use the [selected partner’s scene](../decisions/2026-12-24-candidate-scenes.md) for cards three and seven. Show the first-person reply in the chat bubble, followed by the read time and a deadpan reaction. Fade out the decorative portrait on reveal. Keep the existing map zoom with a generic building and pin. In portrait, shorten the map after the zoom. Reveal the venue, check-in time, alibi and payoff. Format both clocks with a.m. or p.m. Keep source buttons near the cited words. Group matching sets in reply then reaction order, or venue then alibi then payoff order. Keep both clocks free of source labels. Let the card scroll between fixed controls for longer text.
-
-Show one [cheater type and one partner](../decisions/2026-12-24-custom-roles.md) on cards six and eight respectively. Allow room for a 40-character title and a 160-character line with separate photo labels. Weak catalog matches have no labels. Use a puzzle piece for new partner titles and retain the existing symbols for catalog entries. In portrait, reclaim empty drag space around the joined puzzle after reveal. Keep the unused candidate out of the player, end screen and PNGs.
-
-**Act III — Deliver the payoff**
-
-Introduce the final title, summarize the experience and generate a shareable card.
-
----
-
-# 13. Wrapped Storyboard
-
-Browser tests exercise the [nine-card sequence](../features/wrapped/CONTEXT.md) with a simulated report. Card five asks “How well does the alibi hold up?” Keep the purple artwork. A single tap or Next reveals Alibi Credibility and the corresponding line. Keep both readable with a 160-character line.
-
-The storyboard below is a design reference for future formats.
-
-## Slide 01 — The Opening
-
-**Background:** Brand red.
-
-**Typography:** Oversized warm-cream text.
-
-**Copy:**
-
-“SO, [NAME]...”
-
-Pause.
-
-“WE HAVE A LOT TO UNPACK.”
-
-**Visuals:** Multiple low-poly flags expand behind the text. Viewfinder brackets move inward to frame the headline.
-
-**Motion:** Words enter sequentially. The final phrase rapidly enlarges and transitions into the next slide.
-
-## Slide 02 — The Suspense
-
-**Background:** Near-black.
-
-**Typography:** Cream and hot red.
-
-**Copy:**
-
-“You made some choices.”
-
-“And some of them were certainly choices.”
-
-**Visuals:** Selected answer fragments scroll across the background like an enormous moving collage.
-
-**Motion:** The first line appears calmly. The background accelerates before the second line lands.
-
-## Slide 03 — The Plot Twist Index
-
-**Background:** Acid yellow.
-
-**Typography:** Near-black.
-
-**Example statistic:**
-
-**87 / 100**
-
-“Plot Twist Index”
-
-**Supporting copy:**
-
-“Your storyline has been renewed for another season.”
-
-**Visuals:** Concentric polygon patterns, animated flag fragments and an enormous numerical composition.
-
-**Motion:** The number counts upward, overshoots slightly and settles into place.
-
-Display the index as points out of 100.
-
-## Slide 04 — The Signature Red Flag
-
-**Background:** Electric pink.
-
-**Typography:** Deep burgundy.
-
-**Example headline:**
-
-“OVERTHINKING THE GROUP CHAT.”
-
-**Visuals:** Layered chat bubbles, notification badges, expressive stickers and handwritten annotations.
-
-**Motion:** Notifications enter rapidly from alternating directions. The final headline lands over them as a large poster-style composition.
-
-Base the joke on an answer the user actually selected.
-
-## Slide 05 — The Receipts
-
-**Background:** Warm cream.
-
-**Typography:** Near-black and red.
-
-**Copy:**
-
-“You said it. Not us.”
-
-**Visuals:** A long illustrated receipt containing three memorable questionnaire answers.
-
-**Motion:** The receipt unrolls vertically. Each answer receives a decorative stamp as it appears.
-
-Only display actual questionnaire responses. Do not invent evidence or behaviour.
-
-## Slide 06 — Your Romantic Era
-
-**Background:** Electric purple.
-
-**Typography:** Warm cream.
-
-**Example reveal:**
-
-“THE MAIN CHARACTER ERA.”
-
-**Visuals:** Large repeating typography, spotlight-like geometric shapes, stars and a revolving abstract portrait frame.
-
-**Motion:** The era name moves through the viewport in a looping typographic pattern before settling into a large central title.
-
-## Slide 07 — Top Three Plot Devices
-
-**Background:** Burnt orange.
-
-**Typography:** Deep burgundy.
-
-**Example content:**
-
-01 — Consulting the group chat.
-
-02 — Dramatic internal monologues.
-
-03 — Pretending not to care.
-
-**Visuals:** Three enormous numbered graphic blocks with different patterns.
-
-**Motion:** Reveal the entries in reverse order, building anticipation toward number one.
-
-Ground each entry in the selected answers.
-
-## Slide 08 — Your Dating Archetype
-
-**Background:** Cobalt blue.
-
-**Typography:** Acid yellow.
-
-**Example reveal:**
-
-“THE CHAOTIC ROMANTIC.”
-
-**Visuals:** A custom archetype badge, concentric rings, stickers and a geometric emblem.
-
-**Motion:** Graphic fragments assemble into the archetype emblem. The title then appears through a masked text reveal.
-
-This is one of the major shareable moments.
-
-## Slide 09 — Your Future
-
-**Background:** Deep burgundy.
-
-**Typography:** Electric pink and cream.
-
-**Copy:**
-
-“COMING SOON TO YOUR LOVE LIFE...”
-
-**Example result:**
-
-“One unnecessarily dramatic season finale.”
-
-**Visuals:** Movie-poster composition with a torn-paper texture, large cinematic typography and abstract hearts.
-
-**Motion:** The result appears as a theatrical title card.
-
-## Slide 10 — The Final Reveal
-
-**Background:** Near-black.
-
-**Typography:** Warm cream and brand red.
-
-**Copy:**
-
-“YOUR RED FLAG WRAPPED.”
-
-**Visuals:** The established logo, personalized archetype emblem, user-selected avatar and the most memorable result elements.
-
-**Motion:** All major graphic motifs from previous slides converge into one final composition.
-
-End on the slogan:
-
-“Don't get your hopes up.”
-
-Provide a prominent button to view and share the summary.
-
----
+Every journey opens with a prediction and Cheater Score. High continues with the censored excuse, giveaway and caught odds, the exact text tested against the alibi, a type and two clues before the anonymous partner. Low gives a sincere compliment, a pause and “We figured out why.” Continue through two independent bars, invitations, an archetype, an inspectable breakdown and market demand. Keep final numbers and evidence readable at rest. Never disclose later results in previews.
 
 # 14. Wrapped Layout Templates
 
@@ -1129,9 +775,9 @@ The central element should resemble a personalized album cover or editorial post
 Include:
 
 - TheRedFlag branding.
-- A local preview with the name enabled by default and the first photo available by opt-in.
-- All seven results and their accompanying lines.
-- The profile with local photo thumbnails.
+- A local preview with the name enabled by default and a cited photo available by opt-in.
+- All six results and their accompanying lines.
+- The profile with a photo count.
 - Profile edits, replay and poster sharing.
 
 Use a coordinated colour palette derived from the user's Wrapped.
@@ -1212,7 +858,6 @@ Develop reusable components rather than individually styling every page.
 
 - `WrappedPlayer`
 - `WrappedSlide`
-- `StoryProgress`
 - `StoryNavigation`
 - `AnimatedCounter`
 - `StaggeredText`

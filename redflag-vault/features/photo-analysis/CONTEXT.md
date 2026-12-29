@@ -1,6 +1,6 @@
 ---
 id: photo
-date: 2026-12-25
+date: 2026-12-29
 status: active
 tags: [feature, uploads, mediapipe, privacy]
 ---
@@ -9,15 +9,17 @@ tags: [feature, uploads, mediapipe, privacy]
 
 ## Context
 
-The last question requires one to five still photos. Non-loopback hosts offer previews only. On localhost the app also offers [on-device review](../../decisions/2026-12-25-local-mediapipe.md). The [personal launcher](../../decisions/2026-12-25-repeat-luna.md) adds a review of the answers, full images, transfer permission and grant conditions before each explicit Generate action. In tests, each photo needs a local frame summary and a corresponding set of validated observations in the single reply for the [Wrapped report](../report-generation/CONTEXT.md).
+The last question requires one to five still photos. Non-loopback hosts offer previews only. On localhost the app also offers [on-device review](../../decisions/2026-12-25-local-mediapipe.md). The private launcher adds a review of answers and selections, full images, transfer permission and an operator grant confirmation before each explicit Generate action. The [Wrapped report](../report-generation/CONTEXT.md) reaches the player only after a writer and an editor pass validation.
 
 ## Decision
 
 Require a subject age from 18 through 125 and an adult uploader declaration before mounting this screen. Choose files or take photos with a video-only camera preview on localhost or HTTPS. Stop the stream on capture, cancellation, camera switch or when the tab is hidden. Captures enter the same five-photo selection as local JPEGs. Each addition clears permission to submit.
 
-Only the idle loopback photo screen offers the [local problem form](../../decisions/2026-12-25-local-problem-form.md). It receives a close handler and no photo or profile data. Never attach the reporting controls to the photo submission form. Testing or dismissing a report leaves admission, selected files and existing reviews intact.
+The fifth step opens with full-width photo guidance. The old issue form has been removed. At five images use the three-over-two W in reading order. Review shows the same-person instruction in green, individual readiness and warnings, plus an enlargement dialog for precise adjustment. A full-frame image and its hit area share one shrink-wrapped container. Letterboxing belongs outside this container. Selection is relative to the upright image even when resizing, changing orientation or switching between the grid and the dialog.
 
-In the simulated flow, show the [conditional data notice](../../decisions/2026-12-25-mock-disclosure.md) when at least one file is present, including during selection review. Keep permission separate from the expandable panel. Reset consent on every selection change. After permission, check [eligibility](../../decisions/2026-12-24-adult-photo-eligibility.md) before starting a worker. Stop on failure or cancellation.
+In the simulated flow, show the [conditional data notice](../../decisions/2026-12-25-mock-disclosure.md) when at least one file is present, including during selection review. Keep permission separate from the expandable panel. Reset consent on every selection change. After permission, check [eligibility](../../decisions/2026-12-24-adult-photo-eligibility.md) before starting a worker. Stop on failure or cancellation. Private mode pairs the transfer notice with photo permission. Keep the answers and selection details accessible before Generate and the owner grant declaration separate from processing permission. Local and public preview modes never offer Generate.
+
+Submission starts immediately. During processing, show six randomly ordered 2.4-second beats without repeats. Finish the active beat once a validated response arrives. If the beats run out, the final bar stays pending. The two-second final fill requires a reviewed result. Cancel or exit aborts the run and removes its playback timers. Retained selections require renewed permission on cancellation. The bars are independent of provider progress.
 
 Apply the [local person check](../../decisions/2026-12-25-person-check.md) after permission and explicit action. Run MediaPipe Face and EfficientDet-Lite0 on each upright frame in one short-lived worker per batch. A detected face or person can support the selection. Keep up to six numbered face suggestions. Require manual placement when suggestions are absent. Accept a [deliberate point](../../decisions/2026-12-26-consumer-stills.md) on any non-blank reviewed frame, including outside all suggestions. A uniform frame needs replacement or removal. Technical failures offer Retry. The simulated browser flow injects workers and responses.
 
@@ -35,4 +37,4 @@ Use synthetic fixtures for the simulated flow and the approved public sample out
 
 ## Affected files
 
-`app/PhotoStep.tsx`, `app/ProblemDialog.tsx`, `app/PhotoReview.tsx`, `app/portrait.tsx`, `app/api/photo/`, `lib/vision/`, `lib/photo/`, `public/models/` and `public/wasm/`
+`app/PhotoStep.tsx`, `app/ReportWait.tsx`, `app/PersonalReview.tsx`, `app/PhotoReview.tsx`, `app/portrait.tsx`, `app/api/photo/`, `lib/vision/`, `lib/photo/`, `public/models/` and `public/wasm/`

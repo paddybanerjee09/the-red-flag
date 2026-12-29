@@ -1,6 +1,5 @@
 import { personalBrowserMs } from "../lib/photo/edition";
 import { hasFields } from "../lib/photo/context";
-import { clockText } from "./scene";
 
 const unavailable = "Reports are currently unavailable. Please try again later.";
 const uncertain = "We couldn’t confirm whether your report finished. Your photos won’t be sent again automatically.";
@@ -46,8 +45,9 @@ function failure(response: Response, value: unknown) {
   }
   if (value.state === "daily") {
     const reset = new Date(Date.now() + seconds * 1000);
-    const time = [reset.getHours(), reset.getMinutes()].map(n => String(n).padStart(2, "0")).join(":");
-    return `Today’s report limit has been reached. Try again after ${clockText(time)}`;
+    const hour = reset.getHours();
+    const minute = String(reset.getMinutes()).padStart(2, "0");
+    return `Today’s report limit has been reached. Try again after ${hour % 12 || 12}:${minute} ${hour < 12 ? "a.m." : "p.m."}`;
   }
   return unavailable;
 }

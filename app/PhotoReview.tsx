@@ -1,5 +1,5 @@
-import { Check, RefreshCw } from "lucide-react";
-import type { MouseEvent } from "react";
+import { Check, Maximize2, RefreshCw } from "lucide-react";
+import { useRef, useState, type MouseEvent } from "react";
 import type { Point } from "../lib/photo/context";
 import { selectionFor, type ReviewPhoto } from "../lib/vision/review";
 import { Portrait } from "./portrait";
@@ -28,14 +28,39 @@ type Props = {
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const center = { x: 0.5, y: 0.5 };
 
-export function PhotoReview({ photo, number, checking, canRetry, onChoose, onMark, onRetry }: Props) {
+export function PhotoReview(props: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const label = "Photo " + props.number;
+  return <>
+    <button className={styles.enlarge} aria-label={"Enlarge photo " + props.number} type="button"
+      aria-haspopup="dialog" disabled={props.checking} onClick={() => {
+        setExpanded(true);
+        dialog.current?.showModal();
+      }}>
+      {label} <Maximize2 size={16} aria-hidden />
+    </button>
+    <Selection {...props} expanded={false} />
+    <dialog ref={dialog} className={styles.zoom} aria-label={label} onClose={() => setExpanded(false)}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div>
+        <header><strong>{label}</strong>
+          <button type="button" onClick={() => dialog.current?.close()}>Done</button>
+        </header>
+        {expanded && <Selection {...props} expanded />}
+      </div>
+    </dialog>
+  </>;
+}
+
+function Selection({ photo, number, checking, canRetry, onChoose, onMark, onRetry, expanded }: Props & { expanded: boolean }) {
   const { check, selected, manual } = photo;
   const faces = check?.status === "ready" ? check.faces : [];
   const ready = selectionFor(photo) !== null;
   const problem = photo.problem ?? (check?.status === "error" ? check.reason : undefined);
   const retry = problem === "technical" || problem === "selection" || problem === "unavailable";
   const canMark = check?.status === "ready" && (!problem || problem === "selection");
-  const help = "marker-help-" + number;
+  const help = (expanded ? "zoom-help-" : "marker-help-") + number;
 
   function markPhoto(event: MouseEvent<HTMLButtonElement>) {
     // Both the full-image button and the rings use the same upright image bounds.
@@ -49,7 +74,7 @@ export function PhotoReview({ photo, number, checking, canRetry, onChoose, onMar
 
   return (
     <div className={styles.review}>
-      <div className={styles.image}>
+      <div className={styles.mat}><div className={styles.image}>
         <Portrait file={photo.file} />
         {canMark && (
           <button type="button" className={styles.target} data-manual-target disabled={checking}
@@ -87,11 +112,10 @@ export function PhotoReview({ photo, number, checking, canRetry, onChoose, onMar
         ))}
         {manual && <span aria-hidden="true" data-manual-marker className={styles.marker}
           style={{ left: manual.x * 100 + "%", top: manual.y * 100 + "%" }} />}
-      </div>
+      </div></div>
       <div className={styles.details}>
-        <strong>Photo {number}</strong>
         {problem ? <p className={styles.error} role="alert">{feedback[problem]}</p> :
-          check && <p role="status" className={ready ? styles.ready : undefined}>
+          !check ? <p>To check</p> : <p role="status" className={ready ? styles.ready : styles.attention}>
             {ready ? <><Check size={18} aria-hidden /> Ready</> :
               faces.length ? "Select the person for this photo." : "Tap the person you mean."}
           </p>}
@@ -103,12 +127,12 @@ export function PhotoReview({ photo, number, checking, canRetry, onChoose, onMar
             ))}
           </div>
         )}
-        {canMark && !problem && (manual || faces.length > 0) &&
+        {expanded && canMark && !problem && (manual || faces.length > 0) &&
           <p>{manual ? "Tap again to move the marker." : "Tap the photo to mark someone else."}</p>}
         <span className="visually-hidden" aria-live="polite">
           {manual && `Marker at ${Math.round(manual.x * 100)}% from the left and ${Math.round(manual.y * 100)}% from the top.`}
         </span>
-        {retry && <button type="button" className={styles.retry} disabled={!canRetry || checking} onClick={onRetry}>
+        {!expanded && retry && <button type="button" className={styles.retry} disabled={!canRetry || checking} onClick={onRetry}>
           <RefreshCw size={16} aria-hidden /> Retry
         </button>}
       </div>
