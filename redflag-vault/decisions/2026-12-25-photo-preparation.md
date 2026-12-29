@@ -1,6 +1,6 @@
 ---
 id: photo-preparation
-date: 2026-12-25
+date: 2026-12-29
 status: accepted
 decision_key: wrapped-local-photo-preparation
 tags: [photos, local, privacy, validation]
@@ -14,21 +14,21 @@ The owner requested adaptive PNG compression, precise error messages and offline
 
 ## Decision
 
-The [consumer still update](2026-12-26-consumer-stills.md) changes the picker limits, local copy thresholds and manual selection policy below. The normalization limits and timeout recovery remain in effect.
+The [consumer still update](2026-12-26-consumer-stills.md) sets the picker limits, local copy thresholds and manual selection policy. The normalization limits and timeout recovery remain in effect.
 
-Retain the [local subject checks](2026-12-25-person-check.md), [private report controls](2026-12-25-repeat-luna.md) and existing stored-cost limits. Keep the full frame, orientation and contents of the approved preview. Only the owner initiates real transfers. No personal files, test identifiers, raw replies, private credentials or new public service belong in this change.
+Retain the [local subject checks](2026-12-25-person-check.md), [private report controls](2026-12-25-repeat-luna.md) and existing stored-cost limits. Keep the full frame, orientation and contents of the approved preview. Only Generate starts a transfer in the private browser flow. No personal files, test identifiers, raw replies, private credentials or new public service belong in this change.
 
 ## Implementation choices for review
 
-- Accept stills up to 12 MiB and 8,192 pixels on either side. Keep the 16 MP processing limit. For camera JPEGs only, the picker can accept up to 50 MP. Validate the encoded dimensions before native decoding and check again after orientation. Above 16 MP the picker prepares a smaller local PNG with the same aspect ratio, at most 2,048 pixels on the long edge and roughly 3.15 MP. Show the copy notice and dimensions. The original on disk is untouched. No other image is reduced.
+- Validate source stills up to 64 MiB, 72 MP and 16,384 pixels on either side. Check dimensions again after orientation. Keep native JPEG, PNG or WebP through 12 MiB, 4 MP and 8,192 pixels per side. For other accepted stills, prepare an upright PNG copy at most 2,048 pixels on the long edge and about 3 MP. Show the copy notice and dimensions. Preserve the original on disk.
 - Use the same reviewed file throughout detection, subject selection, the manifest, playback and export. The server independently enforces input limits. Convert the reviewed file with adaptive PNG filtering and compression level 3. Strip metadata and preserve the oriented pixels after flattening transparency. No resizing after selection.
 - Distinguish a PNG larger than 20,000,000 bytes from a combined set over 60 MiB. A single oversized image needs replacement or removal. A batch failure can be resolved by removing or replacing any contributing photo. Retain other valid checks. Changing a marker cannot reduce file size.
 - A full-resolution conversion exceeded the earlier 12-second timeout under contention. Allow an individual private conversion up to 30 seconds within the existing 60 seconds for the whole batch. Show an explicit timeout before any provider request. Preserve selections and require fresh permission. Keep the independent generation deadline, cancellation and no automatic retries.
-- Share immutable data URL strings between the SDK request snapshots. Keep editable request containers separate. A proven count-only failure releases its reservation. Preserve the hold on any unconfirmed generation outcome. Constrain generated arrangements to the eight usable entries per photo while validating and ranking older replies separately.
+- Share immutable data URL strings between writer request snapshots. Keep editable containers separate. Follow [per-pass accounting](2026-12-29-private-limits.md) for counts, unused stages and uncertain charges.
 
 ## Consequences
 
-The camera copy reduces resolution only for JPEGs that exceeded the original pixel limit. A higher compressed byte count can still block a file. The local permission checks, grant declaration and estimates remain necessary. A successful offline run does not verify live provider acceptance or the returned writing.
+Prepared copies can lose resolution. A higher compressed byte count can still block a file. The local permission checks, grant declaration and estimates remain necessary. A successful offline run does not verify live provider acceptance or the returned writing.
 
 ## Affected files
 

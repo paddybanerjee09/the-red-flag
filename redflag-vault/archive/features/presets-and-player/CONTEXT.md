@@ -1,7 +1,8 @@
 ---
 id: player
 date: 2026-12-12
-status: active
+status: superseded
+superseded_by: ../../../decisions/2026-12-29-reviewed-stories.md
 tags: [feature, presets, player]
 ---
 
@@ -21,4 +22,4 @@ Keep scroll positions by pane or case as appropriate. Use accessible selection a
 
 ## Affected files
 
-app/ and [UI guide](../../design/UI_GUIDE.md)
+app/ and [UI guide](../../../design/UI_GUIDE.md)

@@ -1,31 +1,29 @@
 ---
 id: local-mediapipe
-date: 2026-12-25
+date: 2026-12-29
 status: accepted
 decision_key: wrapped-local-mediapipe
 tags: [architecture, mediapipe, privacy, testing]
 ---
 
-# On-device face and pose review
+# On-device face and person review
 
 ## Context
 
-D172–D180 extend the [photo selection flow](2026-12-24-photo-selection.md) to real still images on loopback. The upload route and live generation stay closed. The separate Wrapped browser tests continue to use synthetic workers and simulated services.
+D172–D180 extend the [photo selection flow](2026-12-24-photo-selection.md) to real still images on loopback. The ordinary Next route stays closed. The [private launcher](2026-12-25-repeat-luna.md) shares these local checks. The separate Wrapped browser tests continue to use synthetic workers and simulated services.
 
 ## Decision
 
 - Limit real review to `localhost`, `127.0.0.1` and `[::1]`. Require the subject age, uploader declaration, photo permission and explicit **Check photos on this device** action. Other hosts offer previews only.
-- Accept one to five still JPEG, PNG or WebP files from the picker, drop target or camera. Check container type, animation flags and dimensions before creating preview URLs. Require successful decoding. Allow [12 MiB per original](2026-12-25-personal-luna.md), 16 million pixels and 8,192 pixels per side.
-- Use the bundled face and full pose tasks and local WASM. Start two isolated workers together only after permission and the explicit action. Reuse them within one batch. Send each photo to pose only after a usable face is found. Terminate workers at completion or cancellation and discard a failed or stalled worker. Allow five seconds for a face check and two seconds for optional pose. Face failure offers recovery. Missing or uncertain posture never blocks a usable face.
-- Respect orientation, composite transparency on white and scale the longer side to at most 2,048 pixels. Set detection and presence thresholds to 0.70 in both tasks. The face task returns landmarks without separate detection and presence scores. Require at least 96 pixels of visible face width and in-frame eye, nose and mouth landmarks. Permit a cropped outline. Ask for seven detections to flag overflow and show at most six choices.
-- Keep the strongest supported expression at or above 0.70. Smile and pressed lips require both sides. Distinguish one closed eye from two. Also support raised brows and parted lips. Omit weak, conflicting or tied cues.
-- Require a unique nose-to-face match in both directions. Require visible relevant joints at 0.70 and check their presence when available. Prefer crossed forearms intersecting inside the projected torso, then a wrist above its shoulder, then shoulder tilt of at least 10 degrees measured in image pixels. Retain at most one pose cue.
-- Keep meshes, blendshape scores, skeletons and nose coordinates inside the workers. Use only temporary face regions and compact review results in the page. Restrict worker fetches to same-origin model and runtime assets. Do not save photos or submit results.
-- Keep the full-frame rings, numbered controls and per-photo recovery. Show supported cues beside the selected number. Use “Photos stay in this browser.” on the local picker and “Face and pose checks run on this device. Photos stay in this tab.” by the permission control. End with “Photo review complete. Report generation is unavailable.”
+- Review one to five [consumer stills](2026-12-26-consumer-stills.md) from the picker, drop target or camera. Validate the container, animation flags, decoding and dimensions. Use only the reviewed still for subsequent processing.
+- Reuse one isolated worker for sequential checks in a batch. Bundle Face Landmarker, EfficientDet-Lite0 and WASM. Restrict worker fetches to same-origin model and runtime assets. End the worker at completion or cancellation. Discard a failed or stalled worker. Allow five seconds per check.
+- Respect orientation, composite transparency on white and scale the analysis image to at most 2,048 pixels along its long side. Keep raw landmarks in the worker. Use Face detection and presence thresholds of 0.70, and 0.50 for person detection. Send temporary suggestions, person boxes, framing and brightness to the page. No posture or expression extraction.
+- Follow the [group and manual rules](2026-12-25-person-check.md). Give a numbered suggestion for each of up to six faces. If none or seven or more are detected, require a deliberate point. Reject uniform frames. Offer Retry after a technical failure.
+- Keep marks on the upright image in the grid and enlargement dialog. Never upload files as part of this check. The ordinary loopback flow ends with “Photo review complete. Report generation is unavailable.”
 
 ## Consequences
 
-The warm pose loader reduces time lost to initialization at the cost of running two runtimes together. Geometry cannot verify identity, age, permission, obstruction or physical depth. A rotated camera can produce a shoulder tilt. These cues describe visible staging only.
+Detection cannot verify identity, age, permission or the intended subject. A user may need to correct a missed person or an inaccurate suggestion.
 
 Use the approved public sample outside Git and generated fixtures for [local checks](../workflows/LOCAL_SETUP.md). See [verification evidence](../runs/ACCEPTANCE.md). Device performance, accuracy across images and any server-side screening still need separate evaluation.
 
