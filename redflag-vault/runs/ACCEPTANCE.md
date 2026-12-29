@@ -217,7 +217,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 
 ### 2026-12-24 · D104–D116 candidate scenes, map and read receipts
 
-- D104 retained the tighter joined puzzle layout. Verified [version 2 scenes](../decisions/2026-12-24-candidate-scenes.md) on the local Luna branch based on `0792b86`. Remote main matched, with no branch protection or effective rules and no remote Luna branch.
+- D104 retained the tighter joined puzzle layout. Verified [version 2 scenes](../archive/decisions/2026-12-24-candidate-scenes.md) on the local Luna branch based on `0792b86`. Remote main matched, with no branch protection or effective rules and no remote Luna branch.
 - All 90 tests passed with `npm test`. Checked the exact version and fields, two complete candidate scenes, response changes for the same signed inputs, rejection of old catalog selections, wrong details, unsupported targets, overlong text, extra fields and invalid unused candidates. Rechecked 1–120 minutes across midnight, noon display, first-person language, pronouns, outer quotes, duplicated lines, contact details, street addresses and coordinates. The tests cover specific rejection cases. They cannot establish that all unsafe or identifying content will be caught.
 - Passed `npm run lint`, `npm run build` and `npm run typecheck`. Ran `npm run test:browser` against the production build in local Chrome at 390 × 844, 844 × 390, 768 × 1024, 1024 × 768, 900 × 1440 and 1440 × 900, each with normal and reduced motion. Both partner paths, checked source grouping, keyboard and touch, selected scene isolation, end list, replay and exports passed.
 - The 390 × 844 reduced-motion run exercised 90-character replies, reactions and payoffs, a 48-character venue and 36-character alibi. Checked the two individual exports at 1080 × 1920, 1080 × 1350 and 1080 × 1080 with the photo included and checked source labels were absent. Saved and simulated shared summary PNGs matched the preview bytes.
@@ -226,7 +226,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 
 ### 2026-12-25 · D118 revised Luna writing prompt
 
-- Verified the [approved writing instructions](../decisions/2026-12-25-luna-writing-prompt.md) in the local `codex/luna-wrapped` worktree based on `0792b86`. Compared the six sections directly with the reviewed text, including the three replacements. The 72 checked example fields were absent. The report mock still requests version 2. No change to per-image analysis, controls, playback or exports.
+- Verified the [approved writing instructions](../archive/decisions/2026-12-25-luna-writing-prompt.md) in the local `codex/luna-wrapped` worktree based on `0792b86`. Compared the six sections directly with the reviewed text, including the three replacements. The 72 checked example fields were absent. The report mock still requests version 2. No change to per-image analysis, controls, playback or exports.
 - All 92 tests passed with `npm test`. Checked the prompt snapshot, the complete system instruction on sparse and two-photo requests, the separate JSON payload, the absence of attraction and raw photos, and the unchanged response schema. A configured key and simulated detector without a transport left processing disabled. No network fallback was invoked.
 - A direct offline writer check supplied five matching gym and mirror summaries. The mock received all five in one report request with one instruction set. An injected refusal withheld the report without retry. The repeated-photo instruction appeared in a server bundle and in none of the 23 static browser scripts checked.
 - Passed `npm run lint`, `npm run build`, `npm run typecheck` and `npm run test:browser`. Local Chrome passed all six viewports with both normal and reduced motion, including the existing simulated selection, recovery, playback and export checks. The production route on loopback returned `vision: false`, set the scoped 30-minute cookie and rejected eligibility, photo and report submissions with uncached 422 responses. The local server stopped.
@@ -327,7 +327,7 @@ The mock provider received only partner pronouns and authored scenario prompts a
 
 ### 2026-12-25 · D205 and D207–D211 local problem reporting
 
-- Tested the [local dialog](../decisions/2026-12-25-local-problem-form.md) on uncommitted `codex/luna-wrapped` at `0792b86`. GitHub main matched and remained unprotected. Recommend required PR review. No branch settings changed.
+- Tested the [local dialog](../archive/decisions/2026-12-25-local-problem-form.md) on uncommitted `codex/luna-wrapped` at `0792b86`. GitHub main matched and remained unprotected. Recommend required PR review. No branch settings changed.
 - `npm test` passed all 166 Node tests. Lint, typecheck and the production build passed. Fixed an async callback in the new browser test before running the complete Chrome suite at six sizes and both motion settings. Reran the affected flow on the final build with a focused Close button associated with the completion message. These checks cover the DOM and keyboard behavior. No screen reader was tested.
 - The [Chrome harness](../../tests/wrapped.browser.mjs) checked all four categories, the empty initial state, optional text, truncation at 500 characters, draft clearing on Escape and test submission, focus return and a successful subsequent mock photo submission. Selections and permission survived. No HTTP request occurred during reporting. Cookies, local and session storage and IndexedDB were unchanged. The form was absent on the non-loopback preview and during eligibility. The owner accepted the portrait, landscape and completion states.
 - Loopback production probes returned `vision: false` and 422 with no-store for eligibility, preflight and wrapped. Temporary servers stopped. Synthetic files and simulated services only. No GitHub issue, delivery, live generation, user photos or spending.
@@ -477,3 +477,89 @@ The old prompt cut the first score off at 90 characters and repeated a visual jo
 Of 22 attempts including the baseline and intermediate experiments, 14 reached playback. Two connections failed during counting, three lost confirmation after dispatch, two high-effort reports ended incomplete and one reply failed validation. Unknown costs stayed debited. The local ledger increased by US$0.116072, including three US$0.02 reservations for unconfirmed usage. No automatic retries or budget resets. Only aggregate evidence belongs here.
 
 All 262 Node tests passed with a temporary directory outside Git. Type checking and lint passed. The offline Chrome player completed four synthetic reports in all three sizes, including the score question, citations, replay and downloads.
+
+## 2026-12-29 · Reviewed stories on codex/reviewed-stories
+
+Draft [#23](https://github.com/paddybanerjee09/the-red-flag/pull/23) branches from deccbc35 with #21 merged. #20 remained separate. The tracked wrapped-humour record is untouched at revision 89. Its revision 90 housekeeping is cleanup_pending on #22. Keep this work queued behind that cleanup. Main requires one approving review and dismisses stale approvals.
+
+- Type checking, lint and production build passed. All 234 Node tests passed with four workers and an external temporary directory. Included strict high and low branches, refusal, no-op and targeted edits, invalid references, cancellation, full upload bounds, rolling windows, UTC boundaries, restart, racing ledgers and attempt 101.
+- Production Chrome completed onboarding and both animated paths. The first build failed the long censored message in landscape. After the layout fix, the rebuilt player passed 320, 390, 768, 844 landscape, 1024, 1440, 1920 and the desktop zoom approximation. Tested reduced motion, focus, pause, full evidence viewing, replay and exported PNG bytes. The 320px invitation layout now keeps the evidence in view.
+- The separate MediaPipe and personal browser checks, offline loopback, count, packet and four-case rehearsal and standalone review checks passed. These use synthetic inputs or a public fixture. One reviewed private player also passed 390×844, 844×390 and 1440×960 offline with checks for the current branch, photo viewer, replay and exported PNGs.
+- Rapid navigation on production measured 119.4 fps with p95 13.9 ms at desktop and 65.3 fps with p95 34.8 ms on a 390px viewport with 4× CPU slowdown. There were 6 and 15 gaps over 50 ms respectively, with a 263.9 ms mobile maximum. Concurrent workload materially affected the test. No physical phone performance claim.
+- Authorized folder dry run verified 100 of 100 files across 20 groups, 10 per expected band. No duplicate cases detected. Eleven unresolved frames excluded seven entire groups. Ten development cases (4 high, 6 low) and three holdouts (1 high, 2 low) were frozen before dispatch. At most 53 attempts and US$5.30 in holds for this plan. The synthetic rename test confirmed identical SDK count and generation bodies for both stages.
+
+### Final checks and real Luna results
+
+Production passed the full Chrome suite again after genuine touch swipes, painted PNG text and clipping assertions, selected photo checks and download fallback were added. The final build, lint, type checking and all 241 Node tests passed. The later performance trace measured 115.2 fps desktop and 67.5 fps at 4× CPU slowdown on a phone viewport. The latter still had 12 frames over 50 ms and a 451.4 ms maximum. The private and MediaPipe browser suites, loopback, packets, count rehearsal, offline review and standalone checks also passed. Live high and low player files each passed photo modal, replay and three-format export checks at 390×844, 844×390 and 1440×960.
+
+The old ambition score had no comparable baseline. The first two-pass run is the development baseline. Each round used the same approved groups, profile and order. The third round froze both prompts and the validation contract for one holdout run. Each row shows counts of completed high and low predictions for the expected band. Medians and balanced accuracy use only completed cases. No automatic retries.
+
+| Round | Expected high → high / low | Expected low → high / low | High range, median | Low range, median | Invalid / incomplete | Balanced accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| First development | 0 / 4 of 4 | 0 / 3 of 6 | 12–18, 13 | 8–8, 8 | 1 / 2 | 50% |
+| Second development | 0 / 0 of 4 | 0 / 4 of 6 | None | 9–22, 17 | 4 / 2 | Undefined |
+| Final development | 1 / 0 of 4 | 0 / 4 of 6 | 76–76, 76 | 14–31, 18 | 4 / 1 | 100% |
+| Holdout | 0 / 0 of 1 | 0 / 2 of 2 | None | 8–19, 13.5 | 1 / 0 | Undefined |
+
+| Round | Generations | Input tokens | Output tokens | Reasoning included | Editor replacements | Seconds | Estimated USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| First development | 17 | 50649 | 147935 | 88393 | 30 | 1073.1 | 0.086646 |
+| Second development | 14 | 52581 | 181933 | 137164 | 23 | 1328.0 | 0.104122 |
+| Final development | 15 | 45923 | 104778 | 76066 | 12 | 739.2 | 0.063882 |
+| Holdout | 5 | 14761 | 25439 | 23770 | 5 | 211.4 | 0.016413 |
+
+The ledger recorded 33 report attempts and 18 reviewed reports with zero refusals or new uncertain holds. The conservative local debit was US$0.271063, including count allowances. Report time includes private rendering. Actual provider invoicing may differ. The high class was especially affected by withheld drafts. Only 7 of 13 eligible groups produced a usable report on the final prompt. All seven agreed with their creative labels. No conclusion about real behaviour or general accuracy follows.
+
+A label-blind sample review found visible support for the key details on both branches. Later openings used the scene directly. The strongest low callbacks tied a specific habit to its social consequence. The high message and alibi stayed together, though the type could repeat the opener. One demand caption suggested a stall while the series finished at a peak. Logic, immediate clarity, consistency, personalization and humour still need human review. The no-op and selective editor tests establish byte preservation. Raw writer drafts were not retained for retrospective comparison. Recovery, incomplete outputs and the high-branch completion rate remain open quality issues.
+
+### Follow-up on withheld reports
+
+The original ten rejected drafts have no detailed reasons. Five more writer replies exhausted the token budget. With synthetic examples we reproduced a false rejection of a complete sentence ending in a preposition and a conflict between asking for the exact excuse again and requiring distinct lines. Fixed both, retained rejection of dangling conjunctions and added stage and field diagnostics. Never infer the generated branch from a folder label when the writer is incomplete.
+
+On the first four development cases in locked order, both expected-high cases passed with those changes. Two others hit 32,768 output tokens with just 4,572 and 3,343 reported reasoning tokens. We withheld both. To investigate the remaining failures the private evaluator now counts visible message and whitespace bytes on incomplete replies. It keeps no text from those replies.
+
+A second change makes the writer and editor share one setup across the two high alternatives. The first real reviewed high report passed standalone playback, replay and PNG checks at 390×844, 844×390 and 1440×960. Type checking, lint, production build, 258 Node tests, synthetic count checks and offline private loopback passed. These include consistency, independent copies, single-pool and two-pool coverage, and an incomplete-response test excluding untrusted metadata and reasoning.
+
+### Compact output and clue checks
+
+The single-setup development round improved completion from 5/10 to 8/10 on the same groups, including all four expected-high cases. Two writers stopped at the 32,768-token ceiling with 10,262 and 3,562 reasoning tokens. Whitespace accounted for 22,426 of 22,900 and 29,126 of 29,619 visible UTF-8 bytes. Both were withheld without an editor or retry. No other validation errors or refusals occurred in the round.
+
+One reviewed story named the answer in the second clue. Others reused a premise without giving it a new consequence. The next contract requests minified JSON, puts each branch literal before its score and uses a separate editing brief. Check each clue against its own partner title after editing. Preserve both candidate pools and the original score ranges. Lint, TypeScript, production build, 261 tests, the real local person detector and the browser matrix passed during the investigation.
+
+### Consumer JPEG intake
+
+Five supplied JPEGs failed before pixel decoding because the picker required the end marker at the end of the file. All five had a Samsung capture metadata trailer. After bounded removal in the picker, all five passed strict validation, normalization and the isolated Chrome picker with the exact original JPEG bytes through the end marker. No provider calls used these files. Two required a manual selection. A group could still yield one automatic suggestion, so verify it before continuing. The three synthetic [capture tests](../../tests/samsung-still.test.ts) cover intact input, invalid records, broken boundaries, mismatched types and motion or animated attachments.
+
+### Local checks and the expanded output ceiling
+
+Two local preflights returned technical failures and a changed selection. Neither reached the provider. A longer bounded folder-only worker deadline restored the approved split with all 100 originals normalized. The interactive detector keeps its previous deadline. All twelve vision checks passed. Retain the same profile, point map, approved groups and no automatic retries.
+
+The owner requested a higher output limit. At 120,000 maximum input tokens, the count and input each cost at most 15,000 microUSD. At 40,000 output tokens the output costs at most 20,000 microUSD. This uses the full 50,000 per stage and 100,000 per report. The two-pass simulation confirmed that bound. The comparison uses the original four-case probe, with the same instructions as the preceding compact JSON round and a fresh locked contract. The original holdout stays closed.
+
+### Sealed development follow-ups
+
+All rounds used the same blinded development partition and photo order. A probe uses the original first four cases and contributes no independent sample. The original holdout stayed closed. The expected classes indicate creative direction. A writer with no complete branch has no prediction. Balanced accuracy uses completed cases in each expected class. The invalid column excludes incomplete and uncertain attempts. There were no refusals.
+
+| Round | Expected high → high / low | Expected low → high / low | High range, median | Low range, median | Invalid / incomplete / uncertain | Balanced accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| Probe | 2 / 0 of 2 | 0 / 0 of 2 | 73–78, 75.5 | None | 0 / 2 / 0 | Undefined |
+| Shared setup | 4 / 0 of 4 | 0 / 4 of 6 | 68–79, 74.5 | 11–18, 18 | 0 / 2 / 0 | 100% |
+| Compact JSON | 2 / 0 of 4 | 0 / 4 of 6 | 78–84, 81 | 18–24, 23 | 0 / 2 / 2 | 100% |
+| 40,000 probe | 1 / 0 of 2 | 1 / 1 of 2 | 74–74, 74 | 18–64, 41 | 0 / 1 / 0 | 75% |
+| 65,536 probe | 1 / 0 of 2 | 0 / 1 of 2 | 78–78, 78 | 28–28, 28 | 0 / 0 / 2 | 100% |
+
+| Round | Generations | Input tokens | Output tokens | Reasoning included | Editor replacements | Seconds | Estimated USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Probe | 6 | 19,325 | 106,861 | 47,768 | 12 | 612.8 | 0.058264 |
+| Shared setup | 18 | 50,377 | 186,044 | 129,450 | 37 | 1102.6 | 0.105631 |
+| Compact JSON | 15 | 44,792 | 170,952 | 121,773 | 27 | 5836.4 | 0.096686 |
+| 40,000 probe | 7 | 21,004 | 99,382 | 77,358 | 23 | 692.1 | 0.054949 |
+| 65,536 probe | 4 | 11,596 | 37,510 | 36,241 | 10 | 1934.4 | 0.021657 |
+
+Of 32 follow-up attempts, 21 completed both passes, 7 writers hit their output cap and 4 attempts had uncertain usage. Of the completed reports, 20 matched the requested story direction. Eleven reports took the high path, ten took the low path. The best full round completed 8/10 including 4/4 expected-high cases. The next completed 6/10 including 2/4 expected-high cases. A high result on an expected-low case in the 40,000 probe was retained.
+
+The five capped replies with byte counters contained 97.9–99.8% whitespace. The earlier two caps predated those counters. The 40,000-token writer still exhausted the larger budget. The 65,536 probe returned one complete high and one complete low, each well below its limit. The two remaining writers lacked verifiable usage. Neither was repeated. One failure occurred before and one after aligning the HTTP dispatcher deadline. This cannot establish that the larger setting prevented truncation. Stop increasing allowances when a sealed round has no verified token-limit response. Keep unconfirmed stages reserved.
+
+The follow-ups used 50 verified generations with 109 proposed replacements and an estimated US$0.337187 plus US$0.20 held. The full study used 65 attempts, 39 completed reports and 101 verified generations with US$0.608250 estimated and US$0.20 held. All amounts are local upper estimates. Elapsed time includes interruptions and repeated local checks during explicit resumes. Time at the provider alone is unknown.
+
+For 21 completed follow-ups the average conservative charge was 0.97 cents per report, 1.26 cents for high stories and 0.64 cents for low. The writer averaged 0.48 cents with xhigh. The high-reasoning writer-only scenario was not run. A label-blind review found more distinct clue actions and clearer consequences, though some jokes reused a premise or tied unrelated settings together. A low opener still referred to the story. Both completed reports in the last probe passed playback, replay and PNG checks at 390×844, 844×390 and 1440×960. Production build, ESLint, TypeScript and 276 Node tests passed. The full browser matrix passed during the investigation.

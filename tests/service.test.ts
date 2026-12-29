@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
+import { outputLimit } from "../lib/photo/budget.ts";
+import { writerDraft } from "../lib/photo/wire.ts";
+import { validateReply } from "../lib/photo/reply.ts";
 import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import sharp from "sharp";
-import { storyCatalog } from "../app/story.ts";
+import { fixture } from "./story-fixture.mjs";
 import { fileByteLimit, makeBatch, uploadLimit } from "../lib/photo/batch.ts";
-import { featureNames } from "../lib/photo/calibration.ts";
 import type { Region } from "../lib/photo/context.ts";
 import { generateReport, type MockTransport } from "../lib/photo/report.ts";
-import { replySchema, storyFromReply } from "../lib/photo/reply.ts";
+import { replySchema } from "../lib/photo/reply.ts";
 import { createPhotoService, normalizedLimit } from "../lib/photo/service.ts";
 import { book, frame, landscape, picks, quiz, region } from "./luna-fixtures.ts";
 import {
@@ -73,7 +75,7 @@ test("expiry and replay cannot invoke the transport, including simultaneous subm
   assert.equal(first.status, 200);
   await rejected(duplicate);
   await rejected(await post(body, headers));
-  assert.equal(sent.length, 1);
+  assert.equal(sent.length, 2);
 });
 
 test("rejected attempts share the eligibility rate limit", async () => {
@@ -125,7 +127,7 @@ test("a mislabeled file cannot reach general moderation or generation", async ()
   assert.equal(sent.length, 0);
 });
 
-test("one request pairs five full screened PNGs with ordered staging, exact quiz and no locator", async () => {
+test("the writer pairs five ordered PNGs with the exact quiz and the editor receives only text", async () => {
   const frames = [frame, landscape, ...Array.from({ length: 3 }, () => ({ ...frame, photoId: randomUUID() }))];
   const answers = { ...quiz, name: "Zoë 李", gender: "Other", relationship: "A friend", age: 125 };
   const observations = frames.map((_, i) => ({ ...book, photo: i + 1 }));
@@ -143,7 +145,7 @@ test("one request pairs five full screened PNGs with ordered staging, exact quiz
     async transport(body) {
       assert.equal(checks.length, 15);
       sent.push(structuredClone(body));
-      return complete({ observations, report: picks });
+      return complete(sent.length === 1 ? { observations, report: picks } : { edits: [] });
     },
   });
   const payload = await batch(frames, answers);
@@ -152,14 +154,22 @@ test("one request pairs five full screened PNGs with ordered staging, exact quiz
   assert.deepEqual(await response.json(), { observations, report: picks });
   assert.deepEqual(checks, ["specialist original", "specialist normalized", "general normalized"]
     .flatMap(check => frames.map((_, index) => check + " " + (index + 1))));
-  assert.equal(sent.length, 1);
-  const [body] = sent;
+  assert.equal(sent.length, 2);
+  const [body, review] = sent;
+  assert.equal(review.text.format.name, "wrapped_review");
+  assert.equal(review.reasoning.effort, "xhigh");
+  assert.equal(review.max_output_tokens, outputLimit);
+  assert.equal(review.input[0].content.length, 1);
+  const editor = review.input[0].content[0];
+  assert.ok(editor.type === "input_text");
+  assert.deepEqual(JSON.parse(editor.text), { questionnaire: answers, photoCount: 5,
+    draft: writerDraft(validateReply({ observations, report: picks }, answers, Array(5))) });
   assert.equal(body.model, "gpt-6-luna");
   assert.equal(body.store, false);
   assert.deepEqual(body.tools, []);
   assert.equal(body.tool_choice, "none");
-  assert.equal(body.reasoning.effort, "low");
-  assert.equal(body.max_output_tokens, 8192);
+  assert.equal(body.reasoning.effort, "xhigh");
+  assert.equal(body.max_output_tokens, outputLimit);
   assert.equal(body.text.format.strict, true);
   assert.deepEqual(body.text.format.schema, replySchema(answers, 5));
   assert.equal(body.input.length, 1);
@@ -168,7 +178,7 @@ test("one request pairs five full screened PNGs with ordered staging, exact quiz
   const first = content[0];
   assert.ok(first.type === "input_text");
   assert.deepEqual(JSON.parse(first.text), {
-    questionnaire: answers, photoCount: 5, catalog: storyCatalog("Both"), featureNames,
+    questionnaire: answers, photoCount: 5,
   });
   for (const [i, summary] of frames.entries()) {
     const data = content[1 + 2 * i];
@@ -323,23 +333,19 @@ test("no approval carries through expiry during screening", async t => {
 test("single and dual candidate schemas cover every supplied attraction answer, once each", async () => {
   for (const attraction of ["Male", "Female", "Both", "Other"]) {
     const answers = { ...quiz, attraction };
-    const partners = attraction === "Male" ? { male: picks.partners.male }
-      : attraction === "Female" ? { female: picks.partners.female } : picks.partners;
-    let calls = 0;
+    const expected = fixture(78, 1, attraction, answers.relationship);
+    const calls: string[] = [];
     const result = await generateReport(async body => {
-      calls++;
-      const schema = body.text.format.schema.properties.report.properties.partners;
-      assert.deepEqual(schema.required.sort(), Object.keys(partners).sort());
+      calls.push(body.text.format.name);
       const first = body.input[0].content[0];
       assert.ok(first.type === "input_text");
       assert.deepEqual(JSON.parse(first.text).questionnaire, answers);
-      assert.deepEqual(Object.keys(JSON.parse(first.text).catalog.partners).sort(),
-        Object.keys(partners).filter(key => key !== "best").sort());
-      return complete({ ...reply, report: { ...picks, partners } });
+      if (body.text.format.name === "wrapped_review") return complete({ edits: [] });
+      assert.deepEqual(body.text.format.schema, replySchema(answers, 1));
+      return complete(expected);
     }, answers, [frame], [Buffer.from("synthetic")], new AbortController().signal);
-    assert.equal(calls, 1);
-    const story = storyFromReply(result, answers, [frame]);
-    assert.equal(story.scene.venue, (attraction === "Female" ? picks.partners.female : picks.partners.male).scene.venue);
+    assert.deepEqual(calls, ["cheater_wrapped", "wrapped_review"]);
+    assert.deepEqual(result, expected);
   }
 });
 

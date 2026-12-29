@@ -1,5 +1,5 @@
 // Draws the shareable summary card locally on a canvas. Nothing is uploaded.
-import { sceneCopy } from "./scene";
+import { shareRows, type Result, type ShareTarget } from "./results";
 import { portraitFocus } from "./portraitFocus";
 import type { Story } from "./story";
 
@@ -11,7 +11,7 @@ export const formats = {
 
 export type Format = keyof typeof formats;
 
-type Card = { story: Story; title: string; format: Format; photo?: File; site: string; result?: string };
+type Card = { story: Story; title: string; format: Format; photo?: File; site: string; result: ShareTarget; showName: boolean };
 
 const ink = "#090909";
 const cream = "#fff1d6";
@@ -20,31 +20,20 @@ const muted = "#5c5048";
 const poster = '"Barlow Condensed", Impact, sans-serif';
 const display = '"Space Grotesk Variable", sans-serif';
 
-// The track list and individual exports use identical text and ordering.
-export function resultRows(story: Story) {
-  const copy = sceneCopy(story);
-  return [
-    { id: "score", label: "Cheater Score", value: `${story.score}/100`, line: story.scoreLine, color: "#e5fa45" },
-    { id: "excuse", label: "Go-to excuse", value: copy.reply, line: copy.excuseCaption, color: "#ff479e" },
-    { id: "caught", label: "Odds of getting caught", value: `${story.caught}%`, line: story.caughtLine, color: "#405cff" },
-    {
-      id: "credibility", label: "Alibi credibility", value: `${story.credibility}%`,
-      line: story.credibilityLine, color: "#c9b6ff",
-    },
-    { id: "type", label: "Cheater type", value: story.type.title, line: story.type.line, color: "#8957ff" },
-    {
-      id: "spot", label: "Cheat where", value: copy.venue, color: "#ff7433",
-      line: copy.sceneCaption,
-    },
-    { id: "partner", label: "Cheating with", value: story.partner.title, line: story.partner.line, color: "#fff1d6" },
-  ];
-}
-
 const scale = {
-  story: { title: 172, big: 236, value: 52, label: 28, gap: 72, details: 4, quote: true },
-  portrait: { title: 118, big: 150, value: 38, label: 24, gap: 40, details: 4, quote: false },
-  square: { title: 96, big: 128, value: 34, label: 22, gap: 30, details: 2, quote: false },
+  story: { title: 172, big: 236, value: 52, label: 28, gap: 72, quote: true },
+  portrait: { title: 118, big: 150, value: 38, label: 24, gap: 40, quote: false },
+  square: { title: 96, big: 128, value: 34, label: 22, gap: 30, quote: false },
 };
+
+// Describe only what is painted. Portrait and Square summaries show the six
+// results without commentary. The Story summary also prints the score line.
+export function previewCaption(rows: Result[], result: ShareTarget, format: Format) {
+  return rows.map(row => {
+    const includeLine = result !== "summary" || (row.id === "score" && scale[format].quote);
+    return [row.label, row.value, ...(includeLine ? [row.line] : [])].join(" · ");
+  }).join(" · ") || "We have a lot to unpack.";
+}
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
@@ -95,7 +84,7 @@ async function drawPhoto(ctx: CanvasRenderingContext2D, file: File, x: number, y
   image.close();
 }
 
-export async function drawShareCard({ story, title, format, photo, site, result }: Card) {
+export async function drawShareCard({ showName, story, title, format, photo, site, result }: Card) {
   await Promise.all([
     document.fonts.load(`900 100px ${poster}`),
     document.fonts.load(`700 40px ${display}`),
@@ -109,7 +98,8 @@ export async function drawShareCard({ story, title, format, photo, site, result 
   ctx.textBaseline = "top";
 
   // No unrevealed results on a cover shared before the answer is unlocked.
-  const track = resultRows(story).find(item => item.id === result);
+  const rows = shareRows(story, result, showName);
+  const track = result === "summary" ? undefined : rows[0];
   const accent = track?.color ?? red;
   ctx.fillStyle = accent;
   ctx.fillRect(0, 0, width, height);
@@ -167,18 +157,18 @@ export async function drawShareCard({ story, title, format, photo, site, result 
   ctx.font = `700 ${size.label}px ${display}`;
   ctx.letterSpacing = "4px";
   ctx.fillStyle = track ? cream : red;
-  ctx.fillText("DON’T GET YOUR HOPES UP.", left, footerY);
-  const sloganWidth = ctx.measureText("DON’T GET YOUR HOPES UP.").width;
+  ctx.fillText("CHEATER WRAPPED", left, footerY);
+  const brandWidth = ctx.measureText("CHEATER WRAPPED").width;
   ctx.letterSpacing = "0px";
   ctx.fillStyle = track ? cream : ink;
   ctx.textAlign = "right";
-  ctx.fillText(site, left + inner, footerY, inner - sloganWidth - 24);
+  ctx.fillText(site, left + inner, footerY, inner - brandWidth - 24);
   ctx.textAlign = "left";
 
   const available = footerY - size.gap - headerBottom;
   const layout = { title, format, left, inner, top: headerBottom, available };
-  if (result) drawSpotlight(ctx, { ...layout, track });
-  else drawSummary(ctx, { ...layout, story });
+  if (result !== "summary") drawSpotlight(ctx, { ...layout, track });
+  else drawSummary(ctx, { ...layout, rows });
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Card export failed"))), "image/png"));
 }
@@ -206,7 +196,7 @@ function fitBlock(ctx: CanvasRenderingContext2D, text: string, width: number, he
 
 function drawSpotlight(ctx: CanvasRenderingContext2D, {
   title, track, format, left, inner, top, available,
-}: Layout & { track?: ReturnType<typeof resultRows>[number] }) {
+}: Layout & { track?: Result }) {
   const size = scale[format];
   const heading = fitBlock(ctx, title.toUpperCase(), inner, available * .26, size.title);
   ctx.fillStyle = track ? cream : red;
@@ -228,8 +218,8 @@ function drawSpotlight(ctx: CanvasRenderingContext2D, {
   do {
     ctx.font = `700 ${captionSize}px ${display}`;
     lines = wrap(ctx, caption, inner);
-    if (lines.length * captionSize * 1.2 <= remaining * .45 || captionSize <= 24) break;
-    captionSize -= 2;
+    if (lines.length * captionSize * 1.2 <= remaining * .45 || captionSize <= 10) break;
+    captionSize -= 1;
   } while (true);
   const baseline = top + available - lines.length * captionSize * 1.2;
   ctx.fillStyle = track ? cream : ink;
@@ -244,17 +234,13 @@ function drawSpotlight(ctx: CanvasRenderingContext2D, {
 }
 
 function drawSummary(ctx: CanvasRenderingContext2D, {
-  story, title, format, left, inner, top, available,
-}: Layout & { story: Story }) {
+  rows, title, format, left, inner, top, available,
+}: Layout & { rows: Result[] }) {
   const size = { ...scale[format] };
   // Content: measured once, then painted, centred between header and footer.
   const half = (inner - 40) / 2;
-  const details = [
-    ["Type", story.type.title],
-    ["Cheating with", story.partner.title],
-    ["Go-to excuse", sceneCopy(story).reply],
-    ["Cheat spot", story.scene.venue],
-  ].slice(0, size.details);
+  const stats = rows.filter(row => row.id === "score" || row.id === "caught" || row.id === "demand");
+  const details = rows.filter(row => !stats.includes(row)).map(row => [row.label, row.value]);
 
   const heading = title.toUpperCase();
   let titleSize = fitBlock(ctx, heading, inner, available * .33, size.title).px;
@@ -280,15 +266,16 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
     y += text(heading, `900 ${titleSize}px ${poster}`, red, left, inner, titleSize);
     y += size.gap;
 
-    const stats = [[story.score, "/100", "Cheater Score"], [story.caught, "%", "Getting caught"]] as const;
-    stats.forEach(([value, suffix, label], i) => {
+    stats.forEach(({ value: stat, id, label }, i) => {
+      const value = parseInt(stat, 10);
+      const suffix = id === "score" ? "/100" : "%";
       const at = left + i * (half + 40);
       rule(at, half);
       if (!paint) return;
       ctx.font = `700 ${size.label}px ${display}`;
       ctx.letterSpacing = "3px";
       ctx.fillStyle = muted;
-      ctx.fillText(label.toUpperCase(), at, y + 18);
+      ctx.fillText(label.toUpperCase(), at, y + 18, half);
       ctx.letterSpacing = "0px";
       ctx.font = `900 ${size.big}px ${poster}`;
       const width = ctx.measureText(String(value)).width + ctx.measureText(suffix).width * .36;
@@ -311,7 +298,7 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
           ctx.font = `700 ${size.label}px ${display}`;
           ctx.letterSpacing = "3px";
           ctx.fillStyle = muted;
-          ctx.fillText(label.toUpperCase(), at, y + 16);
+          ctx.fillText(label.toUpperCase(), at, y + 16, half);
           ctx.letterSpacing = "0px";
         }
         const saved = y;
@@ -325,7 +312,7 @@ function drawSummary(ctx: CanvasRenderingContext2D, {
 
     if (size.quote) {
       y += size.gap * 0.4;
-      y += text(story.scoreLine, `700 ${size.value * 1.15}px ${display}`, red, left, inner, size.value * 1.35);
+      y += text(rows[0].line, `700 ${size.value * 1.15}px ${display}`, red, left, inner, size.value * 1.35);
     }
     return y - start;
   };

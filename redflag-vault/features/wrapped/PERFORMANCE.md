@@ -1,6 +1,6 @@
 ---
 id: wrapped-performance
-date: 2026-12-26
+date: 2026-12-29
 status: active
 tags: [wrapped, playback, performance, testing]
 ---
@@ -9,21 +9,23 @@ tags: [wrapped, playback, performance, testing]
 
 ## Context
 
-Repeated taps through an existing Wrapped produced visible pauses on desktop. The test separates playback from the photo review and report request. A production Chrome session used five generated 2,048 × 2,048 PNGs, the normal player and a simulated report. All seven answers were revealed once with reduced motion. With motion restored, the test pressed Previous nine times and Next nine times at 350 ms intervals, then allowed 850 ms to settle. It checked the order of all 18 destinations.
+The current timing run starts at Cheater Score. It completes the high path with reduced motion, including both partner actions. With motion restored it revisits every result in both directions at 350 ms intervals. Five 2,000 × 2,000 synthetic stills exercise URL reuse without triggering the 4 MP preparation threshold. Verify the six results and summary in order.
 
 ## Decision
 
-Keep the nine cards, reveals, sounds, controls, source photos and export quality. Reduce work in the time between a press and the next painted frame.
+Keep the accepted values and deliberate reveals intact. Decouple palette changes from card transitions. Reuse local object URLs while the player is open and reserve canvas drawing for the share dialog.
 
 ### Where the time went
 
 - **Palette changes.** The old player animated two inherited CSS colour properties over 900 ms. That repeatedly changed the inputs to text, SVG, borders, blended backgrounds and both cards. In the same throttled comparison, disabling only those transitions raised animation callbacks from 7.7 to 22.8 per second. Hiding the outgoing copy alone yielded 7.8, hiding the marquee 5.6 and disabling the blur 6.5. Timing varies, but the inherited animation was the clearest individual cost. The replacement resolves each palette once and fades a plain layer of the previous colour.
 - **Forced layout.** In a separate throttled run after the first fixes, a page scroll reset took 17–178 ms per card. Suppressing that reset alone transferred the work to immediate focus, which took up to 149 ms. The diagnostic with both calls suppressed cut layouts from 38 to 20. The player now resets the page on entry, lets each card own its scroll and moves focus after a paint if the user hasn't moved it elsewhere.
-- **Overlapping animation.** A new copy of the departing card used to restart all its animations. Now the copy is inert and still inside, and an interrupted transition drops the copy entirely. A return visit skips the answer animation. At widths up to 600 px or heights up to 510 px, a step back or return to a revealed answer uses the lighter transition even after a pause. During rapid changes the card moves for 200 ms. The decorative portrait fades back in when the user settles on a card. The player also avoids two large animated blurs, the grain overlay and animation of large corner radii. The progress meter scales and the puzzle piece translates without changing layout on each pointer move.
+- **Overlapping animation.** A new copy of the departing card used to restart all its animations. Now the copy is inert and still inside, and an interrupted transition drops the copy entirely. A return visit skips the answer animation. At widths up to 600 px or heights up to 510 px, a step back or return to a revealed answer uses the lighter transition even after a pause. During rapid changes the card moves for 200 ms. The player also avoids two large animated blurs, the grain overlay and animation of large corner radii. The market line and its cited image use matching distance and timing along the series.
 - **Photo reuse.** The same five files produced 18 distinct image URLs during a measured cycle. A player-local map keeps five through replay and the conclusion, then revokes them on close. This reduces duplicate resource requests. The browser decides when to decode and evict pixels. The source viewer and opt-in export retain the original reviewed data.
 - **Background work.** The selection workers finish before playback. The card navigator never requests another report. The share canvas is created only when the composer mounts. Removing those capabilities would not address these measured navigation costs.
 
 ## Consequences
+
+The following numbers are historical measurements from the earlier player. See the [acceptance record](../../runs/ACCEPTANCE.md) for current checks.
 
 | Playback profile | Avg. frame callbacks/s | 95th percentile gap | Gaps above 50 ms | Worst gap | Style recalculation |
 | --- | ---: | ---: | ---: | ---: | ---: |

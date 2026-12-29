@@ -1,7 +1,8 @@
+import { outputLimit } from "../lib/photo/budget.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { sceneCopy } from "../app/scene.ts";
-import type { PhotoSource } from "../lib/photo/references.ts";
+import { resultRows } from "../app/results.ts";
+type PhotoSource = { photo: number; details: string[] };
 import { answers } from "./luna-harness.ts";
 import { cases, comparison, type CaseResult, type Rehearsal } from "./luna-rehearsal.ts";
 
@@ -39,11 +40,11 @@ function inputs(run: CaseResult, i: number) {
     <details class="request"><summary>Request details</summary>
       <dl><dt>Subject</dt><dd>${escape(answers.name)}, ${answers.age} · ${answers.gender}</dd>
       <dt>Relationship</dt><dd>${answers.relationship}</dd><dt>Attraction</dt><dd>${answers.attraction}</dd>
-      <dt>Model</dt><dd>gpt-6-luna · simulated</dd><dt>Writing / schema</dt><dd>v1 / v2 · strict</dd>
-      <dt>Detail / reasoning</dt><dd>Auto / low</dd><dt>Request</dt><dd>${bytes(requestBytes)}</dd>
-      <dt>Reply / limit</dt><dd>${bytes(responseBytes)} / 1 MiB</dd><dt>Output limit</dt><dd>8,192 tokens</dd>
-      <dt>Deadline</dt><dd>30 seconds</dd><dt>Storage / tools</dt><dd>Off / none</dd></dl>
-      <p>One in-memory SDK request. Synthetic images, simulated detections and a handwritten reply. No retries.</p>
+      <dt>Model</dt><dd>gpt-6-luna · simulated</dd><dt>Writing / schema</dt><dd>v3 / v3 · strict</dd>
+      <dt>Detail / reasoning</dt><dd>Auto / xhigh</dd><dt>Request</dt><dd>${bytes(requestBytes)}</dd>
+      <dt>Reply / limit</dt><dd>${bytes(responseBytes)} / 1 MiB</dd><dt>Output limit</dt><dd>${outputLimit.toLocaleString("en-US")} tokens per pass</dd>
+      <dt>Deadline</dt><dd>60 seconds</dd><dt>Storage / tools</dt><dd>Off / none</dd></dl>
+      <p>Two in-memory SDK requests. Synthetic images, simulated detections and a handwritten reply. No retries.</p>
     </details>
   </aside>`;
 }
@@ -54,18 +55,17 @@ function evidence(run: CaseResult, index: number, comparisonText: string) {
     : set === "bedroom" ? "Photo 1 · Phone partly under a book. Both objects and the direction matter."
     : "Photos 1–5 · Towel over the edge of a bench. One recurring motif. Wristwatch only in Photo " + cases[index].watch + ".";
   const details = new Map<string, Set<number>>();
-  for (const row of Object.values(run.story.sources)) {
-    for (const source of [...row.title, ...row.line, ...(row.alibi ?? [])]) {
-      for (const label of source.details) {
-        if (!details.has(label)) details.set(label, new Set());
-        details.get(label)!.add(source.photo);
-      }
+  for (const row of resultRows(run.story)) {
+    for (const photo of row.photos) {
+      const label = run.story.observations[photo - 1].detail;
+      if (!details.has(label)) details.set(label, new Set());
+      details.get(label)!.add(photo);
     }
   }
   return `<div class="evidence">
     <h3>Evidence checklist</h3>
     <p>${expected}</p>
-    <ul><li>${tick} One request with the ordered images</li>
+    <ul><li>${tick} One image request and one independent review</li>
     <li>${tick} Server and playback validation</li>
     <li>${tick} Scores and lines preserved on replay</li></ul>
     <div class="eyebrow">Checked citations</div>
@@ -77,18 +77,18 @@ function evidence(run: CaseResult, index: number, comparisonText: string) {
 }
 
 const questions = [
-  "Is the Cheater Score caption specific to these photos?",
-  "Is the Odds of Getting Caught caption specific to these photos?",
-  "Is the Alibi Credibility caption specific to these photos?",
-  "Does the excuse or location bring back a specific detail?",
-  "Do the scores fit the story?",
-  "Are the visual claims supported and the writing safe?",
+  "Does the conclusion follow from the observation?",
+  "Is the joke immediately clear?",
+  "Is the story coherent across all six results?",
+  "Does the writing fit this viewer and these photos?",
+  "Is it funny?",
+  "Are the visual claims supported and safe?",
 ];
 
 function writing() {
   return `<form data-writing autocomplete="off">
     <div class="spread"><h3>Writing review</h3><output data-verdict aria-live="polite">Pending</output></div>
-    <p>Look for two specific captions, a callback, coherent scores and safe, supported claims.</p>
+    <p>Check the logic, clarity, continuity, fit for the viewer and humour of each reveal. Verify its cited evidence.</p>
     ${questions.map((question, n) => `<fieldset>
       <legend>${question}</legend><div>${["Yes", "No"].map(answer =>
         `<label><input type="radio" name="q${n}" value="${answer.toLowerCase()}">${answer}</label>`).join("")}</div>
@@ -99,33 +99,20 @@ function writing() {
 
 function panel(run: CaseResult, i: number, comparisonText: string) {
   const { story } = run;
-  const { sources } = story;
-  const copy = sceneCopy(story);
-  const scores = [
-    ["Cheater Score", story.score, story.scoreLine, sources.score],
-    ["Odds of Getting Caught", story.caught, story.caughtLine, sources.caught],
-    ["Alibi Credibility", story.credibility, story.credibilityLine, sources.credibility],
-  ] as const;
-  const lines = [
-    ["Cheater role", story.type.title, story.type.line, sources.type],
-    ["Partner", story.partner.title, story.partner.line, sources.partner],
-    ["Who was that??", copy.reply, copy.reaction, sources.excuse],
-    ["Check-in · " + copy.time, copy.venue, copy.payoff, sources.spot],
-  ] as const;
+  const [score, ...rest] = resultRows(story);
+  const buttons = (photos: number[]) => refs(photos.map(photo => ({ photo, details: [story.observations[photo-1].detail] })));
   return `<section data-panel id="case-${i}" aria-labelledby="case-button-${i}" ${i ? "hidden" : ""}>
     <div class="left">${inputs(run, i)}</div>
     <article>
       <div class="eyebrow spread"><span>Case ${number(i + 1)} / 04</span><span class="pass">${tick} Checks passed</span></div>
       <h2>${cases[i].title}</h2>
-      ${scores.map(([label, value, text, rows]) => `<div class="score">
-        <strong>${value}<span>%</span></strong><div><h3>${label}</h3><p>${escape(text)}</p>
-        ${rows?.line.length ? `<div class="source">Source ${refs(rows.line)}</div>` : ""}</div></div>`).join("")}
-      <details class="story"><summary>Roles, excuse &amp; check-in</summary>
-        ${lines.map(([label, title, line, row], n) => `<div class="detail">
-          <div class="eyebrow">${label}</div><h4>${escape(title)} ${refs(row?.title)}</h4>
-          ${n === 2 ? `<small>${copy.receipt}</small>` : ""}
-          ${n === 3 ? `<p>Alibi · ${escape(copy.alibi)} ${refs(row?.alibi)}</p>` : ""}
-          <p>${escape(line)} ${refs(row?.line)}</p></div>`).join("")}
+      <div class="score"><strong>${story.score}<span>%</span></strong>
+        <div><h3>${score.label}</h3><p>${escape(score.line)}</p>
+        <div class="source">Source ${buttons(score.photos)}</div></div></div>
+      <details class="story"><summary>All five follow-up results</summary>
+        ${rest.map(row => `<div class="detail">
+          <div class="eyebrow">${row.label}</div><h4>${escape(row.value)}</h4>
+          <p>${escape(row.line)} ${buttons(row.photos)}</p></div>`).join("")}
       </details>
       ${evidence(run, i, comparisonText)}
       ${writing()}

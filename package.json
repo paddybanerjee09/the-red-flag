@@ -10,10 +10,11 @@
     "test:personal": "node --experimental-strip-types tests/personal.browser.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test \"tests/*.test.*\"",
+    "test": "node --experimental-strip-types --test --test-concurrency=4 \"tests/*.test.*\"",
     "test:mediapipe": "node tests/mediapipe.browser.mjs",
     "test:browser": "node tests/wrapped.browser.mjs",
     "test:wrapped-perf": "node tests/wrapped.browser.mjs --performance",
+    "evaluate:luna": "node --experimental-strip-types evaluation/run.mjs",
     "rehearse:luna": "node --experimental-strip-types tests/run-luna-rehearsal.ts",
     "test:luna-review": "node tests/luna-review.browser.mjs",
     "rehearse:counts": "node --experimental-strip-types tests/run-luna-counts.ts",
@@ -31,7 +32,8 @@
     "openai": "7.82.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "undici": "7.28.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

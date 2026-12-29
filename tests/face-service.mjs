@@ -15,23 +15,24 @@ const answers = { ...quiz, attraction: "Male" };
 // A minimal framing-only fixture tests both parsers without asserting that a
 // prop in an unrelated test scene was present in this sample.
 export function framingFixture(frames) {
-  const shape = frames[0].framing;
-  const detail = shape[0].toUpperCase() + shape.slice(1) + " framing";
-  const observations = frames.map((_, i) => ({
-    photo: i + 1, imageQuality: "adequate", features: [], customObjects: [], arrangements: [],
+  const observations = frames.map(({ framing }, i) => ({
+    photo: i + 1, detail: framing[0].toUpperCase() + framing.slice(1) + " framing",
   }));
+  const line = text => ({ text, photos: [1] });
   return { observations, report: {
     ...picks,
-    scoreLine: "The frame has been commissioned to keep a secret.",
-    caughtLine: "The edge of the photo has asked for a second opinion.",
-    credibilityLine: "The crop has a much tighter story than its owner.",
+    scoreLine: line("{Name} commissioned a frame to keep a secret."),
+    giveaway: line("The edge of the photo has asked for a second opinion."),
+    caughtLine: line("The uncropped copy was forwarded to the group."),
+    credibilityLine: line("The crop has a much tighter story than its owner."),
+    type: { title: "The Photo Editor", line: line("Every version of the story gets a little narrower.") },
     partners: { male: {
-      role: picks.partners.male.role,
-      excuse: { firstPersonText: "I was helping him frame the portrait.", readTime: "22:10",
-        reactionLine: "The picture has declined to comment." },
-      scene: { time: "22:05", venue: "Framing studio", alibi: "Picking up a print",
-        line: "The frame came with a second address." },
-      references: [{ field: "excuse", photo: 1, detail }],
+      excuse: line("I was helping him frame the portrait."), readTime: "22:10",
+      reaction: line("The picture has declined to comment."),
+      alibi: line("Picking up a print usually takes an hour."),
+      clue: line("Someone ordered a second copy."),
+      secondClue: line("He has access to the negatives."),
+      partner: { title: "The Retoucher", line: line("He left the date in by mistake.") },
     } },
   } };
 }
@@ -77,7 +78,16 @@ async function exercise({ name, photos }, block) {
     },
     ...createOfflineLunaAdapter(async ({ body }) => {
       requests++;
-      const content = JSON.parse(body).input[0].content;
+      const input = JSON.parse(body);
+      const content = input.input[0].content;
+      if (requests === 2) {
+        assert.equal(input.text.format.name, "wrapped_review");
+        assert.equal(content.length, 1);
+        assert.deepEqual(JSON.parse(content[0].text).draft, framingFixture(frames));
+        return Response.json({ ...complete({ edits: [] }), model: "gpt-6-luna",
+          usage: { input_tokens: 4000, output_tokens: 500, total_tokens: 4500 } });
+      }
+      assert.equal(requests, 1);
       assert.equal(content.length, 1 + 2 * files.length);
       for (const [i, frame] of frames.entries()) {
         const cue = JSON.parse(content[1 + 2 * i].text);
@@ -100,7 +110,7 @@ async function exercise({ name, photos }, block) {
   assert.equal(checked.length, files.length);
   assert.equal(launches, block ? 0 : 1);
   if (!block && !requests) console.error(name, "| batch withheld", result.status, Math.round(elapsed) + "ms");
-  assert.equal(requests, block ? 0 : 1);
+  assert.equal(requests, block ? 0 : 2);
   if (block) {
     assert.equal(result.status, 422);
     console.log(name, "| final screen denied, no Python bytes or SDK requests");
@@ -109,8 +119,8 @@ async function exercise({ name, photos }, block) {
   assert.equal(result.status, 200);
   const story = storyFromReply(await result.json(), answers, frames);
   assert.equal(story.score, picks.score);
-  assert.equal(story.sources.excuse.title[0].photo, 1);
-  console.log(name, "| face service", Math.round(elapsed) + "ms | one Python batch, one SDK fake, playback parsed");
+  assert.deepEqual(story.excuse.photos, [1]);
+  console.log(name, "| face service", Math.round(elapsed) + "ms | one Python batch, two simulated SDK calls, playback parsed");
 }
 
 export async function verifyFaceService(batches) {

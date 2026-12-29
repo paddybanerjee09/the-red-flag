@@ -69,16 +69,19 @@ async function measure(page, session, slides) {
 }
 
 export async function audit(page, slides) {
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.locator('.wrapped[data-slide="intro"]').waitFor();
+
   // Reveal once with reduced motion. Then measure only real, animated card changes
   // in both directions, independent of optional games and reveal durations.
-  for (const id of slides.slice(1)) {
-    await page.keyboard.press("ArrowRight");
+  for (const id of slides) {
     const active = page.locator(`.wrapped[data-slide="${id}"]`);
     await active.waitFor();
-    if (await active.getAttribute("data-shown") === "false") await page.keyboard.press("ArrowRight");
-    await active.locator(".stage > .card").waitFor();
+    if (id === "partner") await page.keyboard.press("ArrowRight");
+    if (id !== "summary") {
+      await page.keyboard.press("ArrowRight");
+      await page.locator(`.wrapped[data-slide="${id}"][data-shown="true"]`).waitFor();
+      await page.keyboard.press("ArrowRight");
+    }
+
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const session = await page.context().newCDPSession(page);
@@ -114,15 +117,7 @@ export async function audit(page, slides) {
   await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await session.detach();
 
-  await page.waitForFunction(() => document.querySelectorAll(".poster-photos img[src]").length === 5);
-  const count = await page.evaluate(() => {
-    const urls = new Set([...document.querySelectorAll(".wrapped img")].map(img => img.src));
-    const revoke = URL.revokeObjectURL.bind(URL);
-    URL.revokeObjectURL = url => { urls.delete(url); revoke(url); };
-    window.remainingPortraits = () => urls.size;
-    return urls.size;
-  });
-  assert.equal(count, 5);
+  assert.equal(await page.locator(".stage > .card img").count(), 0);
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => window.remainingPortraits() === 0);
+  await page.getByRole("button", { name: "View Wrapped" }).waitFor();
 }

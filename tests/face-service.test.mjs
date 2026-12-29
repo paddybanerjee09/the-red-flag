@@ -28,7 +28,12 @@ test("all screens precede one face batch, only framing and light reach generatio
       return [first, { ...observe(images[1]), faces: [{ ...face, expression: "one eye closed" }] }];
     },
     transport: async request => {
-      order.push("generation");
+      if (request.text.format.name === "wrapped_review") {
+        order.push("editor");
+        assert.equal(request.input[0].content.length, 1);
+        return complete({ edits: [] });
+      }
+      order.push("writer");
       calls.push(...request.input[0].content.slice(1).filter(item => item.type === "input_text")
         .map(item => JSON.parse(item.text)));
       return complete({ observations: [book, { ...book, photo: 2 }], report: picks });
@@ -38,7 +43,7 @@ test("all screens precede one face batch, only framing and light reach generatio
   assert.equal(result.status, 200);
   assert.deepEqual(order, [
     "specialist original 1", "specialist original 2", "specialist normalized 1", "specialist normalized 2",
-    "general normalized 1", "general normalized 2", "batch", "generation",
+    "general normalized 1", "general normalized 2", "batch", "writer", "editor",
   ]);
   assert.deepEqual(calls, [1, 2].map(photo => ({
     photo, framing: "landscape", brightness: "high",

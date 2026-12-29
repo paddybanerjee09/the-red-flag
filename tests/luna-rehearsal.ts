@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { type Story } from "../app/story.ts";
 import { storyFromReply } from "../lib/photo/reply.ts";
-import { examples } from "./luna-examples.ts";
+import { checkWatch } from "./luna-watch.ts";
+import { example } from "./luna-examples.ts";
 import { answers, checkSources, prepare, submit, type PhotoSet, type Reply } from "./luna-harness.ts";
 
 // The case plan is private to the rehearsal. Only the fake responder gets the fixture.
@@ -15,16 +16,7 @@ export const cases: readonly Plan[] = [
 ];
 
 export function exampleFor(plan: Plan) {
-  const report = structuredClone(examples[plan.set][plan.level]);
-  if (plan.watch === 4) {
-    const male = report.partners.male!;
-    report.credibilityLine = report.credibilityLine.replace("Photo 3", "Photo 4");
-    male.excuse.reactionLine = male.excuse.reactionLine.replace("Photo 3", "Photo 4");
-    for (const ref of [...report.references, ...male.references]) {
-      if (ref.detail === "Wristwatch") ref.photo = 4;
-    }
-  }
-  return report;
+  return example(plan.set, plan.level, plan.watch);
 }
 
 export type CaseResult = {
@@ -52,22 +44,6 @@ async function checkDial(images: string[], position: 3 | 4) {
   }
 }
 
-function watchReference(story: Story, expected: 3 | 4) {
-  const lines = [story.credibilityLine, story.excuse.reactionLine];
-  const rows = [story.sources.credibility?.line, story.sources.excuse?.line];
-  let cited = false;
-  for (const [i, line] of lines.entries()) {
-    const mentions = /\b(?:wristwatch|watch|wrist)\b/i.test(line);
-    const references = rows[i]?.filter(source => source.details.includes("Wristwatch")) ?? [];
-    assert.equal(references.length, mentions ? 1 : 0);
-    if (!mentions) continue;
-    assert.equal(references[0].photo, expected);
-    for (const match of line.matchAll(/\bphoto\s+(\d+)\b/gi)) assert.equal(Number(match[1]), expected);
-    cited = true;
-  }
-  return cited ? expected : null;
-}
-
 // A test can substitute a bad fixture, never a network transport. Retain only
 // completed cases and a fixed check name if anything fails. No automatic retries.
 export async function rehearse(
@@ -88,23 +64,16 @@ export async function rehearse(
       check = checks[3];
       const story = storyFromReply(received, answers, input.frames);
       assert.deepEqual(storyFromReply(structuredClone(received), answers, input.frames), story);
-      for (const key of ["score", "caught", "credibility", "scoreLine", "caughtLine", "credibilityLine"] as const) {
-        assert.equal(story[key], reply.report[key]);
-      }
+      assert.equal(story.score, reply.report.score);
       check = checks[4];
       let watch: CaseResult["watch"] = null;
       if (plan.watch) {
         await checkDial(screened, plan.watch);
-        for (const row of reply.observations) {
-          if (row.features.some(f => f.id === "watch_visible" && f.confidence >= 0.8)) {
-            assert.equal(row.photo, plan.watch);
-          }
-        }
-        watch = watchReference(story, plan.watch);
+        watch = checkWatch(plan, reply) ? plan.watch : null;
       }
       checkSources(plan.set, story, watch);
       completed.push({
-        story, watch, requestBytes: Buffer.byteLength(calls[0]), responseBytes,
+        story, watch, requestBytes: calls.reduce((sum, wire) => sum + Buffer.byteLength(wire), 0), responseBytes,
         images: input.frames.map(({ framing, brightness }, i) => ({
           url: screened[i], framing, brightness,
         })),

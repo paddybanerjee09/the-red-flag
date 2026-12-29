@@ -6,12 +6,13 @@ import { FlagArt, Wordmark } from "./artwork";
 import { AgeGate } from "./AgeGate";
 import { isLoopback } from "./photoRequests";
 import { localNotice } from "./PhotoStep";
+import { disclaimer } from "./disclaimer";
 import Questionnaire, { emptyAnswers } from "./questionnaire";
 
 const instructions = [
   { icon: CalendarDays, title: "Start with a name", text: "Enter a first name and age in whole years." },
   { icon: Heart, title: "Define the relationship", text: "Tell us their gender, who they’re attracted to and how you know them." },
-  { icon: ScanFace, title: "Review the details", text: "Take or select one to five photos. Preview them in this browser." },
+  { icon: ScanFace, title: "Review the details", text: "Take or select 1-5 photos. Review the full set together." },
 ];
 
 export default function Home() {
@@ -76,10 +77,10 @@ export default function Home() {
   }
 
   return (
-    <main className="landing">
+    <main className="landing" id="top" tabIndex={-1}>
       {screen === "restricted" && <AgeGate restricted onBack={() => exit(true)} />}
-      <header className="topbar bounds">
-        <Wordmark />
+      <header className="topbar">
+        <a href="#top" aria-label="The Red Flag home"><Wordmark /></a>
         <nav aria-label="Main">
           <a href="#how">How it works</a>
           <button type="button" onClick={() => {
@@ -128,41 +129,23 @@ export default function Home() {
           </div>
         </form>
       </section>
-      <section id="how" className="how">
+      <section id="how" className="how" aria-labelledby="how-heading" tabIndex={-1}>
         <div className="bounds">
-          <h2>How it works</h2>
-          <section className="pitch-copy" aria-labelledby="proposal">
+          <h2 id="how-heading">How it works</h2>
+          <div className="pitch-copy">
             <div className="premise">
-              <h3 id="proposal">Research proposal</h3>
               <p>
                 Dating apps let you filter by age, height, distance, and occupation,
                 but not what really matters: <strong>Loyalty.</strong>
               </p>
               <p>
-                AI can now tell you if your partner is looking elsewhere online,
-                but can it tell you <strong>in advance?</strong>
+                In light of recent events concerning a very popular tech CEO, infidelity has even proven to be a matter of <strong>national security</strong>
               </p>
             </div>
-            <div className="method">
-              <p>
-                Yes it can. The Red Flag uses <strong>advanced computer vision</strong> to
-                estimate the likelihood of infidelity using photos of your intended
-                subject, whether it be a prospective partner, or even yourself.
-              </p>
-              <p>
-                Our model evaluates <strong>facial features and posture</strong>, controlling
-                for lighting and angles, to give an insight into the psychology of
-                the person behind the lens.
-              </p>
-              <p>
-                We run a <strong>2-step inference analysis</strong>, using research from
-                the DSM-5 and other reputable sources to see what traits correlate
-                with pro/anti cheating behaviours along with what physical indicators
-                can predict them.
-              </p>
-              <p className="baseline"><strong>Mirror selfies</strong> are assessed against a separate baseline.</p>
-            </div>
-          </section>
+            <p className="method">
+              Test your loyalty now—or your partner’s—using our state of the art infidelity detection software. With up to 5 photos of your intended subject, we will not only tell you how likely they are to step outside the bounds of a relationship, but also what their cheating career (or lack thereof) may look like in the form of a Spotify-style “wrapped” experience! Spoiler: Whether your target is a cheater or not, there are no nice outcomes. Proceed at your own risk and <a href="#top">expose a cheater</a>
+            </p>
+          </div>
           <ol>
             {instructions.map(({ icon: Icon, title, text }) => (
               <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
@@ -173,17 +156,17 @@ export default function Home() {
       </section>
       <footer className="bounds">
         <Wordmark />
-        <p>Don’t get your hopes up.</p>
+        <p>{disclaimer}</p>
       </footer>
       <dialog ref={about} aria-labelledby="about-title">
         <button className="circle close" aria-label="Close" onClick={() => about.current?.close()}><X /></button>
         <h2 id="about-title">The Red Flag</h2>
         <p>You must be 18 or older to select photos. Everyone shown must be at least 18.</p>
         <p>{localAbout ? <><strong>Local review</strong><br /><span>{localNotice}</span></>
-          : "Photo analysis is unavailable. Selected files stay in this browser."}</p>
+          : "Preview only. No uploads or reports are available."}</p>
         {localAbout === "127.0.0.1" && (
-          <p>In the private version, choosing Generate sends the originals to your local server. OpenAI receives
-            full images, questionnaire answers, framing and brightness for a token count and a report.
+          <p>In the private version, choosing Generate sends reviewed files to your local server. OpenAI receives
+            full images, questionnaire answers, framing and brightness to count inputs, write a report and review the writing.
             For groups and manual selections, it also receives the selected position.</p>
         )}
         <p>Review the share card before exporting. The name is included by default. Adding a photo is optional.</p>

@@ -21,6 +21,12 @@ function startWorker() {
 // A batch is created only after permission. Reuse one worker across its sequential checks.
 export class PhotoWorkers {
   private worker?: Worker;
+  readonly timeoutMs: number;
+
+  constructor(mode: "interactive" | "evaluation" = "interactive") {
+    // A cold model load on a power-limited machine can exceed the UI deadline.
+    this.timeoutMs = mode === "evaluation" ? 25_000 : 5_000;
+  }
 
   get() {
     return this.worker ??= startWorker();
@@ -42,7 +48,7 @@ async function request(file: File, photoId: string, signal: AbortSignal, batch?:
     return await new Promise<unknown>((resolve, reject) => {
       cancel = () => reject(signal.reason);
       signal.addEventListener("abort", cancel, { once: true });
-      timer = setTimeout(() => resolve(unavailable), 5_000);
+      timer = setTimeout(() => resolve(unavailable), batch?.timeoutMs ?? 5_000);
       worker.onerror = worker.onmessageerror = () => resolve(unavailable);
       worker.onmessage = ({ data }: MessageEvent<unknown>) => {
         if (data && typeof data === "object" && "photoId" in data &&

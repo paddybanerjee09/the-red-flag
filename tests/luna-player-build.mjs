@@ -58,8 +58,13 @@ async function styles() {
   return [inter, space, barlow, css, local].join("\n");
 }
 
+let assets;
+export function preparePlayer() {
+  return assets ??= Promise.all([compile(), styles()]);
+}
+
 export async function playerPage(data) {
-  const [bundle, css] = await Promise.all([compile(), styles()]);
+  const [bundle, css] = await preparePlayer();
   const js = bundle.replaceAll("\r\n", "\n");
   if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error("Unsafe inline asset");
   const hash = createHash("sha256").update(js).digest("base64");

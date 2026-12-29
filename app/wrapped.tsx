@@ -1,17 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Calculator, Car, Check, Code, Crown,
-  Dumbbell, Eye, Flag, Gem, GraduationCap, Guitar, Heart, Laptop,
-  Martini, MessageCircle, Music, Orbit, Palette, PawPrint, Piano, Puzzle,
-  RotateCcw, Salad, ScrollText, Search, Share2, Sparkles, Star, Sun, X,
+  ArrowLeft, ArrowRight, Check, CheckCheck, Eye, Heart, LockKeyhole, MailOpen, Pause, Play,
+  RotateCcw, Share2, Sparkles, UserRoundSearch, X,
 } from "lucide-react";
-import { LocationMap, Sticker, Wordmark } from "./artwork";
+import { Sticker, Wordmark } from "./artwork";
 import EndScreen, { StoryShare } from "./endscreen";
-import { PlaybackPortraits, Portrait } from "./portrait";
-import { PhotoLabels, PhotoViewer } from "./PhotoViewer";
-import type { PhotoSource } from "../lib/photo/references";
-import { sceneCopy } from "./scene";
-import type { Story } from "./story";
+import { PlaybackPortraits } from "./portrait";
+import { Evidence, PhotoViewer } from "./PhotoViewer";
+import { Breakdown, Comparison, Demand } from "./StoryCharts";
+import { clockText, cited, resultRows, type Result, type ResultID } from "./results";
+import { renderText, type Story } from "./story";
 
 type Props = {
   story: Story;
@@ -24,18 +22,7 @@ type Props = {
   onRestart: () => void;
 };
 
-const cards = [
-  { id: "intro", label: "Intro" },
-  { id: "score", label: "Cheater Score" },
-  { id: "excuse", label: "Go-to Excuse" },
-  { id: "caught", label: "Odds of Getting Caught" },
-  { id: "credibility", label: "Alibi Credibility" },
-  { id: "type", label: "Cheater Type" },
-  { id: "spot", label: "Cheat Where" },
-  { id: "partner", label: "Cheating With" },
-  { id: "summary", label: "Summary" },
-] as const;
-type Card = typeof cards[number]["id"];
+type Card = ResultID | "summary";
 type Phase = "hidden" | "building" | "revealed";
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const estimates = ["0–33", "34–66", "67–100"];
@@ -83,16 +70,13 @@ function Words({ text }: { text: string }) {
   </span>);
 }
 
-// Backdrop shapes and the recurring photo. Each card only changes CSS
-// variables, so everything glides to its next position instead of resetting.
-function Scenery({ card, word, photo }: { card: Card; word: string; photo?: File }) {
+function Scenery({ card, word }: { card: Card; word: string }) {
   // Bound the width of the moving text layer, even for long card names.
   const repeats = Math.ceil(36 / (word.length + 3));
   const line = (word + "  ✦  ").repeat(repeats);
   return <div className="scenery" aria-hidden="true">
     <i className="blob one" /><i className="blob two" /><i className="blob three" />
     <div className="marquee" key={card}><span style={{ animationDuration: repeats * 40 / 6 + "s" }}>{line}{line}</span></div>
-    {photo && <div className="figure"><Portrait cropped file={photo} /></div>}
   </div>;
 }
 
@@ -102,19 +86,8 @@ function Burst() {
   </svg>;
 }
 
-function PhotoSpread({ photos }: { photos: File[] }) {
-  return <div className="photo-spread" data-count={photos.length}>
-    <Burst />
-    {photos.map((file, i) => (
-      <div key={i} style={{ "--i": i } as CSSProperties}><Portrait cropped file={file} /></div>
-    ))}
-    <Sticker />
-    <Sparkles aria-hidden="true" />
-  </div>;
-}
-
 function Stat({ value, kind, phase, guess, predict, reveal }: {
-  value: number; kind: "score" | "caught" | "credibility"; phase: Phase; guess?: number;
+  value: number; kind: "score" | "caught"; phase: Phase; guess?: number;
   predict: (i: number) => void; reveal: () => void;
 }) {
   const hit = guess === (value <= 33 ? 0 : value <= 66 ? 1 : 2);
@@ -133,121 +106,24 @@ function Stat({ value, kind, phase, guess, predict, reveal }: {
       {kind === "caught" ? <Eye aria-hidden="true" /> : <Burst />}
       <span className="mystery-mark" aria-hidden="true">?</span>
     </button>
-    {kind !== "credibility" && <div className="estimate" role="group" aria-label="Estimate the result">
+    <div className="estimate" role="group" aria-label="Estimate the result">
       <p>{phase === "building" ? "Comparing estimates…" : "Estimate the range or tap to reveal"}</p>
       {estimates.map((range, i) => <button key={range} type="button" data-selected={guess === i}
         onClick={() => predict(i)}>{range}{kind === "caught" && "%"}</button>)}
-    </div>}
-  </>;
-}
-
-// Each catalog entry gets its own symbol on the connected piece.
-const symbols: Record<string, typeof Star> = {
-  "The Tech Bro": Laptop, "The Gym Guy": Dumbbell, "The Basic Guy": Martini,
-  "The Old Rich Billionaire": Crown, "The Quant Bro": Calculator, "The Math Nerd": Brain,
-  "The Piano Guy": Piano, "The Sensitive Englishman": Heart, "The Art Guy": Palette,
-  "The Stinky CS Student": Code, "The Wattpad Guy": ScrollText, "The Rockstar": Guitar,
-  "The Influencer": Star, "The Furry": PawPrint, "The Trump Supporter": Flag,
-  "The Frat Boy": GraduationCap, "The Performative Male": BookOpen, "The Car Guy": Car,
-  "The Labubu Guy": Puzzle, "The Discord Mod": MessageCircle, "The Almond Mom": Salad,
-  "The Alt Girl": Music, "The Yoga Girl": Sun, "The Pilates Princess": Dumbbell,
-  "The Dubai Matcha Influencer": Gem, "The Pick-Me": Heart, "The Nerd Girl": Brain,
-  "The Crystal Girl": Orbit, "The True-Crime Obsessive": Search, "The Sorority Girl": GraduationCap,
-  "The Texas Girl": Star, "One of the Boys": Martini,
-};
-
-function PartnerPuzzle({ photo, title, phase, connect }: {
-  photo: File; title: string; phase: Phase; connect: () => void;
-}) {
-  const [selected, setSelected] = useState(false);
-  const [near, setNear] = useState(false);
-  const slot = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ x: number; y: number; pointer: number } | null>(null);
-  const Symbol = Object.hasOwn(symbols, title) ? symbols[title] : Puzzle;
-  const joined = phase !== "hidden";
-
-  function move(event: PointerEvent<HTMLButtonElement>) {
-    const start = drag.current;
-    if (!start || event.pointerId !== start.pointer || !slot.current) return false;
-    const target = slot.current.getBoundingClientRect();
-    // Both buttons share an origin and size. Use the live slot to account for
-    // scrolling or an entrance still in flight, without measuring after a write.
-    const dx = event.clientX - start.x * target.width - target.left;
-    const dy = event.clientY - start.y * target.height - target.top;
-    event.currentTarget.style.translate = `${100 * dx / target.width}% ${100 * dy / target.height}%`;
-    const close = Math.hypot(dx, dy) < target.width * .38;
-    setNear(close);
-    return close;
-  }
-
-  function release(event: PointerEvent<HTMLButtonElement>) {
-    if (drag.current?.pointer !== event.pointerId) return;
-    const matched = event.type === "pointerup" && move(event);
-    drag.current = null;
-    event.currentTarget.style.translate = "";
-    event.currentTarget.style.transition = "";
-    setNear(false);
-    if (matched) connect();
-  }
-
-  return <>
-    <div className="puzzle" data-near={near || selected} data-joined={joined}>
-      <svg width="0" height="0" aria-hidden="true">
-        <defs>
-          <clipPath id="cut-left" clipPathUnits="objectBoundingBox">
-            <path d="M0 0H.8V.4C1.07 .25 1.07 .75 .8 .6V1H0Z" />
-          </clipPath>
-          <clipPath id="cut-right" clipPathUnits="objectBoundingBox">
-            <path d="M0 0H1V1H0V.6C.3375 .75 .3375 .25 0 .4Z" />
-          </clipPath>
-        </defs>
-      </svg>
-      <div className="puzzle-photo"><Portrait cropped file={photo} /></div>
-      <button ref={slot} className="puzzle-slot" type="button" aria-label="Place the missing piece"
-        aria-disabled={!selected || joined} onClick={() => { if (selected) connect(); }}>
-        <Puzzle aria-hidden="true" />
-      </button>
-      <button className="puzzle-piece" type="button" disabled={joined} aria-pressed={selected}
-        aria-label="Select the missing piece" onClick={() => setSelected(true)}
-        onPointerDown={event => {
-          if (!event.isPrimary || event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          const piece = event.currentTarget;
-          const rect = piece.getBoundingClientRect();
-          drag.current = {
-            x: (event.clientX - rect.left) / rect.width,
-            y: (event.clientY - rect.top) / rect.height,
-            pointer: event.pointerId,
-          };
-          piece.style.transition = "none";
-        }} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
-        {phase === "revealed" ? <span className="diagram" aria-hidden="true"><Symbol /><i /><i /><i /></span> : "?"}
-      </button>
     </div>
-    {phase === "revealed" ? <p className="title">{title}.</p> :
-      <p className="instruction" role="status">{joined ? "Match located" : selected
-        ? "Tap the outline to connect" : "Drag the piece into the outline"}</p>}
   </>;
 }
 
-function Summary({ story, photos, possessive }: { story: Story; photos: File[]; possessive: string }) {
+
+function Summary({ rows, possessive }: { rows: Result[]; possessive: string }) {
   return <div className="poster">
-    <div className="poster-head"><Wordmark />
-      <div className="poster-photos">
-        {photos.map((file, i) => <Portrait cropped key={i} file={file} />)}
-      </div>
-    </div>
+    <div className="poster-head"><Wordmark /><Sticker /></div>
     <p className="poster-title">{possessive} Cheater Wrapped</p>
     <dl>
-      <div className="big"><dt>Cheater Score</dt><dd>{story.score}<small>/100</small></dd></div>
-      <div className="big"><dt>Getting caught</dt><dd>{story.caught}<small>%</small></dd></div>
-      <div><dt>Type</dt><dd>{story.type.title}</dd></div>
-      <div><dt>Cheating with</dt><dd>{story.partner.title}</dd></div>
-      <div><dt>Excuse</dt><dd>{sceneCopy(story).reply}</dd></div>
-      <div><dt>Cheat spot</dt><dd>{story.scene.venue}</dd></div>
-      <div><dt>Alibi credibility</dt><dd>{story.credibility}%</dd></div>
+      {rows.map(row => <div key={row.id} className={"result-" + row.id}>
+        <dt>{row.label}</dt><dd>{row.value}</dd>
+      </div>)}
     </dl>
-    <p className="slogan">Don’t get your hopes up.</p>
   </div>;
 }
 
@@ -258,75 +134,84 @@ export default function Wrapped(props: Props) {
 function Player({ story, name, self, profile, soundButton, onSound, onClose, onRestart }: Props) {
   const [index, setIndex] = useState(0);
   const [ended, setEnded] = useState(false);
-  const [overlay, setOverlay] = useState<"share" | PhotoSource | null>(null);
+  const [overlay, setOverlay] = useState<"share" | number | null>(null);
   const [revealed, setRevealed] = useState<Card[]>([]);
   const [building, setBuilding] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [secondClue, setSecondClue] = useState(false);
+  const [slice, setSlice] = useState(0);
   const [guesses, setGuesses] = useState<Partial<Record<Card, number>>>({});
-  const [celebrate, setCelebrate] = useState(false);
   const slide = useRef<HTMLElement>(null);
   const exitLayer = useRef<HTMLDivElement>(null);
   const hold = useRef<number | undefined>(undefined);
   const held = useRef(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
-  const { id, label } = cards[index];
-  const result = id !== "intro" && id !== "summary";
-  const shown = !result || revealed.includes(id);
+  const rows = resultRows(story);
+  const row = rows.at(index);
+  const id: Card = row?.id ?? "summary";
+  const label = row?.label ?? "Summary";
+  const shown = !row || revealed.includes(id);
   const phase: Phase = shown ? "revealed" : building ? "building" : "hidden";
-  const possessive = self ? "Your" : name + "’s";
-  const is = self ? "are you" : "is " + name;
-  const photos = profile.photos;
-  const sources = shown && result ? story.sources[id] : null;
+  const frozen = paused || holding || overlay !== null;
+  const t = (text: string) => renderText(text, story.quiz);
+  const possessive = t("{Their}");
+  const evidence = { story, photos: profile.photos, onOpen: setOverlay };
 
   function replay() {
     onSound?.(220);
     setEnded(false);
     setRevealed([]);
     setGuesses({});
+    setSecondClue(false);
+    setSlice(0);
+    setPaused(false);
     flow(exitLayer.current, slide.current, id, true, false);
     setIndex(0);
   }
 
   function complete() {
     setBuilding(false);
-    setCelebrate(!reduced());
     setRevealed(current => [...current, id]);
     onSound?.(id === "score" || id === "caught" ? 95 : 660);
   }
 
   function reveal() {
-    if (shown || building) return;
+    if (shown || building || frozen) return;
+    if (id === "partner" && !secondClue) {
+      onSound?.(450);
+      setSecondClue(true);
+      return;
+    }
     if (reduced()) return complete();
     onSound?.(240);
     setBuilding(true);
   }
 
   function predict(guess: number) {
-    if (phase !== "hidden") return;
+    if (phase !== "hidden" || frozen) return;
     setGuesses({ ...guesses, [id]: guess });
     reveal();
   }
 
   function go(next: number) {
-    if (next < 0 || paused || overlay !== null) return;
+    if (next < 0 || frozen) return;
     if (building) {
-      // Back can interrupt a buildup. Never commit a partial answer.
       if (next >= index) return;
       setBuilding(false);
     }
-    setCelebrate(false);
     onSound?.(next < index ? 220 : 330 + next * 35);
-    if (next === cards.length) return setEnded(true);
-    flow(exitLayer.current, slide.current, id, next < index, revealed.includes(cards[next].id));
+    if (next > rows.length) return setEnded(true);
+    const destination = rows.at(next)?.id;
+    flow(exitLayer.current, slide.current, id, next < index, !!destination && revealed.includes(destination));
     setIndex(next);
   }
 
   function advance() {
-    if (building || paused || overlay !== null) return;
+    if (building || frozen) return;
     if (shown) return go(index + 1);
     reveal();
   }
-
   // The same CSS timeline drives the graphics and the reveal beat. Pausing
   // freezes both. If motion is turned off mid-sequence there is no animationend.
   const skipMotion = useEffectEvent(() => {
@@ -338,7 +223,6 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
       layer.removeAttribute("data-quick");
       layer.removeAttribute("data-revisit");
     }
-    setCelebrate(false);
     if (building) complete();
   });
   useEffect(() => {
@@ -368,7 +252,7 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
 
   function releaseHold() {
     window.clearTimeout(hold.current);
-    setPaused(false);
+    setHolding(false);
   }
 
   useEffect(() => {
@@ -406,100 +290,147 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
       onClose={onClose} onRestart={onRestart} onReplay={replay} />;
   }
 
-  const questions: Record<Exclude<Card, "intro">, string> = {
-    score: `How ambitious is ${self ? "your" : possessive} plan?`,
-    excuse: `What’s ${self ? "your" : possessive} go-to excuse?`,
-    caught: `How likely ${is} to get caught?`,
-    credibility: "How well does the alibi hold up?",
-    type: `What kind of cheater ${is}?`,
-    spot: "Where does it happen?",
-    partner: `Who ${is} cheating with?`,
-    summary: "That’s a wrap.",
-  };
-  const copy = sceneCopy(story);
-  const lines: Partial<Record<Card, string>> = {
-    score: story.scoreLine, caught: story.caughtLine, credibility: story.credibilityLine,
-    type: story.type.line, excuse: copy.reaction, spot: copy.payoff, partner: story.partner.line,
-  };
+
+  function deck() {
+    return shown ? <>
+      <div className="emblem" aria-hidden="true"><Burst /><Sparkles /></div>
+      <p className="title">{row?.value}</p>
+    </> : <button type="button" className="deck" onClick={reveal}>
+      <span><Heart /><b>?</b><Heart /></span>Turn the card
+    </button>;
+  }
 
   function hero() {
-    switch (id) {
-      case "intro": return <PhotoSpread photos={photos} />;
-      case "score":
-      case "caught":
-      case "credibility":
-        return <Stat value={story[id]} kind={id} guess={guesses[id]} phase={phase}
-          predict={predict} reveal={reveal} />;
-      case "excuse": return <div className="chat">
-        <p className="bubble sent">who was that??</p>
-        {shown ? <>
-          <p className="bubble received" data-long={copy.reply.length > 72}>{copy.reply}</p>
-          <p className="receipt">{copy.receipt}</p>
-        </> : <button className="reply-trigger" type="button" onClick={reveal}>
-          <span className="typing" aria-hidden="true">?<i /><i /><i /></span>
-          {building ? "Typing…" : "Read the reply"}
-        </button>}
-      </div>;
-      case "type": return shown ? <>
-        <div className="emblem" aria-hidden="true"><Burst /><Sparkles /></div>
-        <p className="title">{story.type.title}.</p>
-      </> : <button type="button" className="deck" onClick={reveal}>
-        <span><Heart /><b>?</b><Heart /></span>Reveal type
-      </button>;
-      case "spot": return <div className="pass">
-        <div className="pass-head"><span>Location check-in</span><Flag aria-hidden="true" /></div>
-        <button type="button" className="map-trigger" onClick={shown ? advance : reveal}
-          aria-label={shown ? "Next card" : "Zoom to the destination"}>
-          <LocationMap phase={phase} />
-        </button>
-        {shown ? <div className="destination">
-          <strong>{copy.venue}</strong>
-          {!!sources?.title.length && <div className="venue-sources">
-            <PhotoLabels sources={sources.title} onOpen={setOverlay} />
-          </div>}
-          <dl>
-            <div><dt>Name</dt><dd>{name}</dd></div>
-            <div><dt>Time</dt><dd>{copy.time}</dd></div>
-            <div><dt>Alibi</dt><dd>{copy.alibi}</dd>
-              {!!sources?.alibi?.length && <dd className="alibi-sources">
-                <PhotoLabels sources={sources.alibi} onOpen={setOverlay} />
-              </dd>}
-            </div>
-            <div><dt>Status</dt><dd>Checked in</dd></div>
-          </dl>
-        </div> : <p className="instruction">{building ? "Locating destination…" : "Tap to zoom in"}</p>}
-      </div>;
-      case "partner": return <PartnerPuzzle photo={photos[0]} title={story.partner.title} phase={phase} connect={reveal} />;
-      case "summary": return <Summary photos={photos} story={story} possessive={possessive} />;
+    if (!row) return <Summary rows={rows} possessive={possessive} />;
+    if (id === "score" || (id === "caught" && story.branch === "high")) {
+      return <Stat value={id === "caught" && story.branch === "high" ? story.caught : story.score}
+        kind={id} guess={guesses[id]} phase={building && story.branch === "low" ? "revealed" : phase}
+        predict={predict} reveal={reveal} />;
+    }
+    if (id === "type" || id === "archetype") return deck();
+    if (story.branch === "high") {
+      switch (id) {
+        case "excuse": return <div className="chat">
+          <p className="bubble sent">Where are you?</p>
+          {phase === "hidden" ? <button className="reply-trigger" type="button" onClick={reveal}>
+            <span className="redacted" aria-hidden="true"><i /><i /><i /></span>
+            <span>tap to reveal</span>
+          </button> : <>
+            <p className="bubble received" data-long={row.value.length > 72}>{row.value}</p>
+            {shown && <p className="receipt"><CheckCheck /> Read {clockText(story.readTime)}</p>}
+          </>}
+        </div>;
+        case "credibility": return <div className="alibi">
+          <q>{t(story.excuse.text)}</q>
+          <p>{t(story.alibi.text)}</p>
+          {shown ? <strong>{story.credibility}%</strong> :
+            <button type="button" onClick={reveal}>Check alibi</button>}
+        </div>;
+        case "partner": return <>
+          {shown ? <p className="title">{row.value}</p> :
+            <button type="button" className="dossier" onClick={reveal}>
+              <UserRoundSearch aria-hidden="true" /><b>{secondClue ? "Reveal match" : "Unseal second clue"}</b>
+            </button>}
+        </>;
+      }
+    } else {
+      switch (id) {
+        case "comparison": return <Comparison story={story} shown={shown} reveal={reveal} />;
+        case "invitations": return <div className="ticket">
+          <span>RSVP <MailOpen aria-hidden="true" /> Class social</span>
+          {shown ? <strong>{story.invitations}<small>{story.invitations === 1 ? "invitation" : "invitations"}</small></strong>
+            : <button type="button" onClick={reveal}><LockKeyhole />Check guest list</button>}
+          <b>{shown ? story.invitations === 0 ? "Off list" : "On file" : "Pending"}</b>
+        </div>;
+        case "breakdown": return <Breakdown story={story} shown={shown} reveal={reveal} selected={slice}
+          onSelect={i => { setSlice(i); onSound?.(310 + i * 55); }} />;
+        case "demand": return <Demand {...evidence} story={story} shown={shown} drawing={building} reveal={reveal} />;
+      }
     }
   }
 
+  // Each partial reveal gets only the evidence already mentioned. A two-frame
+  // contrast appears together. Expanding either frame pauses the same timeline.
+  function copy() {
+    if (!row) return <div className="actions">
+      <button type="button" className="pill" onClick={advance}>See everything <ArrowRight size={18} /></button>
+      <button type="button" className="pill ghost" onClick={replay}><RotateCcw size={18} /> Replay</button>
+    </div>;
+
+    if (story.branch === "low") {
+      if (id === "score" && (building || shown)) return <>
+        <p className="line compliment">{self ? "Congratulations. You’re among the most faithful people we’ve assessed."
+          : t("Congratulations. {Name} is among the most faithful people we’ve assessed.")}</p>
+        {shown && <><strong className="turn">We figured out why.</strong>
+          <p className="line">{row.line}</p><Evidence {...evidence} numbers={row.photos} /></>}
+      </>;
+      if (id === "breakdown" && shown) {
+        const part = story.breakdown[slice];
+        return <div className="explanation" key={slice}>
+          <p className="line"><strong>{t(part.label)} · {part.percent}%</strong> {t(part.line.text)}</p>
+          <Evidence {...evidence} numbers={part.line.photos} />
+        </div>;
+      }
+      if (id === "demand" && shown) return <>
+        <p className="line">{row.line}</p>
+        {row.photos.length > 1 && <Evidence {...evidence} numbers={row.photos} />}
+      </>;
+    } else {
+      if (id === "partner") return <>
+        <p className="line">{t(story.clue.text)}</p>
+        {secondClue && <p className="line">{t(story.secondClue.text)}</p>}
+        {shown && <p className="line payoff">{t(story.partner.line.text)}</p>}
+        <Evidence {...evidence} numbers={shown ? row.photos :
+          secondClue ? cited(story.clue, story.secondClue) : story.clue.photos} />
+      </>;
+      if (id === "caught") return <>
+        <p className="line">{t(story.giveaway.text)}</p>
+        {shown && <p className="line payoff">{t(story.caughtLine.text)}</p>}
+        <Evidence {...evidence} numbers={shown ? row.photos : story.giveaway.photos} />
+      </>;
+      if (id === "credibility") return <>
+        {shown && <p className="line">{t(story.credibilityLine.text)}</p>}
+        <Evidence {...evidence} numbers={shown ? row.photos : cited(story.excuse, story.alibi)} />
+      </>;
+      if (id === "excuse" && (building || shown)) return <>
+        {shown && <p className="line">{t(story.reaction.text)}</p>}
+        <Evidence {...evidence} numbers={shown ? row.photos : story.excuse.photos} />
+      </>;
+    }
+
+    return shown && <>
+      <p className="line">{row.line}</p>
+      <Evidence {...evidence} numbers={row.photos} />
+    </>;
+  }
+
   return <>
-    <main className="wrapped" data-slide={id} data-shown={shown} data-phase={phase} data-paused={paused || overlay !== null}
-      data-long-name={!self && name.length > 16}>
+    <main className="wrapped" data-slide={id} data-shown={shown} data-phase={phase}
+      data-paused={frozen} data-long-name={!self && name.length > 16}
+      data-compliment={id === "score" && building && story.branch === "low"}>
       <div className="stage">
         <div className="ghosts" ref={exitLayer} aria-hidden="true" />
-        <Scenery card={id} word={label.toUpperCase()} photo={photos[0]} />
+        <Scenery card={id} word={label.toUpperCase()} />
         <header className="story-bar">
-          <span className="position">{String(index + 1).padStart(2, "0")} / {String(cards.length).padStart(2, "0")}</span>
-          <div className="segments" role="progressbar" aria-label="Story progress"
-            aria-valuemin={1} aria-valuemax={cards.length} aria-valuenow={index + 1}
-            aria-valuetext={`${index + 1} of ${cards.length}: ${label}`}>
-            {cards.map((card, i) => <i key={card.id} data-done={i < index} data-current={i === index} />)}
-          </div>
           <div className="tools">
-            {soundButton}
             <button type="button" className="circle" aria-label="Close Wrapped" title="Close Wrapped" onClick={onClose}><X /></button>
+            {soundButton}
+            <button type="button" className="circle" aria-label={paused ? "Resume" : "Pause"} aria-pressed={paused}
+              onClick={() => setPaused(!paused)}>{paused ? <Play /> : <Pause />}</button>
           </div>
+          <button type="button" className="story-share" aria-label="Share this story" aria-haspopup="dialog"
+            onClick={event => { event.currentTarget.focus({ preventScroll: true }); setOverlay("share"); }}>
+            <Share2 size={18} /> Share
+          </button>
         </header>
         <section key={id} ref={slide} tabIndex={-1} className={"card card-" + id}
-          aria-roledescription="slide" aria-label={`${index + 1} of ${cards.length}: ${label}`}
+          aria-roledescription="slide" aria-label={label}
           onPointerDown={event => {
             held.current = false;
             swipe.current = event.isPrimary && !(event.target as Element).closest("button")
               ? { x: event.clientX, y: event.clientY } : null;
             if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button") || reduced()) return;
-            hold.current = window.setTimeout(() => { held.current = true; setPaused(true); }, 300);
+            hold.current = window.setTimeout(() => { held.current = true; setHolding(true); }, 300);
           }}
           onPointerUp={event => {
             const start = swipe.current;
@@ -518,48 +449,31 @@ function Player({ story, name, self, profile, soundButton, onSound, onClose, onR
             if (held.current || (event.target as Element).closest("button")) return;
             const { left, width } = event.currentTarget.getBoundingClientRect();
             if (event.clientX < left + width * .13) go(index - 1);
-            else if (id !== "partner" || shown || event.clientX > left + width * .87) advance();
+            else advance();
           }}>
           <div className="card-copy">
-            <p className="kicker">{id === "intro" ? "Cheater Wrapped" : id === "summary" ? possessive + " Cheater Wrapped" : label}</p>
-            <h2 className="prompt">{id === "intro"
-              ? <span className="opener"><span><Words text={`So, ${self ? "you" : name}…`} /></span><span>We have a lot to unpack.</span></span>
-              : <Words text={questions[id]} />}</h2>
-            {shown && lines[id] && <p className="line">{lines[id]}</p>}
-            {sources && <PhotoLabels sources={sources.line} onOpen={setOverlay} />}
-            {id === "summary" && <div className="actions">
-              <button type="button" className="pill" onClick={advance}>See everything &amp; share <ArrowRight size={18} /></button>
-              <button type="button" className="pill ghost" onClick={replay}><RotateCcw size={18} /> Replay</button>
-            </div>}
+            <p className="kicker">{row ? label : possessive + " Cheater Wrapped"}</p>
+            <h2 className="prompt"><Words text={row?.question ?? "That’s a wrap."} /></h2>
+            <div className="story-writing" aria-live="polite">{copy()}</div>
           </div>
-          <div className="card-hero" aria-live="polite">
-            {hero()}
-            {sources && id !== "spot" && <PhotoLabels sources={sources.title} onOpen={setOverlay} />}
-            {celebrate && <div aria-hidden="true" className="shards" onAnimationEnd={() => setCelebrate(false)}>
-              {Array.from({ length: 16 }, (_, i) => <i key={i} style={{ rotate: i * 22.5 + "deg" }} />)}
-            </div>}
-          </div>
-          {building && <span className="reveal-beat" aria-hidden="true" onAnimationIteration={() => onSound?.(460)}
-            onAnimationEnd={complete} />}
+          <div className="card-hero" aria-live="polite">{hero()}</div>
+          {building && <span className="reveal-beat" aria-hidden="true" onAnimationEnd={complete} />}
         </section>
-        {paused && <span className="hold-note" role="status">Paused</span>}
+        {(paused || holding) && <span className="hold-note" role="status">Paused</span>}
         <nav className="story-nav" aria-label="Story">
-          <button type="button" aria-label="Previous" disabled={index === 0} onClick={() => go(index - 1)}>
+          <button type="button" aria-label="Previous" disabled={index === 0 || frozen} onClick={() => go(index - 1)}>
             <ArrowLeft /><span>Previous</span>
           </button>
-          <button type="button" className="story-share" aria-label="Share this story" onClick={() => setOverlay("share")}>
-            <Share2 /><span>Share this story</span>
-          </button>
-          <button type="button" className="story-next" aria-label="Next" aria-disabled={building} onClick={advance}>
-            <span>Next</span><ArrowRight />
+          <button type="button" className="story-next" aria-label="Next" aria-disabled={building || frozen} onClick={advance}>
+            <span>{shown ? "Next" : id === "partner" && !secondClue ? "Next clue" : "Reveal"}</span>
+            <ArrowRight />
           </button>
         </nav>
       </div>
     </main>
-    {overlay === "share" && <StoryShare name={name} story={story} photos={photos}
-      result={!shown || id === "intro" ? "intro" : result ? id : undefined}
-      onDismiss={() => setOverlay(null)} />}
-    {overlay && overlay !== "share" && <PhotoViewer source={overlay} file={photos[overlay.photo - 1]}
+    {overlay === "share" && <StoryShare name={name} story={story} photos={profile.photos}
+      result={shown ? id : "cover"} onDismiss={() => setOverlay(null)} />}
+    {typeof overlay === "number" && <PhotoViewer story={story} photo={overlay} file={profile.photos[overlay - 1]}
       onDismiss={() => setOverlay(null)} />}
   </>;
 }

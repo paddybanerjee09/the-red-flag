@@ -23,6 +23,11 @@ export type QuizSummary = {
   relationship: string;
 };
 
+// Keep the stable wire value independent of its display copy.
+export function relationshipLabel(value: string) {
+  return value === "Undisclosed" ? "None of your business" : value;
+}
+
 // Evidence is rebuilt from the single reply. It is never accepted as an upload credential.
 export type ReportInput = { quiz: QuizSummary; photos: { frame: FrameSummary; receipt: { observations: string[] } }[] };
 

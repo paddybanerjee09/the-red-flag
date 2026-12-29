@@ -1,6 +1,6 @@
 ---
 id: photo-context
-date: 2026-12-25
+date: 2026-12-29
 status: accepted
 decision_key: wrapped-photo-context
 tags: [feature, reports, privacy, testing]
@@ -10,7 +10,7 @@ tags: [feature, reports, privacy, testing]
 
 ## Context
 
-D122 compared a close-up, five gym photos and a bedroom. Orientation alone cannot establish a close crop. Two props in one frame do not establish where they are in relation to each other. D123–D129 extend the local report mock. All detections are synthetic.
+D122 compared a close-up, five gym photos and a bedroom. Orientation alone cannot establish a close crop. Two props in one frame do not establish where they are in relation to each other. D123–D129 describe the standalone calibration tests with synthetic observations. The [reviewed writer](2026-12-29-reviewed-stories.md) uses plain numbered observations and the same limits on inference.
 
 ## Decision
 
@@ -24,9 +24,7 @@ D122 compared a close-up, five gym photos and a bedroom. Orientation alone canno
 
 The [observation schema](../../lib/photo/observations.ts) supports 31 individual features and a structured arrangements list. Each arrangement names the item, relationship, anchor and visibility confidence. Format qualifying labels locally after checking the whole list. An empty list is valid.
 
-[D138](2026-12-25-luna-batch.md) moves observations into the same reply as the report. Validate the available source labels against each numbered photo. Repetition is one motif across the supporting photos. Custom nouns may participate under the same endpoint and relationship checks. The [writing instructions](2026-12-25-luna-writing-prompt.md) and version 2 report now adapt to the requested partner count.
-
-The mock cannot verify real photographs, assess the quality of the resulting copy or prove the writer has used every relevant source. Use the [batch limits](2026-12-25-luna-batch.md) and keep the preview-only production route. Live uploads and generation remain disabled.
+For the current [ordered batch](2026-12-25-luna-batch.md), review whether the cited photo actually supports the detail. Avoid an invented spatial relationship, unsupported identity or an extra score contribution for repetition. The structured confidence thresholds above apply to calibration only. A valid reference does not verify what was visible.
 
 ## Affected files
 

@@ -43,7 +43,7 @@ export function Portrait({ file, cropped = false }: { file: File; cropped?: bool
 const prepared = new WeakMap<File, string>();
 export const preparedSize = (file: File) => prepared.get(file);
 
-async function preparePhoto(source: File): Promise<File | null> {
+export async function preparePhoto(source: File): Promise<File | null> {
   const file = await pickerPhoto(source);
   if (!file) return null;
   let image: ImageBitmap | undefined;
@@ -80,7 +80,6 @@ async function preparePhoto(source: File): Promise<File | null> {
 }
 
 type PhotoPickerProps = {
-  local: boolean;
   files: File[];
   review?: (index: number) => ReactNode;
   checking: boolean;
@@ -88,7 +87,7 @@ type PhotoPickerProps = {
   onChange: (files: File[]) => void;
 };
 
-export function PhotoPicker({ local, files, review, checking, setChecking, onChange }: PhotoPickerProps) {
+export function PhotoPicker({ files, review, checking, setChecking, onChange }: PhotoPickerProps) {
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
   const [dragging, setDragging] = useState(false);
@@ -125,23 +124,19 @@ export function PhotoPicker({ local, files, review, checking, setChecking, onCha
 
   return (
     <>
-      <p className="hint">
-        {review && files.length > 1
-          ? "Check that the same person is selected in every photo. Tap a photo to correct the selection."
-          : "Select one to five photos of the same person."}{" "}
-        {local ? "Photos stay in this browser." : "Previews stay in this browser until submission."}
-      </p>
-      <div className="privacy">
+      <p className="selection-guide">{review ? "Select the same person in every photo." : "Select 1-5 photos of the same person."}</p>
+      {review && <p className="selection-help">Tap to adjust or enlarge for precision.</p>}
+      {(!review || files.length < limit) && <div className="privacy">
         <span>
           JPG, PNG, WebP, GIF or BMP · AVIF, HEIC and HEIF where supported
           <br />{pickerLimitMiB} MiB · {pickerLimitMP} MP each
         </span>
         <strong aria-live="polite">{files.length}/5</strong>
-      </div>
+      </div>}
       {files.some(file => preparedSize(file)) && <p className="hint" role="status">
         Full-frame PNG copies are prepared on this device. Your originals stay unchanged.
       </p>}
-      <div className="gallery" data-review={!!review}>
+      <div className="gallery" data-review={!!review} data-count={files.length}>
         {files.map((file, index) => (
           <div className="photo-frame" key={index} data-photo={index + 1} role="group" aria-label={"Photo " + (index + 1)}>
             {review ? review(index) : <Portrait file={file} />}

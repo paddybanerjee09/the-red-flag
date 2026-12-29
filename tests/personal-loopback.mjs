@@ -35,9 +35,15 @@ const port = probe.address().port;
 await new Promise(resolve => probe.close(resolve));
 const calls = [];
 const state = new PersonalBudget(":memory:");
-const requestPair = ["/v1/responses/input_tokens", "/v1/responses"];
+const pair = ["/v1/responses/input_tokens", "/v1/responses"];
+const requestPair = [...pair, ...pair];
+const offlineKey = "sk-" + "offline".repeat(5);
+process.env.REDFLAG_VERIFIED_GRANT_JSON = JSON.stringify({
+  keyHash: createHash("sha256").update(offlineKey).digest("hex"),
+  grantOnly: true, expires: Date.now() + 86_400_000, cycleCeilingMicros: 200_000,
+});
 const privateApp = privateServer(port, {
-  key: () => "sk-" + "offline".repeat(5),
+  key: () => offlineKey,
   state,
   send: async (url, init) => {
     const run = Math.floor(calls.length / requestPair.length);
@@ -49,12 +55,19 @@ const privateApp = privateServer(port, {
     const request = JSON.parse(init.body);
     const { questionnaire } = JSON.parse(request.input[0].content[0].text);
     assert.equal(questionnaire.age, 27 + run, "Use the reviewed answers for both transfers");
-    assert.equal(request.input[0].content.at(-1).type, "input_image");
-    const scene = JSON.parse(request.input[0].content[1].text);
-    assert.deepEqual(Object.keys(scene).sort(), ["brightness", "framing", "photo"]);
-    assert.equal(scene.photo, 1);
+    const editor = request.text.format.name === "wrapped_review";
+    assert.equal(editor, (calls.length - 1) % 4 >= 2);
+    assert.equal(request.reasoning.effort, "xhigh");
+    if (editor) {
+      assert.equal(request.input[0].content.length, 1);
+    } else {
+      assert.equal(request.input[0].content.at(-1).type, "input_image");
+      const scene = JSON.parse(request.input[0].content[1].text);
+      assert.deepEqual(Object.keys(scene).sort(), ["brightness", "framing", "photo"]);
+      assert.equal(scene.photo, 1);
+    }
     if (path.endsWith("input_tokens")) return Response.json({ object: "response.input_tokens", input_tokens: 10000 });
-    return Response.json({ ...complete(compactFixture()), model: "gpt-6-luna", service_tier: "default",
+    return Response.json({ ...complete(editor ? { edits: [] } : compactFixture()), model: "gpt-6-luna", service_tier: "default",
       usage: { input_tokens: 10000, output_tokens: 1000, total_tokens: 11000 } });
   },
 });
@@ -145,7 +158,7 @@ try {
   await permission.check();
   await button("Check photos on this device").click();
   await page.locator('[data-photo="2"]').getByText("This photo appears blank. Replace or remove it.", { exact: true }).waitFor();
-  await page.getByText(/Check that the same person is selected in every photo/).waitFor();
+  await page.getByText(/Select the same person in every photo/).waitFor();
   const selected = page.locator('[data-photo="1"] [data-ring][aria-pressed="true"]');
   assert.ok(await selected.isVisible());
   assert.equal(await page.locator('[data-photo="2"] [data-manual-target]').count(), 0);
@@ -158,7 +171,7 @@ try {
   assert.ok(await selected.isVisible());
   assert.ok(!await permission.isChecked());
   await permission.check();
-  const intro = page.locator('.wrapped[data-slide="intro"]');
+  const intro = page.locator('.wrapped[data-slide="score"]');
   const errors = page.locator('form [role="alert"]').filter({ hasText: /\S/ });
   const consent = page.locator("[data-personal-consent]");
   const grant = page.locator("[data-personal-grant]");
@@ -174,7 +187,7 @@ try {
     await grant.check();
     assert.ok(await button("Generate").isEnabled());
     assert.equal(posts.length, 3 * run, "Reviewing and consenting must not upload anything");
-    assert.equal(calls.length, 2 * run);
+    assert.equal(calls.length, 4 * run);
     assert.equal(state.inspect().runs, run);
     await button("Generate").click();
     // Surface the failed phase instead of waiting on the player after a rejection.

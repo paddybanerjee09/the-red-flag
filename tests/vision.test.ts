@@ -187,3 +187,8 @@ test("an unavailable worker never falls back to an unchecked tap", async t => {
     assert.deepEqual(await checkPhoto(file, photoId, new AbortController().signal), { status: "error", reason: "technical" });
   }
 });
+
+test("a longer finite local detector deadline is confined to the private evaluator", () => {
+  assert.equal(new PhotoWorkers().timeoutMs, 5_000);
+  assert.equal(new PhotoWorkers("evaluation").timeoutMs, 25_000);
+});

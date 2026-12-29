@@ -1,11 +1,12 @@
 import { AdmissionError, MockAdmission, consentVersion, sessionSeconds, type LocalVerification, type Verification } from "./admission.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { readManifest, uploadLimit } from "./batch.ts";
+import { modeledMicros, outputLimit, type Stage } from "./budget.ts";
 import { readBounded } from "./bounded.ts";
 import { hasFields, isExpression, isRegion, isSubjectAge, type FrameSummary, type PhotoSelection, type Region } from "./context.ts";
 import { normalizedLimit, personalPngLimit, personalProviderMs } from "./edition.ts";
 import { normalizeBatchPhoto } from "./normalize.ts";
-import { generateReport, type MockTransport } from "./report.ts";
+import { generateReport, validatePrivateBody, type Inspection, type MockTransport } from "./report.ts";
 import { ReportFailure } from "./report-failure.ts";
 
 const noStore = { "Cache-Control": "private, no-store" };
@@ -135,6 +136,7 @@ export type MockService = {
 export type PersonalService = Omit<MockService, "verify" | "detectFaces" | "detectBatch" | "screen" | "escalate"> & {
   personal: () => "ready" | "unavailable" | "key";
   verify: LocalVerification;
+  inspectReport?: (event: Inspection) => void;
   providerFailure: (error: unknown) => {
     kind: "credentials" | "access" | "quota" | "count" | "count-network" | "count-service" | "too-large" | "request" | "over-limit" | "uncertain";
     beforeGeneration: boolean;
@@ -264,17 +266,17 @@ async function processBatch(raw: Buffer, service: Service, signal: AbortSignal, 
       return { x: region.x + region.width / 2, y: region.y + region.height / 2 };
     });
     const result = await generateReport(transport, quiz, frames, images, signal, points,
-      personal ? personalProviderMs : undefined, personal ? "compact" : "rehearsal");
+      personal ? personalProviderMs : undefined, personal ? "compact" : "rehearsal", personal ? service.inspectReport : undefined);
     return Response.json(result, { headers: noStore });
   } finally {
     for (const image of images) image.fill(0);
   }
 }
 
-function failure(request: Request, error: unknown, stopped: boolean) {
+export function failure(request: Request | null, error: unknown, stopped: boolean) {
   let state = error instanceof AdmissionError ? error.state : "unavailable";
   if (stopped && state !== "uncertain") state = "unavailable";
-  if (state === "expired") return expiredSession(request);
+  if (request && state === "expired") return expiredSession(request);
   if (state === "rejected") return rejected();
   const headers = new Headers(noStore);
   if (stopped) headers.set("X-Photo-Permission", "required");
@@ -297,15 +299,109 @@ async function readJson(request: Request, max: number, signal: AbortSignal): Pro
   }
 }
 
+// The launcher and the private folder command share byte validation,
+// normalization, request builders, stage accounting and the final parser.
+// Approval of a browser upload is separate from a frozen evaluation plan.
+export async function reviewedBatch(
+  raw: Buffer, service: Service, signal: AbortSignal, runId: string,
+  reserve: (bound: number) => void, release: () => void,
+) {
+  const store = service.admission;
+  const budget = store.budget;
+  const personal = "personal" in service;
+  let dispatched = 0;
+  let verified = 0;
+  let total = 0;
+  let waiting = false;
+  let ended = false;
+  let started = 0;
+  let bound = 0;
+
+  // A cancellation can win the race with a late provider reply. Do not
+  // relinquish the lease while its transport can still incur a charge.
+  function finish() {
+    if (!ended || waiting) return;
+    try {
+      const now = Date.now();
+      if (!dispatched || !store.available || now - started >= 48 * 60 * 60_000) return;
+      if (budget.settleStage) {
+        // A rejected writer draft or a failed first pass never ran the editor.
+        if (dispatched === 1) budget.settleStage(runId, now, "editor", 0);
+      } else if (verified === dispatched && !budget.settle(runId, now, total)) {
+        throw new AdmissionError("uncertain");
+      }
+    } finally {
+      release();
+    }
+  }
+
+  try {
+    const response = await processBatch(raw, service, signal, async (body, child) => {
+      const stage: Stage = dispatched === 0 ? "writer" : "editor";
+      const editor = body.text.format.name === "wrapped_review";
+      if (dispatched >= 2 || editor !== (stage === "editor") || (personal && !validatePrivateBody(body))) {
+        throw new AdmissionError("invalid-report");
+      }
+      const limit = service.inputBound(body);
+      const ceiling = modeledMicros(limit, outputLimit);
+      child.throwIfAborted();
+      if (ceiling === null || !store.available || store.stopped) throw new AdmissionError("unavailable");
+      if (!dispatched) {
+        bound = limit;
+        reserve(bound);
+        started = Date.now();
+      } else if (limit > bound) throw new AdmissionError("unavailable");
+      dispatched++;
+      waiting = true;
+      try {
+        const value = await service.transport(body, child);
+        const cost = service.verifiedCost(value, limit);
+        const now = Date.now();
+        if (!store.available || cost === undefined || now - started >= 48 * 60 * 60_000) {
+          throw new AdmissionError("uncertain");
+        }
+        if (cost === "over-limit" || (!personal && cost > ceiling)) {
+          budget.settle(runId, now, "over-limit");
+          throw new AdmissionError("uncertain");
+        }
+        if (!Number.isSafeInteger(cost) || cost < 0 ||
+          (budget.settleStage && !budget.settleStage(runId, now, stage, cost))) throw new AdmissionError("uncertain");
+        verified++;
+        total += cost;
+        return value;
+      } catch (error) {
+        if (personal) {
+          const { kind } = service.providerFailure(error);
+          if (kind === "over-limit") budget.settleStage?.(runId, Date.now(), stage, "over-limit");
+          // Unverified counts and generations retain their stage hold.
+          else if (kind !== "uncertain") throw new AdmissionError(kind);
+        }
+        throw new AdmissionError("uncertain");
+      } finally {
+        waiting = false;
+        finish();
+      }
+    });
+    if (response.ok && (verified !== 2 || dispatched !== 2)) throw new AdmissionError("invalid-report");
+    return response;
+  } catch (error) {
+    if (error instanceof AdmissionError) throw error;
+    if (verified !== dispatched) throw new AdmissionError("uncertain");
+    if (personal && dispatched) throw new AdmissionError(error instanceof ReportFailure ? error.reason : "invalid-report");
+    throw error;
+  } finally {
+    ended = true;
+    finish();
+  }
+}
+
 async function upload(
   request: Request, service: Service, actor: ReturnType<MockAdmission["actor"]>, id: string, parent: AbortSignal,
 ) {
   const store = service.admission;
   const grant = store.begin(actor, id);
   let received = 0;
-  let dispatched = false;
-  let settled = false;
-  let inFlight = false;
+  let processing = false;
   let bytes: Buffer | undefined;
   try {
     const expected = 4 + grant.manifestBytes + grant.photoBytes;
@@ -314,50 +410,12 @@ async function upload(
     const signal = AbortSignal.any([parent, AbortSignal.timeout(store.leaseMs)]);
     bytes = await readBounded(request, expected, signal, count => { received = count; });
     if (!bytes || !store.matches(grant, bytes)) return rejected();
-    return await processBatch(bytes, service, signal, async (body, child) => {
-      // Reserve the full bound before handing the request to the adapter.
-      const bound = service.inputBound(body);
-      child.throwIfAborted();
-      store.dispatch(actor, grant, bound);
-      dispatched = true;
-      const started = Date.now();
-      inFlight = true;
-      try {
-        const value = await service.transport(body, child);
-        // A late result can settle its own hold, never a new run reusing an expired ID.
-        const cost = service.verifiedCost(value, bound);
-        const now = Date.now();
-        if (!store.available || cost === undefined || now - started >= 48 * 60 * 60_000
-          || !store.budget.settle(grant.runId, now, cost)) throw new AdmissionError("uncertain");
-        settled = true;
-        return value;
-      } catch (error) {
-        // Cancellation can finish the outer request first. Settle against this
-        // transport's actual dispatch stage, never an HTTP status shared by both endpoints.
-        if ("personal" in service && service.providerFailure(error).beforeGeneration) {
-          const now = Date.now();
-          if (now - started < 48 * 60 * 60_000) store.budget.settle(grant.runId, now, 0);
-        }
-        throw error;
-      } finally {
-        inFlight = false;
-        store.release(grant);
-      }
-    });
-  } catch (error) {
-    if ("personal" in service && dispatched) {
-      if (settled) throw new AdmissionError(error instanceof ReportFailure ? error.reason : "invalid-report");
-      const { kind } = service.providerFailure(error);
-      if (kind === "over-limit") store.budget.settle(grant.runId, Date.now(), "over-limit");
-      else if (kind !== "uncertain") throw new AdmissionError(kind);
-    }
-    if (dispatched && !settled) throw new AdmissionError("uncertain");
-    throw error;
+    processing = true;
+    return await reviewedBatch(bytes, service, signal, grant.runId,
+      bound => store.dispatch(actor, grant, bound), () => store.release(grant));
   } finally {
     bytes?.fill(0);
-    // Cancellation can beat a transport that ignores its signal. Leave its lease
-    // in place until that transport actually finishes or the lease expires.
-    store.finish(grant, received, inFlight);
+    store.finish(grant, received, processing);
   }
 }
 

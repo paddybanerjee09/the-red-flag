@@ -1,7 +1,8 @@
 ---
 id: candidate-scenes
 date: 2026-12-25
-status: accepted
+status: superseded
+superseded_by: ../../decisions/2026-12-29-reviewed-stories.md
 decision_key: wrapped-candidate-scenes
 tags: [feature, reports, playback, privacy, testing]
 ---
@@ -10,14 +11,14 @@ tags: [feature, reports, playback, privacy, testing]
 
 ## Context
 
-D105–D117 extend the [role mock](2026-12-24-custom-roles.md). The ten-card sequence and local partner selection remain. The app only previews photos. Automated tests exercise the simulated version 2 response without a live generator.
+D105–D117 extend the [role mock](../../decisions/2026-12-24-custom-roles.md). The ten-card sequence and local partner selection remain. The app only previews photos. Automated tests exercise the simulated version 2 response without a live generator.
 
 ## Decision
 
 | Decision | Rules for the mock |
 | --- | --- |
 | D105 | Keep “who was that??” and a first-person reply in both profile modes. Write a sharp, deadpan reaction and payoff. Occasional mild profanity is allowed. |
-| D106, D110 | Require version 2. One response supplies the three shared score pairs, cheater type, the [D140 candidate set](2026-12-25-luna-batch.md). Give each partner an independent scene in that same response. Remove the old excuse index, location ID and fixed times. |
+| D106, D110 | Require version 2. One response supplies the three shared score pairs, cheater type, the [D140 candidate set](../../decisions/2026-12-25-luna-batch.md). Give each partner an independent scene in that same response. Remove the old excuse index, location ID and fixed times. |
 | D107 | Require two 24-hour clocks in `HH:MM` format. Read time follows check-in by 1–120 minutes inclusive, allowing a midnight crossing. Format both locally with a 12-hour clock. |
 | D108 | Keep the existing illustrated map zoom, one generic building and a pin. No location lookup, coordinates from the generator or venue list. |
 | D109 | Accept 1–90 Unicode code points each for the reply, reaction and payoff, 1–48 for the venue and 1–36 for the alibi. Require every field. Reject either incomplete candidate without a replacement or automatic retry. |
@@ -38,4 +39,4 @@ The parser checks structure, matching detail labels, timing and limited text pat
 
 ## Affected files
 
-[Scene parser and formatting](../../app/scene.ts), [roles](../../app/roles.ts), [story](../../app/story.ts), [report instructions](../../lib/photo/report.ts), [references](../../lib/photo/references.ts), [player](../../app/wrapped.tsx), [map](../../app/artwork.tsx), [styles](../../app/wrapped.css), [PNG composer](../../app/sharecard.ts) and the service, story, reference and browser tests.
+[Scene parser and formatting](../../../app/scene.ts), [roles](../../../app/roles.ts), [story](../../../app/story.ts), [report instructions](../../../lib/photo/report.ts), [references](../../../lib/photo/references.ts), [player](../../../app/wrapped.tsx), [map](../../../app/artwork.tsx), [styles](../../../app/wrapped.css), [PNG composer](../../../app/sharecard.ts) and the service, story, reference and browser tests.

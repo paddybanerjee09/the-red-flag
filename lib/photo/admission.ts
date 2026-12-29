@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
-import { BudgetLedger } from "./budget.ts";
+import { BudgetLedger, type Denial, type PrivateDispatch, type Stage } from "./budget.ts";
 import { Quotas, type Actor } from "./quotas.ts";
 import { readManifest } from "./batch.ts";
 import { hasFields } from "./context.ts";
@@ -81,15 +81,23 @@ async function verifyChallenge(verify: Verification, hostname: string, token: st
 // Pass ONE instance to every simulated worker. Synchronous claims, admission and
 // dispatch model separate database transactions. No grant, photo or quiz is persisted.
 export class MockAdmission {
-  readonly budget: Pick<BudgetLedger, keyof BudgetLedger>;
+  readonly budget: Pick<BudgetLedger, keyof BudgetLedger> & {
+    reserve: (id: string, now: number, bound: number, dispatch?: PrivateDispatch) => Denial | null;
+    settleStage?: (id: string, now: number, stage: Stage, amount: number | "over-limit") => boolean;
+    remaining?: (now: number, session: string) => { waitSeconds: number };
+  };
+  private readonly grantLimit?: () => number | undefined;
 
   readonly leaseMs: number;
-  constructor(budget: Pick<BudgetLedger, keyof BudgetLedger> = new BudgetLedger(), leaseMs = jobLeaseMs) {
+  constructor(budget: MockAdmission["budget"] = new BudgetLedger(), leaseMs = jobLeaseMs,
+    grantLimit?: () => number | undefined) {
     this.budget = budget;
     this.leaseMs = leaseMs;
+    this.quotas = new Quotas(!!grantLimit);
+    this.grantLimit = grantLimit;
   }
 
-  readonly quotas = new Quotas();
+  readonly quotas: Quotas;
   available = true;
   #stop = new AbortController();
   #key = randomBytes(32);
@@ -178,6 +186,7 @@ export class MockAdmission {
     this.#online();
     if (actor.expires <= now) throw new AdmissionError("expired");
     ensureReady(this.quotas.wait(actor, now));
+    ensureReady(this.budget.remaining?.(now, actor.session).waitSeconds ?? 0);
     const limit = this.budget.check(now);
     if (limit) throw new AdmissionError(limit);
     if (this.#leases.size >= 2 || [...this.#leases.values()].some(lease => lease.session === actor.session)) {
@@ -262,9 +271,11 @@ export class MockAdmission {
       throw new AdmissionError("unavailable");
     }
     ensureReady(this.quotas.wait(actor, now));
-    // Final shared transaction before the single mock transport invocation.
-    const limit = this.budget.reserve(grant.runId, now, maxInputTokens);
-    if (limit) throw new AdmissionError(limit);
+    // The writer claims one attempt and both stage holds. The editor belongs
+    // to that same grant and does not claim a second attempt.
+    const limit = this.budget.reserve(grant.runId, now, maxInputTokens, this.grantLimit
+      ? { session: actor.session, cycleCeiling: this.grantLimit() ?? 0 } : undefined);
+    if (limit) throw new AdmissionError(limit, this.budget.remaining?.(now, actor.session).waitSeconds ?? 0);
     lease.dispatched = true;
     this.quotas.start(actor, now);
   }

@@ -5,7 +5,8 @@ import {
 } from "lucide-react";
 import { StepArt, Wordmark } from "./artwork";
 import PhotoStep from "./PhotoStep";
-import { ageMessage, parseSubjectAge, type QuizSummary } from "../lib/photo/context";
+import { ageMessage, parseSubjectAge, relationshipLabel, type QuizSummary } from "../lib/photo/context";
+import { disclaimer } from "./disclaimer";
 import type { Story } from "./story";
 import Wrapped from "./wrapped";
 import { AgeGate } from "./AgeGate";
@@ -24,12 +25,12 @@ const genders = attractions.filter(option => option.label !== "Both");
 
 const relationships = [
   { label: "Self", icon: UserRound, reply: "Self awareness is the first step...." },
-  { label: "Partner", icon: Heart, reply: "Trust is under review." },
-  { label: "Spouse", icon: Gem, reply: "😬" },
-  { label: "Ex", icon: HeartCrack, reply: "Prior evidence noted." },
-  { label: "Talking Stage/Situationship", icon: MessageCircle, reply: "" },
-  { label: "Undisclosed", icon: LockKeyhole, reply: "Apologies" },
-  { label: "A friend", icon: UsersRound, reply: "Yeah right" },
+  { label: "Partner", icon: Heart, reply: "Projecting, much?" },
+  { label: "Spouse", icon: Gem, reply: "Refer to the disclaimer" },
+  { label: "Ex", icon: HeartCrack, reply: "I think you already know the answer…" },
+  { label: "A friend", icon: UsersRound, reply: "Suuuuuure" },
+  { label: "Undisclosed", icon: LockKeyhole, reply: "You’re making it my business." },
+  { label: "Talking Stage/Situationship", icon: MessageCircle, reply: "The pre-game interview…" },
 ];
 
 type Answers = {
@@ -120,7 +121,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
     ["age", "Age", Number(age)],
     ["gender", "Gender", gender],
     ["attraction", "Attracted to", attraction],
-    ["relationship", "Relationship", self ? "You" : relationship],
+    ["relationship", "Relationship", self ? "You" : relationshipLabel(relationship)],
     ["photo", "Photo edition", !report ? "Required" : report.files.length === 1 ? "1 photo" : `${report.files.length} photos`],
   ] as const;
 
@@ -152,7 +153,7 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
           onDecline={() => onExit(true, true)} />
       )}
       {responding && reply ? (
-        <Reaction reply={reply} answer={self ? "I am " + name : relationship} onNext={advance} />
+        <Reaction reply={reply} answer={self ? "I am " + name : relationshipLabel(relationship)} onNext={advance} />
       ) : step === "photo" ? uploaderAdult && quiz && (
         <PhotoStep step={index + 1} uploaderAdult={uploaderAdult} onSound={onSound} quiz={quiz} initialFiles={report?.files}
           onBack={() => {
@@ -213,12 +214,14 @@ export default function Questionnaire({ name, answers, setAnswers, onExit, sound
                 {options.map(({ label, icon: Icon }) => (
                   <label key={label}>
                     <input type="radio" name="answer" value={label} required checked={choice === label}
+                      aria-label={label === "Talking Stage/Situationship" ? label : undefined}
                       onChange={() => {
                         setAnswers({ ...answers, [choiceField]: label });
                         onSound?.(460);
                       }} />
                     <Icon aria-hidden="true" size={21} />
-                    <span>{label === "Self" ? "I am " + name : label}</span>
+                    <span>{label === "Self" ? "I am " + name : label === "Talking Stage/Situationship"
+                      ? <>Talking Stage/<br />Situationship</> : relationshipLabel(label)}</span>
                     {choice === label && <Check className="check" aria-hidden="true" size={20} />}
                   </label>
                 ))}
@@ -278,21 +281,52 @@ function Reaction({ answer, reply, onNext }: {
   onNext: () => void;
 }) {
   const next = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const notice = useRef<HTMLDialogElement>(null);
+  const [manual, setManual] = useState(false);
+
+  function showDisclaimer() {
+    // A reader who opened the notice should decide when to leave this reply.
+    setManual(true);
+    notice.current?.showModal();
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     next.current?.focus({ preventScroll: true });
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(onNext, 3600);
+  }, []);
+
+  useEffect(() => {
+    if (manual || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(onNext, answer === "Spouse" ? 6500 : 3600);
     return () => window.clearTimeout(timer);
-  }, [onNext]);
+  }, [answer, manual, onNext]);
 
   return (
     <section className="conversation bounds">
       <div className="sent">{answer}</div>
       <div className="sender">The Red Flag</div>
       <div className="typing" aria-hidden="true"><i /><i /><i /></div>
-      <h1 className="response" role="status">{reply}</h1>
+      <h1 className="response" role="status">
+        {answer === "Spouse" ? <>Refer to the <button type="button" ref={trigger} className="disclaimer-link"
+          aria-haspopup="dialog" onClick={showDisclaimer}
+          onPointerMove={event => { if (!manual && event.pointerType === "mouse") showDisclaimer(); }}
+          onFocus={event => { if (!manual && event.currentTarget.matches(":focus-visible")) showDisclaimer(); }}
+        >disclaimer</button></> : reply}
+      </h1>
+      {answer === "Spouse" && (
+        <dialog ref={notice} aria-label="Disclaimer" aria-describedby="disclaimer-text" className="spouse-notice"
+          onClose={() => trigger.current?.focus({ preventScroll: true })}
+          onClick={event => {
+            if (event.target === event.currentTarget) notice.current?.close();
+          }}>
+          <div>
+            <button type="button" className="circle close" aria-label="Close disclaimer" onClick={() => notice.current?.close()}><X /></button>
+            <h2>Disclaimer</h2>
+            <p id="disclaimer-text">{disclaimer}</p>
+          </div>
+        </dialog>
+      )}
       <button type="button" ref={next} className="back" onClick={onNext}>
         Next <ArrowRight size={20} />
       </button>

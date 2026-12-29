@@ -1,6 +1,6 @@
 ---
 id: mock-disclosure
-date: 2026-12-25
+date: 2026-12-29
 status: accepted
 decision_key: mock-disclosure
 tags: [feature, privacy, sharing, testing]
@@ -10,26 +10,26 @@ tags: [feature, privacy, sharing, testing]
 
 ## Context
 
-D147 reviewed the [single request](2026-12-25-luna-batch.md) and the distinction between permission to process a submission and the separate decision to share a card. The standard app still supports local previews only. Only the Chrome harness simulates the upload and report.
+D147 reviewed the [ordered batch](2026-12-25-luna-batch.md) and the distinction between permission to process a submission and the separate decision to share a card. The standard app supports local previews and on-device review on loopback. The Chrome harness simulates the upload and report.
 
 ## Decision
 
-| Decision | Behavior in the mock |
+| Decision | Behavior |
 | --- | --- |
 | D148, D152 | State “No photos are sent to OpenAI.” Keep the purpose, who sees the result, OpenAI, exact age and attraction visible. Use conditional wording for what processing would involve. |
-| D148 | Use “What happens to my information?” for expandable details above the checkbox. Explain the adult checks, visible expression and posture, full photos including other people, all questionnaire fields and where the selection coordinates stay. |
-| D149 | Keep the D11 permission checkbox verbatim. The explanation now accompanies it, updating D37. Opening or closing the details does not grant permission or send a request. |
-| D150 | Defer changes to the research proposal and DSM-5 passage. The mock does not substantiate the homepage claims. |
+| D148 | Expand the simulation details to describe the adult checks, full images including background people, all questionnaire fields and position percentages for groups or manual selections. |
+| D149 | Keep “I have permission to use these photos” separate from the details toggle. Opening or closing the details neither grants permission nor sends a request. |
+| D150 | Use the [approved homepage copy](../../SPEC.md#voice-and-homepage). The mock does not substantiate the homepage claims. |
 | D151 | Show “Check the name and photo preview before sharing. Recipients can keep copies.” beside the name and photo options, separate from status messages. Use the same warning in the player and end screen. Keep it out of saved and shared images. |
 | D153 | Keep the reviewed short notice, expanded panel with space for keyboard focus and warning above the share actions. |
 
 ## Consequences
 
-The no-transfer statement describes the test harness only. It would be inaccurate if the request went to OpenAI. A live version would need to describe the actual full-photo transfer before submission.
+For the [private launcher](2026-12-29-private-limits.md), state “OpenAI receives these images for analysis” when the user chooses Generate. Review answers and full photos before submission. Separate transfer permission from the operator’s grant confirmation. Local previews and local checks make no provider transfer.
 
-Keep **Show name** on and **Show photo** off by default. An optional photo in a PNG uses a square crop of the first image. The simulated model request uses full frames. The preview warning does not authorize sharing.
+Keep **Show name** on and **Show photo** off by default. Where available, an optional photo uses the cited image. The simulated model request uses full frames. The preview warning does not authorize sharing.
 
-Clearing or changing selections still resets permission. Editing substantive answers still requires a new submission. Real processing, retention, deletion, withdrawal, screening recipients and the homepage claims require separate review before release. This mock makes no retention promise.
+Clearing or changing selections still resets permission. Editing substantive answers still requires a new submission. Retention, deletion, withdrawal, screening recipients and the homepage claims require separate review before public release. This mock makes no retention promise.
 
 ## Affected files
 

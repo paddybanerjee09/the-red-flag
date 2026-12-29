@@ -1,14 +1,16 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 
 import { personalJobMs } from "./edition.ts";
-import { MockAdmission } from "./admission.ts";
-import { verifiedCost } from "./luna-adapter.ts";
-import { createPersonalLuna, PersonalLunaError } from "./personal-luna.ts";
+import type { Inspection } from "./report.ts";
+import { AdmissionError, MockAdmission } from "./admission.ts";
+import { inputLimit, type Stage } from "./budget.ts";
+import { readManifest } from "./batch.ts";
+import { createPersonalLuna, dispatchedOutputLimit, PersonalLunaError, verifiedPrivateCost } from "./personal-luna.ts";
 import { PersonalBudget } from "./personal-budget.ts";
-import { createPhotoService, normalizedLimit, type PersonalService } from "./service.ts";
+import { createPhotoService, failure, normalizedLimit, reviewedBatch, type PersonalService } from "./service.ts";
 
 function stat(file: string) {
   return lstatSync(file, { throwIfNoEntry: false });
@@ -60,28 +62,53 @@ type Options = {
 
 const fingerprint = (key: string) => createHash("sha256").update(key).digest("hex");
 
-export function personalService({ origin, state, key, send }: Options) {
+// The account owner verifies an exclusive allocation against the actual project
+// dashboard. A project key or a browser declaration alone cannot increase it.
+// This is an absolute cycle ceiling INCLUDING existing ledger debits and holds.
+export function projectGrant(key: string, jobId?: string): number | undefined {
+  try {
+    const grant = JSON.parse(process.env.REDFLAG_VERIFIED_GRANT_JSON ?? "");
+    if (!key || grant.keyHash !== fingerprint(key) || grant.grantOnly !== true
+      || !Number.isSafeInteger(grant.expires) || grant.expires < Date.now() + personalJobMs
+      || !Number.isSafeInteger(grant.cycleCeilingMicros) || grant.cycleCeilingMicros <= 0
+      || (jobId !== undefined && (!/^[a-f0-9]{64}$/.test(jobId) || jobId !== grant.jobId))) return;
+    return grant.cycleCeilingMicros as number;
+  } catch {
+    return;
+  }
+}
+
+type Usage = Inspection & {
+  stage: Stage; limit?: number; input: number; output: number; reasoning: number; micros: number; edits?: number;
+  incomplete?: { reason: "token-limit" | "filtered" | "other"; textBytes: number; whitespaceBytes: number };
+};
+
+function configuration({ origin, state, key, send }: Options, jobId?: string, onUsage?: (usage: Usage) => void) {
   if (!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(origin) || new URL(origin).origin !== origin
     || typeof send !== "function") throw Error("Invalid private configuration");
-  const admission = new MockAdmission(state, personalJobMs);
   let authorizedKey: string | undefined;
+  const grantLimit = () => {
+    const value = key();
+    return value && fingerprint(value) === authorizedKey ? projectGrant(value, jobId) : undefined;
+  };
+  const admission = new MockAdmission(state, personalJobMs, grantLimit);
   const personal: PersonalService["personal"] = () => {
     try {
       const value = key();
       if (!value) return "key";
-      if (authorizedKey && authorizedKey !== fingerprint(value)) return "unavailable";
+      if ((authorizedKey && authorizedKey !== fingerprint(value)) || !projectGrant(value, jobId)) return "unavailable";
       return "ready";
     } catch {
       return "unavailable";
     }
   };
-  const service = createPhotoService({
-    origin, personal, admission, verifiedCost, maxNormalizedBytes: normalizedLimit,
-    trustedAddress: () => "127.0.0.1", inputBound: () => 120_000,
+  const configuration: PersonalService = {
+    origin, personal, admission, verifiedCost: verifiedPrivateCost, maxNormalizedBytes: normalizedLimit,
+    trustedAddress: () => "127.0.0.1", inputBound: () => inputLimit,
     verify: {
       confirmProject() {
         const value = key();
-        if (!value) return false;
+        if (!value || !projectGrant(value, jobId)) return false;
         authorizedKey ??= fingerprint(value);
         return authorizedKey === fingerprint(value);
       },
@@ -91,11 +118,98 @@ export function personalService({ origin, state, key, send }: Options) {
     async transport(body, signal) {
       const value = key();
       if (personal() !== "ready" || !value || authorizedKey !== fingerprint(value)) throw Error("Unavailable");
-      const adapter = createPersonalLuna(value, send);
+      const adapter = createPersonalLuna(value, async (target, options) => {
+        if (!grantLimit() || state.inspect().stopped) throw Error("Unavailable");
+        return send(target, options);
+      });
       signal.throwIfAborted();
       // The durable reservation committed before the provider transport was entered.
-      return adapter.transport(body, signal);
+      const response = await adapter.transport(body, signal);
+      if (onUsage) {
+        const stage = body.text.format.name === "wrapped_review" ? "editor" : "writer";
+        const micros = verifiedPrivateCost(response, inputLimit);
+        if (typeof micros === "number") {
+          const { usage, output } = response as {
+            usage: { input_tokens: number; output_tokens: number; output_tokens_details?: { reasoning_tokens?: number } };
+            output: { type: string; phase?: string; content: { type: string; text: string }[] }[];
+          };
+          // Incomplete replies are always withheld. Measure only the visible
+          // message segments, never model reasoning or arbitrary metadata.
+          let incomplete: Usage["incomplete"];
+          const status = response as { status?: string; incomplete_details?: { reason?: string } };
+          if (status.status === "incomplete") {
+            const cause = status.incomplete_details?.reason;
+            const reason = cause === "max_output_tokens" ? "token-limit" :
+              cause === "content_filter" ? "filtered" : "other";
+            incomplete = { reason, textBytes: 0, whitespaceBytes: 0 };
+            for (const item of Array.isArray(output) ? output : []) {
+              if (item?.type !== "message" || !Array.isArray(item.content)) continue;
+              for (const part of item.content) {
+                if (part?.type !== "output_text" || typeof part.text !== "string") continue;
+                const size = Buffer.byteLength(part.text);
+                incomplete.textBytes += size;
+                incomplete.whitespaceBytes += size - Buffer.byteLength(part.text.replace(/\s/g, ""));
+              }
+            }
+          }
+          let edits: number | undefined;
+          if (stage === "editor") try {
+            const message = output.find(item => item.type === "message" && item.phase !== "commentary");
+            const patch = JSON.parse(message?.content.map(part => part.text).join("") ?? "");
+            if (Array.isArray(patch.edits)) edits = patch.edits.length;
+          } catch { /* Invalid or refused content is handled by the report parser. */ }
+          onUsage({ stage, limit: dispatchedOutputLimit(response as object), input: usage.input_tokens, output: usage.output_tokens,
+            reasoning: usage.output_tokens_details?.reasoning_tokens ?? 0, micros, edits,
+            ...(incomplete ? { incomplete } : {}) });
+        }
+      }
+      return response;
     },
-  });
-  return { ...service, stop() { admission.stopped = true; } };
+  };
+  return { configuration, grantLimit };
+}
+
+export function personalService(options: Options) {
+  const { configuration: service } = configuration(options);
+  return { ...createPhotoService(service), stop() { service.admission.stopped = true; } };
+}
+
+// CLI only. The evaluator verifies the frozen plan and the supplied consent
+// scope before calling. No HTTP endpoint or synthesized browser declarations.
+export async function evaluatePrivateBatch(options: Omit<Options, "origin"> & {
+  jobId: string; manifest: string; originals: Buffer[]; signal: AbortSignal; onUsage?: (usage: Usage) => void;
+}): Promise<Response> {
+  const { jobId, manifest, originals, signal, state, onUsage } = options;
+  const id = randomUUID();
+  let raw: Buffer | undefined;
+  try {
+    signal.throwIfAborted();
+    const text = Buffer.from(manifest);
+    const approved = readManifest(text);
+    if (!/^[a-f0-9]{64}$/.test(jobId) || !approved || approved.photos.length !== originals.length
+      || approved.photos.some((photo, i) => originals[i].length !== photo.size)) throw new AdmissionError("rejected");
+    let pending: Usage | undefined;
+    const { configuration: service, grantLimit } = configuration({ ...options, origin: "http://127.0.0.1:4173" }, jobId,
+      onUsage && (entry => { pending = entry; }));
+    if (onUsage) service.inspectReport = event => {
+      if (pending?.stage === event.stage) {
+        onUsage({ ...pending, ...event });
+        pending = undefined;
+      }
+    };
+    if (!service.verify.confirmProject() || !grantLimit()) throw new AdmissionError("unavailable");
+    const prefix = Buffer.alloc(4);
+    prefix.writeUInt32BE(text.length);
+    raw = Buffer.concat([prefix, text, ...originals]);
+    const child = AbortSignal.any([signal, AbortSignal.timeout(personalJobMs)]);
+    return await reviewedBatch(raw, service, child, id, bound => {
+      const now = Date.now();
+      const limit = state.reserve(id, now, bound, { session: jobId, cycleCeiling: grantLimit() ?? 0, jobId });
+      if (limit) throw new AdmissionError(limit, state.remaining(now, jobId, jobId).waitSeconds);
+    }, () => state.releaseJob(id));
+  } catch (error) {
+    return failure(null, error, false);
+  } finally {
+    raw?.fill(0);
+  }
 }

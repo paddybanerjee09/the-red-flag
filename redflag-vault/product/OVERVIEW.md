@@ -1,6 +1,6 @@
 ---
 id: overview
-date: 2026-12-24
+date: 2026-12-29
 status: active
 tags: [product, onboarding]
 ---
@@ -9,15 +9,15 @@ tags: [product, onboarding]
 
 ## Context
 
-Cheater Wrapped uses a deadpan research voice throughout the experience.
+Cheater Wrapped uses a deadpan research voice. Only the footer and spouse overlay share the approved disclaimer.
 
 ## Decision
 
-Ask about age, gender, attraction and relationship before the photo question. Adults can preview one to five photos locally. On localhost, [MediaPipe review](../decisions/2026-12-25-local-mediapipe.md) also lets them check face selections and supported cues on the device. The [eligibility decision](../decisions/2026-12-24-adult-photo-eligibility.md) limits the submission and report flow to mocked tests.
+Start with a first name. Ask age, gender, attraction and relationship before the photo question. Confirm the uploader is an adult before allowing selection of 1–5 permitted stills. The ordinary site supports previews, with [on-device review](../decisions/2026-12-25-local-mediapipe.md) on loopback. Only the [private launcher](../decisions/2026-12-25-repeat-luna.md) offers Generate. A separate evaluator uses a fixed plan under the [same private limits](../decisions/2026-12-29-private-limits.md).
 
 ## Consequences
 
-In tests, open [nine full-screen cards](../features/wrapped/CONTEXT.md) directly after the report succeeds. The end screen offers all seven results, replay, profile editing and an optional PNG export with a local preview.
+Use one [reviewed story](../decisions/2026-12-29-reviewed-stories.md) for all six reveals and the summary. Scores through 49 explore willingness and opportunity. Scores from 50 examine an excuse, odds of getting caught, alibi, type and mystery partner. [Playback](../features/wrapped/CONTEXT.md) exposes only the current result for sharing, with a cover before any reveal and a branch-specific final poster. Replaying or exporting makes no new request. A profile change requires renewed permission and a new submission.
 
 ## Affected files
 

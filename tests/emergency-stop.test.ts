@@ -30,7 +30,7 @@ test("sitewide stop revokes unused approvals and grants across workers before up
   }
   assert.equal(b.checks.length + a.sent.length + b.sent.length, 0);
   assert.equal((await b.post(body, await b.permit(body))).status, 200);
-  assert.equal(b.sent.length, 1);
+  assert.equal(b.sent.length, 2);
 });
 
 test("a stop cancels slow request readers even when the site immediately reopens", async () => {
@@ -101,14 +101,14 @@ test("stopped transports retain their slots and holds until late usage is reconc
     b.store.stopped = false;
     assert.equal(signal.aborted, true);
     await interrupted(await result, 409);
-    assert.equal(a.store.budget.inspect().dailyMicros, 20_000);
+    assert.equal(a.store.budget.inspect().dailyMicros, 100_000);
     const busy = await a.post(JSON.stringify(await preflight(body)), await a.approve());
     assert.deepEqual(await busy.json(), { state: "busy" });
     pending.resolve(complete(reply));
     await setImmediate();
     await rejected(await a.post(body, headers));
     assert.equal(calls, 1);
-    assert.equal(a.store.budget.inspect().dailyMicros, cost ?? 20_000);
+    assert.equal(a.store.budget.inspect().dailyMicros, cost ?? 100_000);
     assert.equal(a.store.budget.inspect().held, cost === undefined ? 1 : 0);
     assert.equal((await a.post(JSON.stringify(await preflight(body)), await a.approve())).status, 200);
   }
@@ -138,5 +138,5 @@ test("a stop at settlement withholds the report, charges once and preserves the 
   a.store.stopped = false;
   assert.equal(status().headers.get("set-cookie")?.split(";")[0], b.cookie);
   await rejected(await b.post(JSON.stringify(await preflight(body)), await b.approve()), 429);
-  assert.equal(a.store.budget.inspect().dailyMicros, 18_000);
+  assert.equal(a.store.budget.inspect().dailyMicros, 30_000);
 });

@@ -8,6 +8,22 @@ const MiB = 1024 * 1024;
 const batch = 40 * MiB;
 const actor = (session: number, network = 1): Actor => ({ session: "s" + session, network: "n" + network });
 
+test("private preflight and full 60 MiB uploads can accompany every permitted start", () => {
+  const q = new Quotas(true);
+  const who = actor(1);
+  for (let i = 0; i < 100; i++) {
+    const at = Math.floor(i / 25) * 30 * minute;
+    q.sweep(at);
+    assert.equal(q.small(who, at), 0);
+    assert.equal(q.small(who, at), 0);
+    assert.equal(q.beginUpload(who, at, String(i), 60 * MiB), 0);
+    q.finishUpload(String(i), 60 * MiB);
+    start(q, who, at);
+  }
+  assert.equal(q.wait(who, 24 * hour - 1), 1);
+  assert.equal(q.wait(who, 24 * hour), 0);
+});
+
 function start(quotas: Quotas, who: Actor, now: number) {
   assert.equal(quotas.wait(who, now), 0);
   quotas.start(who, now);

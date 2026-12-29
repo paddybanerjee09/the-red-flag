@@ -44,10 +44,10 @@ test("four offline cases preserve the gym story and change only the dial area an
     assert.ok(changed > 0);
   }
   const expected = structuredClone(first.story);
-  expected.credibilityLine = expected.credibilityLine.replace("Photo 3", "Photo 4");
-  expected.excuse.reactionLine = expected.excuse.reactionLine.replace("Photo 3", "Photo 4");
-  expected.sources.credibility!.line[0].photo = 4;
-  expected.sources.excuse!.line[0].photo = 4;
+  assert.ok(expected.branch === "low");
+  expected.breakdown[0].line.photos = [4];
+  expected.observations[2].detail = "Towel hanging over the edge of the bench";
+  expected.observations[3].detail += ", wristwatch";
   assert.deepEqual(second.story, expected);
 
   const html = renderReview(run);
@@ -55,7 +55,7 @@ test("four offline cases preserve the gym story and change only the dial area an
   assert.match(html, /4\/4/);
   assert.doesNotMatch(html, /offline-placeholder|photoId|OPENAI_|x-photo-|input_image|https?:\/\//i);
   assert.ok(html.includes(first.requestBytes.toLocaleString("en-US") + " B"));
-  run.completed[0].story.scoreLine = "</p><script>injection()</script>";
+  run.completed[0].story.scoreLine.text = "</p><script>injection()</script>";
   assert.match(renderReview(run), /&lt;script&gt;injection\(\)&lt;\/script&gt;/);
 });
 
@@ -64,7 +64,7 @@ test("stop at the first inconsistent watch claim and publish only safe completed
   const started: number[] = [];
   const run = await rehearse((i, reply) => {
     started.push(i);
-    if (i === 1) reply.report.credibilityLine = "Private fixture marker. The watch is in Photo 4.";
+    if (i === 1) reply.report.scoreLine.text = "Private fixture marker. The watch is in Photo 4.";
     return reply;
   });
   assert.deepEqual(started, [0, 1]);
@@ -98,14 +98,9 @@ test("an uncited and unmentioned watch leaves the comparison inconclusive withou
   const run = await rehearse((i, reply) => {
     if (i === 1 || i === 3) {
       const report = reply.report;
-      report.credibilityLine = "A reservation usually requires somebody to turn up.";
-      report.references = report.references.filter(r => r.detail !== "Wristwatch");
-      const male = report.partners.male!;
-      male.excuse.reactionLine = "The wait has entered its second billing period.";
-      male.references = male.references.filter(r => r.detail !== "Wristwatch");
-      reply.observations = reply.observations.map(o => ({
-        ...o, features: o.features.filter(f => f.id !== "watch_visible"),
-      }));
+      assert.ok(report.branch === "low");
+      report.breakdown[0].line = { text: "Nobody has turned up yet.", photos: [1] };
+      for (const o of reply.observations) o.detail = o.detail.replace(", wristwatch", "");
     }
     return reply;
   });

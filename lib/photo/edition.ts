@@ -1,5 +1,6 @@
-// Allow both full-resolution transfers and leave time for local decoding and delivery.
-export const personalProviderMs = 180_000;
+// One deadline covers two sequential xhigh passes and both exact counts.
+// Leave distinct margins for decoding, HTTP delivery and browser processing.
+export const personalProviderMs = 25 * 60_000;
 export const personalJobMs = personalProviderMs + 75_000;
 export const personalServerMs = personalJobMs + 5_000;
 export const personalBrowserMs = personalServerMs + 5_000;

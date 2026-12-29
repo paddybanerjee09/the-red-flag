@@ -1,3 +1,4 @@
+import { lunaFetch } from "./lib/photo/luna-http.ts";
 import { createReadStream, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
@@ -108,7 +109,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const server = privateServer(Number(process.env.PERSONAL_PORT ?? 4173), {
       state: personalState(process.platform === "win32" ? "C:\\RedFlagReviews" : process.env.PERSONAL_STATE_PARENT),
       key: () => projectKey(".env.local", process.env.OPENAI_API_KEY ?? process.env.openai_api_key),
-      send: fetch,
+      send: lunaFetch,
     });
     const url = await server.start();
     process.once("SIGINT", server.stop);

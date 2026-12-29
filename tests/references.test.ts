@@ -1,183 +1,110 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  cueSchema, groupReferences, parseCueRefs, parseReferences, parseSceneReferences, referenceSchema, sceneReferenceSchema,
-  type PhotoReference, type SceneReference,
-} from "../lib/photo/references.ts";
-import { recurringArrangements } from "../lib/photo/calibration.ts";
-import type { ReportInput } from "../lib/photo/context.ts";
+import { reviewedReply } from "../lib/photo/editor.ts";
+import { storyFromReply, validateReply } from "../lib/photo/reply.ts";
+import { editable } from "../lib/photo/references.ts";
+import { frame, landscape, quiz } from "./luna-fixtures.ts";
+import { fixture } from "./story-fixture.mjs";
 
-const photos = ["Book", "Pet", "Flowers", "Two or more phones", "Mirror selfie"].map((detail, i) => ({
-  frame: { photoId: String(i), faces: 1,
-    framing: "portrait", brightness: "high" },
-  receipt: { observations: [detail] },
-})) satisfies ReportInput["photos"];
-
-test("repeated staging follows only the supporting photos in the current selection", () => {
-  const detail = "Towel hanging over the edge of the bench";
-  const batch = photos.map(({ frame }, i) => ({
-    frame, receipt: { observations: ["Gym equipment", "Towel", "Bench", ...(i % 2 === 0 ? [detail] : [])] },
-  }));
-  const refs = [1, 3, 5].map(photo => ({ field: "caughtLine", detail, photo }));
-  assert.deepEqual(recurringArrangements(batch), [{ detail, photos: [1, 3, 5] }]);
-  assert.deepEqual(parseReferences(refs, batch), refs);
-  assert.deepEqual(groupReferences(parseReferences(refs, batch)).caught?.line,
-    [1, 3, 5].map(photo => ({ photo, details: [detail] })));
-  assert.throws(() => parseSceneReferences([{ field: "venue", photo: 2, detail }], batch));
-  assert.throws(() => parseCueRefs([{ photo: 4, detail }], batch));
-  const edited = [batch[1], batch[4], batch[0]];
-  assert.deepEqual(recurringArrangements(edited), [{ detail, photos: [2, 3] }]);
-  assert.throws(() => parseReferences(refs, edited));
-  assert.deepEqual(recurringArrangements(edited.slice(0, 2)), []);
-  assert.deepEqual(recurringArrangements([batch[0], batch[0]]), []);
-  const forged = { ...batch[0], receipt: { observations: [detail] } };
-  assert.throws(() => parseReferences([refs[0]], [forged]));
-  assert.deepEqual(recurringArrangements([forged, batch[2]]), []);
-});
-
-test("citation schemas allow bounded details but all sources require exact, retained labels on the cited photo", () => {
-  const item = "Blue patterned cotton tablecloth";
-  const anchor = "Tall freestanding kitchen island";
-  const detail = "Blue patterned cotton tablecloth hanging over the edge of the tall freestanding kitchen island";
-  const batch = [
-    { frame: photos[0].frame, receipt: { observations: [item, anchor, detail] } },
-    { frame: photos[1].frame, receipt: { observations: [item, anchor] } },
-  ];
-  for (const schema of [cueSchema, referenceSchema, sceneReferenceSchema]) {
-    const field = schema.items.properties.detail;
-    assert.equal(field.type, "string");
-    assert.equal(field.minLength, 1);
-    assert.equal(field.maxLength, detail.length);
-    assert.ok(!("enum" in field));
-  }
-  for (const name of [item, anchor, detail]) {
-    const cue = { photo: 1, detail: name };
-    const score = { ...cue, field: "scoreLine" };
-    const scene = { ...cue, field: "venue" };
-    assert.deepEqual(parseCueRefs([cue], batch), [cue]);
-    assert.deepEqual(parseReferences([score], batch), [score]);
-    assert.deepEqual(parseSceneReferences([scene], batch), [scene]);
-  }
-  for (const cue of [{ photo: 2, detail }, { photo: 1, detail: item.toLowerCase() },
-    { photo: 1, detail: "Tall freestanding kitchen island on blue patterned cotton tablecloth" }, { photo: 1, detail: "Birthday cake" }]) {
-    assert.throws(() => parseCueRefs([cue], batch));
-    assert.throws(() => parseReferences([{ ...cue, field: "caughtLine" }], batch));
-    assert.throws(() => parseSceneReferences([{ ...cue, field: "alibi" }], batch));
+for (const score of [49,50]) test("every source is bound to an ordered observation at " + score, () => {
+  const frames = [frame, landscape];
+  const draft = validateReply(fixture(score,2), quiz, frames);
+  for (const parse of [validateReply, storyFromReply]) {
+    for (const observations of [[],draft.observations.slice().reverse(),[draft.observations[0], draft.observations[0]],
+      [{photo:1,detail:"<html>"},draft.observations[1]]]) {
+      assert.throws(() => parse({...draft,observations},quiz,frames));
+    }
+    for (const line of editable(draft.report).lines.values()) {
+      const sources = line.photos;
+      for (const photos of [[],[0],[3],[1,1],[2.5],[1,2,1]]) {
+        line.photos = photos;
+        assert.throws(() => parse(draft,quiz,frames));
+      }
+      line.photos = [1,2];
+      assert.doesNotThrow(() => parse(draft,quiz,frames));
+      line.photos = sources;
+    }
   }
 });
 
-test("identical title and description photo sets merge regardless of order, preserving unique details", () => {
-  const refs: PhotoReference[] = [
-    { field: "typeTitle", photo: 2, detail: "Pet" },
-    { field: "typeTitle", photo: 1, detail: "Book" },
-    { field: "typeLine", photo: 1, detail: "High brightness" },
-    { field: "typeLine", photo: 2, detail: "Pet" },
-    { field: "typeLine", photo: 2, detail: "Portrait framing" },
-  ];
-  assert.deepEqual(groupReferences(refs), {
-    type: { title: [{ photo: 1, details: ["Book", "High brightness"] },
-      { photo: 2, details: ["Pet", "Portrait framing"] }], line: [] },
-  });
+test("all candidate writing is checked even for an unselected pool", () => {
+  const draft = validateReply(fixture(),quiz,[frame]);
+  const high = draft.report;
+  assert.ok(high.branch === "high" && high.partners.female);
+  for (const text of ["Alex has a secret.","The subject wants attention.","https://test.com.","<div>bad</div>.",
+    "An unfinished clause","Photo 1 said hello.","A {bad} reference.","A spurious 51%.","x".repeat(160) + ".",
+    high.scoreLine.text,"{Name} were there."]) {
+    high.partners.female.reaction.text = text;
+    assert.throws(() => validateReply(draft,quiz,[frame]));
+  }
+  high.partners.female.reaction.text = "A fair point.";
+  high.partners.female.excuse.text = "Somebody else did it.";
+  assert.throws(() => validateReply(draft,quiz,[frame]));
 });
 
-test("partial overlap keeps both sets intact and limits each dialog to its own details", () => {
-  const refs: PhotoReference[] = [
-    { field: "partnerTitle", photo: 1, detail: "Book" },
-    { field: "partnerLine", photo: 2, detail: "Pet" },
-    { field: "partnerLine", photo: 1, detail: "Portrait framing" },
-    { field: "scoreLine", photo: 5, detail: "Mirror selfie" },
-    { field: "excuse", photo: 4, detail: "Two or more phones" },
-  ];
-  assert.deepEqual(groupReferences(refs), {
-    partner: { title: [{ photo: 1, details: ["Book"] }],
-      line: [{ photo: 1, details: ["Portrait framing"] }, { photo: 2, details: ["Pet"] }] },
-    score: { title: [], line: [{ photo: 5, details: ["Mirror selfie"] }] },
-    excuse: { title: [{ photo: 4, details: ["Two or more phones"] }], line: [] },
-  });
-  assert.deepEqual(groupReferences([]), {});
+test("alternative partners can share a setup without repeating a visible payoff", () => {
+  const draft = validateReply(fixture(), quiz, [frame]);
+  const high = draft.report;
+  assert.ok(high.branch === "high" && high.partners.male && high.partners.female);
+  const { male, female } = high.partners;
+  for (const key of ["excuse","reaction","alibi"] as const) female[key] = structuredClone(male[key]);
+  assert.doesNotThrow(() => reviewedReply(draft, { edits: [] }, quiz, [frame]));
+  assert.throws(() => reviewedReply(draft, {
+    edits: [{field:"reaction", text: female.alibi.text}],
+  }, quiz, [frame]));
+  female.clue.text = male.clue.text;
+  assert.throws(() => validateReply(draft, quiz, [frame]));
 });
 
-test("five distinct sources fit one line and a reference must still match after a photo change", () => {
-  const refs: PhotoReference[] = photos.map(({ receipt }, i) =>
-    ({ field: "credibilityLine", photo: i + 1, detail: receipt.observations[0] }));
-  const groups = groupReferences(parseReferences([...refs].reverse(), photos));
-  assert.deepEqual(groups.credibility?.line.map(source => source.photo), [1, 2, 3, 4, 5]);
-  assert.throws(() => parseReferences(refs, photos.slice(0, 4)));
-  assert.throws(() => parseReferences(refs, [...photos].reverse()));
-  assert.throws(() => parseReferences([{ ...refs[0], detail: "Low brightness" }], photos));
-  const untrusted = { frame: photos[0].frame, receipt: { observations: ["<img>"] } };
-  assert.throws(() => parseReferences([{ ...refs[0], detail: "<img>" }], [untrusted]));
-});
-
-test("shared references cover only the three scores and each scene needs a checked source", () => {
-  const scores = ["scoreLine", "caughtLine", "credibilityLine"];
-  const scene = ["excuse", "reactionLine", "venue", "alibi", "sceneLine"];
-  assert.deepEqual(referenceSchema.items.properties.field.enum, scores);
-  assert.deepEqual(sceneReferenceSchema.items.properties.field.enum, scene);
-  assert.equal(sceneReferenceSchema.minItems, 1);
-  assert.equal(sceneReferenceSchema.maxItems, 25);
-  assert.deepEqual(parseReferences([], photos), []);
-  const ref = (field: string) => ({ field, photo: 1, detail: "Book" });
-  assert.deepEqual(parseReferences(scores.map(ref), photos), scores.map(ref));
-  assert.deepEqual(parseSceneReferences(scene.map(ref), photos), scene.map(ref));
-  for (const field of scene) assert.throws(() => parseReferences([ref(field)], photos));
-  for (const field of scores) assert.throws(() => parseSceneReferences([ref(field)], photos));
-  for (const field of ["time", "readTime", "spotTitle", "spotLine", "typeLine", "partnerTitle"]) {
-    assert.throws(() => parseReferences([ref(field)], photos));
-    assert.throws(() => parseSceneReferences([ref(field)], photos));
+test("contact and location details are withheld across both branches and observations", () => {
+  for (const text of [
+    "I went to 123 Main St.", "I returned it to 42B South Oak Avenue.", "I took ２１ Baker Rd.",
+    "I called 555-123-4567.", "I rang +1 (555) 010 1234.", "I dialled ５５５．０１２３.",
+    "I met them at 45.1234, -76.3210.", "I stopped at 51.5021 / −0.1234.", "I reached 38.321° N.",
+    "I waited at 45°12′48″N.",
+  ]) {
+    const high = validateReply(fixture(75), quiz, [frame]);
+    const low = validateReply(fixture(35), quiz, [frame]);
+    assert.ok(high.report.branch === "high" && high.report.partners.female && low.report.branch === "low");
+    high.report.partners.female.excuse.text = text;
+    low.observations[0].detail = text;
+    for (const parse of [validateReply, storyFromReply]) {
+      assert.throws(() => parse(high, quiz, [frame]), text);
+      assert.throws(() => parse(low, quiz, [frame]), text);
+    }
+    low.observations[0].detail = "An open book";
+    low.report.caption.text = text;
+    assert.throws(() => validateReply(low, quiz, [frame]), text);
   }
 });
 
-test("each scene field allows five distinct checked details and rejects invalid entries", () => {
-  const fields = sceneReferenceSchema.items.properties.field.enum;
-  const all = fields.flatMap(field => photos.map(({ receipt }, index) =>
-    ({ field, photo: index + 1, detail: receipt.observations[0] })));
-  assert.deepEqual(parseSceneReferences(all, photos), all);
-  const one: SceneReference = { field: "alibi", photo: 1, detail: "Book" };
-  assert.deepEqual(parseSceneReferences([one], photos), [one]);
-  const five = all.filter(item => item.field === one.field);
-  for (const invalid of [
-    undefined, null, [], [null], [one, one], [{ ...one, time: "10" }], [{ ...one, photo: 2 }],
-    [{ ...one, photo: 0 }], [{ ...one, photo: 6 }], [{ ...one, detail: "Invented label" }],
-    [...five, { ...one, detail: "High brightness" }],
-  ]) assert.throws(() => parseSceneReferences(invalid, photos));
+test("hiding the name cannot leave distinctive literal parts in the draft or editor output", () => {
+  const profile = { ...quiz, name: "Robin Gray" };
+  const draft = validateReply(fixture(77, 1, "Both", "Partner"), profile, [frame]);
+  assert.ok(draft.report.branch === "high" && draft.report.partners.male);
+  for (const text of ["I sent Robin my whole schedule.", "I took GRAY’s shift.", "I saw Ｒｏｂｉｎ on my way out."]) {
+    assert.throws(() => reviewedReply(draft, { edits: [{ field: "excuse", text }] }, profile, [frame]));
+    const previous = draft.report.partners.male.excuse.text;
+    draft.report.partners.male.excuse.text = text;
+    assert.throws(() => validateReply(draft, profile, [frame]), text);
+    draft.report.partners.male.excuse.text = previous;
+  }
+  draft.report.type.title = "The Gray Collection";
+  assert.throws(() => storyFromReply(draft, profile, [frame]));
 });
 
-test("matching scene sources merge by venue, then alibi, then line, independently of the reply", () => {
-  const refs = parseSceneReferences([
-    { field: "sceneLine", photo: 1, detail: "High brightness" },
-    { field: "alibi", photo: 1, detail: "Portrait framing" },
-    { field: "reactionLine", photo: 1, detail: "Portrait framing" },
-    { field: "venue", photo: 2, detail: "Pet" },
-    { field: "venue", photo: 1, detail: "Book" },
-    { field: "alibi", photo: 2, detail: "Pet" },
-    { field: "sceneLine", photo: 2, detail: "High brightness" },
-    { field: "excuse", photo: 1, detail: "Book" },
-  ], photos);
-  assert.deepEqual(groupReferences(refs), {
-    spot: { title: [
-      { photo: 1, details: ["Book", "Portrait framing", "High brightness"] },
-      { photo: 2, details: ["Pet", "High brightness"] },
-    ], alibi: [], line: [] },
-    excuse: { title: [{ photo: 1, details: ["Book", "Portrait framing"] }], line: [] },
-  });
-});
-
-test("partial overlaps keep their own details and absent alibi sources create no row", () => {
-  const refs = parseSceneReferences([
-    { field: "venue", photo: 1, detail: "Book" },
-    { field: "venue", photo: 2, detail: "Pet" },
-    { field: "sceneLine", photo: 1, detail: "Portrait framing" },
-    { field: "reactionLine", photo: 1, detail: "Book" },
-  ], photos);
-  const title = [{ photo: 1, details: ["Book"] }, { photo: 2, details: ["Pet"] }];
-  const line = [{ photo: 1, details: ["Portrait framing"] }];
-  assert.deepEqual(groupReferences(refs), {
-    spot: { title, line },
-    excuse: { title: [], line: [{ photo: 1, details: ["Book"] }] },
-  });
-  assert.deepEqual(groupReferences([...refs, { field: "alibi", photo: 1, detail: "High brightness" }]).spot,
-    { title, alibi: [{ photo: 1, details: ["High brightness", "Portrait framing"] }], line: [] });
-  assert.deepEqual(groupReferences([...refs, { field: "alibi", photo: 2, detail: "High brightness" }]).spot,
-    { title, alibi: [{ photo: 2, details: ["High brightness"] }], line });
+test("dialogue has a single set of presentation quotes and still permits ordinary speech", () => {
+  const draft = validateReply(fixture(78), quiz, [frame]);
+  assert.ok(draft.report.branch === "high" && draft.report.partners.female);
+  const excuse = draft.report.partners.female.excuse;
+  for (const text of ['"I declined."', "‘I had a question.’", "“I left early.”", "I was working.”", "“I had to go."]) {
+    excuse.text = text;
+    assert.throws(() => validateReply(draft, quiz, [frame]), text);
+  }
+  for (const name of ["I", "A", "A. Robin", "Will Gray", "May King", "Robin Gray"]) {
+    excuse.text = "I’m on my way. I will check 2 books at 22:08 and may return 3 by 23:15.";
+    assert.doesNotThrow(() => validateReply(draft, { ...quiz, name }, [frame]), name);
+    excuse.text = "I’m watching the robins from the florist’s window.";
+    assert.doesNotThrow(() => validateReply(draft, { ...quiz, name }, [frame]), name);
+  }
 });
