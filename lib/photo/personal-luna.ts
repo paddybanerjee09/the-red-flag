@@ -2,16 +2,25 @@ import { isDeepStrictEqual } from "node:util";
 import OpenAI from "openai";
 import type { InputTokenCountParams } from "openai/resources/responses/input-tokens";
 import { readBounded } from "./bounded.ts";
-import { modeledMicros, outputLimit } from "./budget.ts";
-import { hasFields, isQuizSummary } from "./context.ts";
-import { verifiedCost } from "./luna-adapter.ts";
-import { compactInstructions } from "./luna-prompt.ts";
-import { compactEffort, compactSchema } from "./compact.ts";
+import { modeledMicros, holdMicros, inputLimit, outputLimit, stageCeiling } from "./budget.ts";
+import { hasFields } from "./context.ts";
+import { verifiedCost as generationCost } from "./luna-adapter.ts";
 import { personalProviderMs } from "./edition.ts";
-import type { MockTransport } from "./report.ts";
+import { validatePrivateBody, type MockTransport } from "./report.ts";
 
 const baseURL = "https://api.openai.com/v1";
-const holdMicros = 20_000;
+// Keep the count separate from model data. Only replies seen through this
+// adapter qualify for a refund. No numbers, IDs or raw replies are logged.
+const counts = new WeakMap<object, number>();
+
+export function verifiedPrivateCost(value: unknown, inputBound: number) {
+  if (!value || typeof value !== "object") return;
+  const count = counts.get(value);
+  if (count === undefined || count > inputBound) return;
+  const actual = generationCost(value, count);
+  if (typeof actual !== "number") return actual;
+  return actual + modeledMicros(count, 0)!;
+}
 type FailureKind = "credentials" | "access" | "quota" | "count" | "count-network" | "count-service" | "too-large" | "request" | "over-limit" | "uncertain";
 
 export class PersonalLunaError extends Error {
@@ -34,6 +43,7 @@ const failed = () => new PersonalLunaError("request");
 // Only the server's generateReport builder supplies this body. Snapshot the shared
 // inputs before counting so edits cannot change what the second request sends.
 function countBody(body: Parameters<MockTransport>[0]) {
+  if (!validatePrivateBody(body)) throw failed();
   const { input: messages, ...settings } = body;
   const { model, tools, tool_choice, reasoning, instructions, text } = structuredClone(settings);
   // Copy each mutable container. The content fields are immutable strings, so
@@ -43,22 +53,9 @@ function countBody(body: Parameters<MockTransport>[0]) {
       ? { type: part.type, detail: part.detail, image_url: part.image_url }
       : { type: part.type, text: part.text }),
   }));
-  const content = input[0]?.content;
-  const first = content?.[0];
-  if (input.length !== 1 || input[0].role !== "user" || first?.type !== "input_text") throw failed();
-  const { questionnaire, photoCount } = JSON.parse(first.text);
-  if (!isQuizSummary(questionnaire) || !Number.isInteger(photoCount) || photoCount < 1 || photoCount > 5
-    || content.length !== 1 + 2 * photoCount || model !== "gpt-6-luna" || outputLimit !== 8192
-    || !isDeepStrictEqual(tools, []) || tool_choice !== "none" || !isDeepStrictEqual(reasoning, { effort: compactEffort })
-    || instructions !== compactInstructions(questionnaire.attraction)
-    || !isDeepStrictEqual(text, { format: {
-      name: "cheater_wrapped", type: "json_schema", strict: true, schema: compactSchema(questionnaire, photoCount),
-    } })) throw failed();
-  for (let i = 1; i < content.length; i += 2) {
-    const image = content[i + 1];
-    if (content[i].type !== "input_text" || image.type !== "input_image" || image.detail !== "auto"
-      || !image.image_url.startsWith("data:image/png;base64,")) throw failed();
-  }
+  if (model !== "gpt-6-luna"
+    || !isDeepStrictEqual(tools, []) || tool_choice !== "none" || !isDeepStrictEqual(reasoning, { effort: "xhigh" })
+    || !text.format.strict) throw failed();
   const count = { model, tools, tool_choice, reasoning, instructions, input, text } satisfies InputTokenCountParams;
   if (!isDeepStrictEqual(body, { ...count, store: false, max_output_tokens: outputLimit })) throw failed();
   return count;
@@ -141,8 +138,8 @@ export function createPersonalLuna(apiKey: string, send: typeof fetch) {
       if (!hasFields(result, ["object", "input_tokens"]) || result.object !== "response.input_tokens"
         || typeof result.input_tokens !== "number" || !Number.isSafeInteger(result.input_tokens)
         || result.input_tokens < 1) throw failed();
-      const ceiling = modeledMicros(result.input_tokens, outputLimit);
-      if (ceiling === null || ceiling > holdMicros) {
+      const ceiling = stageCeiling(result.input_tokens);
+      if (ceiling === null || result.input_tokens > inputLimit || ceiling > holdMicros / 2) {
         failure = "too-large";
         throw failed();
       }
@@ -156,7 +153,8 @@ export function createPersonalLuna(apiKey: string, send: typeof fetch) {
       ]);
       const answer = await readJson(response, 1024 * 1024, signal);
       signal.throwIfAborted();
-      const cost = verifiedCost(answer, result.input_tokens);
+      if (answer && typeof answer === "object") counts.set(answer, result.input_tokens);
+      const cost = verifiedPrivateCost(answer, result.input_tokens);
       if (cost === "over-limit" || (typeof cost === "number" && cost > ceiling)) {
         failure = "over-limit";
         throw failed();
@@ -174,5 +172,5 @@ export function createPersonalLuna(apiKey: string, send: typeof fetch) {
       if (shared) shared.input[0].content.length = 0;
     }
   };
-  return { transport, verifiedCost };
+  return { transport, verifiedCost: verifiedPrivateCost };
 }

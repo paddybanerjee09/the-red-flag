@@ -13,7 +13,7 @@ for (const reason of ["caller cancellation", "generation timeout", "sitewide sto
     const deadline = new AbortController();
     if (reason === "generation timeout") {
       const timeout = AbortSignal.timeout.bind(AbortSignal);
-      t.mock.method(AbortSignal, "timeout", (ms: number) => ms === 30_000 ? deadline.signal : timeout(ms));
+      t.mock.method(AbortSignal, "timeout", (ms: number) => ms === 60_000 ? deadline.signal : timeout(ms));
     }
 
     const started = Promise.withResolvers<AbortSignal>();
@@ -40,7 +40,7 @@ for (const reason of ["caller cancellation", "generation timeout", "sitewide sto
     await rejected(response, 409);
     assert.equal(response.headers.get("x-photo-permission"), reason === "sitewide stop" ? "required" : null);
     assert.equal(client.store.budget.inspect().held, 1);
-    assert.equal(client.store.budget.inspect().dailyMicros, 20_000);
+    assert.equal(client.store.budget.inspect().dailyMicros, 100_000);
 
     // The stopped request has already returned. Even an uncooperative transport cannot reopen it.
     if (reason === "sitewide stop") {
@@ -54,7 +54,7 @@ for (const reason of ["caller cancellation", "generation timeout", "sitewide sto
     assert.equal(send.mock.callCount(), 1);
     assert.equal(network.mock.callCount(), 0);
     assert.equal(client.store.budget.inspect().held, reason === "sitewide stop" ? 0 : 1);
-    assert.equal(client.store.budget.inspect().dailyMicros, reason === "sitewide stop" ? 2000 : 20_000);
+    assert.equal(client.store.budget.inspect().dailyMicros, reason === "sitewide stop" ? 2000 : 100_000);
   });
 }
 

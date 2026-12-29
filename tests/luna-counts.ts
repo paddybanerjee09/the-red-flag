@@ -3,15 +3,15 @@ import { isDeepStrictEqual } from "node:util";
 import OpenAI from "openai";
 import type { InputTokenCountParams } from "openai/resources/responses/input-tokens";
 import { readBounded } from "../lib/photo/bounded.ts";
-import { BudgetLedger, modeledMicros, outputLimit } from "../lib/photo/budget.ts";
-import { generationTimeoutMs, type MockTransport } from "../lib/photo/report.ts";
-import { prepare } from "./luna-harness.ts";
-import { cases } from "./luna-rehearsal.ts";
+import { BudgetLedger, holdMicros as hold, inputLimit, stageCeiling, outputLimit } from "../lib/photo/budget.ts";
+import { editorRequest, generationTimeoutMs, validatePrivateBody, type MockTransport } from "../lib/photo/report.ts";
+import { validateReply } from "../lib/photo/reply.ts";
+import { answers, prepare } from "./luna-harness.ts";
+import { cases, exampleFor } from "./luna-rehearsal.ts";
 import { setup } from "./mock-photo.ts";
 
 type Generation = Parameters<MockTransport>[0];
 type Fake = (index: number, body: string, signal: AbortSignal) => Promise<Response>;
-const hold = 20_000;
 const baseURL = "https://luna.invalid/v1";
 const digest = (wire: string) => createHash("sha256").update(wire).digest("hex");
 const sufficient = (value: number, min: number) => Number.isSafeInteger(value) && value >= min;
@@ -28,14 +28,14 @@ export type Access = {
   tokensRemaining: number;
 };
 
-function eligible(access: Access, pending: number, input = 120_000) {
+function eligible(access: Access, pending: number, input: number = inputLimit) {
   return access?.lunaEnabled === true && access.grantOnly === true
     && access.standardShortRatesVerified === true
     && sufficient(access.expiresAt, Date.now() + generationTimeoutMs)
     && sufficient(access.netGrantMicros, pending * hold)
     && sufficient(access.spendRoomMicros, pending * hold)
-    && sufficient(access.requestsRemaining, 1)
-    && sufficient(access.tokensRemaining, input + outputLimit);
+    && sufficient(access.requestsRemaining, 4)
+    && sufficient(access.tokensRemaining, 2 * (2 * input + outputLimit));
 }
 
 // Capture the exact approved request after admission, screening and face checks.
@@ -53,15 +53,19 @@ export async function capture(plan: typeof cases[number]) {
   if (response.status !== 503 || dispatched || client.store.budget.inspect().runs || bodies.length !== 1) {
     throw new Error("Unexpected preflight");
   }
-  const body = bodies[0];
+  const writer = counted(bodies[0]);
+  return { ...writer, photos: input.frames.length, frames: input.frames, observations: input.observations };
+}
+
+function counted(body: Generation) {
   const { model, input: items, instructions, reasoning, text, tool_choice, tools } = body;
   const count = { model, tools, tool_choice, reasoning, instructions, input: items, text } satisfies InputTokenCountParams;
-  if (!isDeepStrictEqual(body, { ...count, store: false, max_output_tokens: 8192 })
-    || model !== "gpt-6-luna" || reasoning.effort !== "low" || tool_choice !== "none" || tools.length
-    || !text.format.strict || text.format.type !== "json_schema" || outputLimit !== 8192) {
+  if (!validatePrivateBody(body) || !isDeepStrictEqual(body, { ...count, store: false, max_output_tokens: outputLimit })
+    || model !== "gpt-6-luna" || reasoning.effort !== "xhigh" || tool_choice !== "none" || tools.length
+    || !text.format.strict || text.format.type !== "json_schema" || outputLimit !== 32768) {
     throw new Error("Unexpected generation contract");
   }
-  return { count, fingerprint: digest(JSON.stringify(body)), photos: input.frames.length };
+  return { count, fingerprint: digest(JSON.stringify(body)) };
 }
 
 async function countInput(index: number, payload: InputTokenCountParams, respond: Fake, parent: AbortSignal) {
@@ -92,8 +96,8 @@ async function countInput(index: number, payload: InputTokenCountParams, respond
     }
     const result = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     const input: number = result?.input_tokens;
-    const micros = modeledMicros(input, outputLimit);
-    if (micros === null || micros > hold || !isDeepStrictEqual(result, { object: "response.input_tokens", input_tokens: input })) {
+    const micros = stageCeiling(input);
+    if (micros === null || micros > hold / 2 || !isDeepStrictEqual(result, { object: "response.input_tokens", input_tokens: input })) {
       throw new Error("Invalid count");
     }
     return { input, micros, countBytes: Buffer.byteLength(expected) };
@@ -118,11 +122,18 @@ export async function rehearseCounts(access: () => Access, respond: Fake, signal
     }
     for (const [index, plan] of cases.entries()) {
       verify();
-      const { count, photos, fingerprint } = await capture(plan);
+      const { count, photos, fingerprint, frames, observations } = await capture(plan);
+      const editor = counted(editorRequest(answers, validateReply({ observations, report: exampleFor(plan) }, answers, frames)));
       verify();
-      const measured = await countInput(index, count, respond, signal);
+      const writer = await countInput(index * 2, count, respond, signal);
       verify();
-      rows.push(Object.freeze({ title: plan.title, photos, fingerprint, ...measured }));
+      const review = await countInput(index * 2 + 1, editor.count, respond, signal);
+      verify();
+      rows.push(Object.freeze({
+        title: plan.title, photos, fingerprint: digest(fingerprint + editor.fingerprint),
+        input: Math.max(writer.input, review.input), micros: writer.micros + review.micros,
+        countBytes: writer.countBytes + review.countBytes,
+      }));
     }
     if (new Set(rows.map(item => item.fingerprint)).size !== 4) throw new Error("Duplicate request");
     const reviewId = digest(JSON.stringify({ expiry, rows }));
@@ -151,12 +162,12 @@ export function simulateReview(receipt: Receipt, access: () => Access) {
       stage = "ready";
       return true;
     },
-    reserve(wire: string) {
+    reserve(wire: readonly string[]) {
       if (stage !== "ready") return stop();
       const row = rows[index];
       try {
         const limits = access();
-        if (!eligible(limits, 4 - index, row.input) || limits.expiresAt !== expiry || digest(wire) !== row.fingerprint
+        if (!eligible(limits, 4 - index, row.input) || limits.expiresAt !== expiry || wire.length !== 2 || digest(wire.map(digest).join("")) !== row.fingerprint
           || ledger.reserve(row.fingerprint, Date.now(), row.input) !== null) return stop();
       } catch {
         return stop();

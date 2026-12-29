@@ -36,19 +36,22 @@ test("only final Luna usage can settle a hold, with one rounding step and no dou
 
 async function exercise(send: () => Promise<Response>, status: number, micros: number, stopped = false) {
   let calls = 0;
-  const client = setup(createOfflineLunaAdapter(async () => { calls++; return send(); }));
+  const client = setup(createOfflineLunaAdapter(async () => {
+    if (++calls === 1) return send();
+    return Response.json({ ...answer, ...complete({ edits: [] }) });
+  }));
   const body = await batch();
   const result = await client.post(body, await client.permit(body));
   if (status === 200) {
     assert.equal(result.status, 200);
     assert.deepEqual(await result.json(), reply);
   } else await rejected(result, status);
-  assert.equal(calls, 1);
+  assert.equal(calls, status === 200 ? 2 : 1);
   const ledger = client.store.budget.inspect();
   assert.equal(ledger.runs, 1);
   assert.equal(ledger.dailyMicros, micros);
   assert.equal(ledger.cycleMicros, micros);
-  assert.equal(ledger.held, micros === 20_000 ? 1 : 0);
+  assert.equal(ledger.held, micros === 100_000 ? 1 : 0);
   assert.equal(ledger.stopped, stopped);
 }
 
@@ -67,11 +70,11 @@ test("an unconfirmed charge keeps the hold and an exceeded token bound freezes s
   const network = t.mock.method(globalThis, "fetch", noNetwork);
   for (const fields of [
     { model: "other" }, { usage: undefined }, { usage: { ...usage, total_tokens: 10003 } }, { status: "queued" },
-  ]) await exercise(async () => Response.json({ ...answer, ...fields }), 409, 20_000);
+  ]) await exercise(async () => Response.json({ ...answer, ...fields }), 409, 100_000);
   for (const usage of [
     { input_tokens: 130_000, output_tokens: 8192, total_tokens: 138192 },
-    { input_tokens: 100, output_tokens: 8193, total_tokens: 8293 },
-  ]) await exercise(async () => Response.json({ ...answer, usage }), 409, 20_000, true);
+    { input_tokens: 100, output_tokens: 32769, total_tokens: 32869 },
+  ]) await exercise(async () => Response.json({ ...answer, usage }), 409, 100_000, true);
   assert.equal(network.mock.callCount(), 0);
 });
 
@@ -81,10 +84,10 @@ test("SDK connection failures, redirects, 429 and server errors never trigger re
     const cancelled = t.mock.fn();
     await exercise(async () => new Response(new ReadableStream({ cancel: cancelled }), {
       status, headers: { "x-should-retry": "true", "retry-after": "0", location: "https://other.invalid" },
-    }), 409, 20_000);
+    }), 409, 100_000);
     assert.equal(cancelled.mock.callCount(), 1);
   }
-  await exercise(async () => { throw new Error("private provider failure"); }, 409, 20_000);
+  await exercise(async () => { throw new Error("private provider failure"); }, 409, 100_000);
   assert.equal(network.mock.callCount(), 0);
 });
 
@@ -93,22 +96,22 @@ test("the whole JSON envelope must be valid UTF-8 and fit in 1 MiB, even without
   const limit = 1024 * 1024;
   const data = Buffer.from(JSON.stringify(answer));
   const space = Buffer.alloc(limit - data.length, 32);
-  await exercise(async () => new Response(Buffer.concat([data, space]), { headers: json }), 200, 2001);
+  await exercise(async () => new Response(Buffer.concat([data, space]), { headers: json }), 200, 4002);
   for (const length of [undefined, String(limit), String(limit + 1)]) {
     const cancelled = t.mock.fn();
     const headers = length ? { ...json, "content-length": length } : json;
     await exercise(async () => new Response(new ReadableStream({
       start(controller) { controller.enqueue(data); controller.enqueue(space); controller.enqueue(Uint8Array.of(32)); },
       cancel: cancelled,
-    }), { headers }), 409, 20_000);
+    }), { headers }), 409, 100_000);
     assert.equal(cancelled.mock.callCount(), 1);
   }
   const invalid = Buffer.from(data);
-  invalid[invalid.indexOf("book_visible")] = 255;
+  invalid[invalid.indexOf("book")] = 255;
   for (const response of [
     new Response(invalid, { headers: json }), new Response("{", { headers: json }),
     new Response(data, { headers: { ...json, "content-length": String(data.length + 1) } }),
     new Response(data, { headers: { "content-type": "text/plain" } }),
-  ]) await exercise(async () => response, 409, 20_000);
+  ]) await exercise(async () => response, 409, 100_000);
   assert.equal(network.mock.callCount(), 0);
 });

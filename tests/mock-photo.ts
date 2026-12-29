@@ -35,7 +35,7 @@ export function setup(overrides: Partial<MockService> = {}) {
   const checks: string[] = [];
   const admission = new MockAdmission();
   const now = Date.now();
-  admission.budget.setCycle({ start: now, end: now + 30 * 86_400_000, availableMicros: 10_000_000 });
+  admission.budget.setCycle({ start: now, end: now + 30 * 86_400_000, availableMicros: 30_000_000 });
   const service: MockService = {
     admission,
     origin: new URL(endpoint).origin,
@@ -53,7 +53,7 @@ export function setup(overrides: Partial<MockService> = {}) {
     maxNormalizedBytes: normalizedLimit,
     transport: async body => {
       sent.push(structuredClone(body));
-      return complete(reply);
+      return complete(body.text.format.name === "wrapped_review" ? { edits: [] } : reply);
     },
     ...overrides,
   };

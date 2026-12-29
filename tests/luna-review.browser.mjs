@@ -10,7 +10,7 @@ const review = pathToFileURL(file);
 assert.equal(review.host, "", "Use a local file");
 
 async function checkGym(panel, watchPhoto) {
-  assert.ok((await panel.innerText()).includes("wristwatch in Photo " + watchPhoto));
+  assert.ok((await panel.innerText()).includes("Wristwatch only in Photo " + watchPhoto));
   const photos = panel.locator("button[data-photo]");
   const frame = panel.locator("img[data-frame]");
   assert.equal(await photos.count(), 5);
@@ -92,12 +92,12 @@ async function checkReview(browser, viewport) {
   assert.equal((await verdict.innerText()).trim(), "Pending");
   assert.equal(await active.locator("input:checked").count(), 0);
   await cases.nth(3).click();
-  await active.locator(".score").last().locator("[data-ref]").click();
+  await active.locator('.evidence [data-ref="4"]').first().click();
   assert.equal(await active.locator("[data-index]").textContent(), "4");
   await active.locator("details.request summary").click();
   assert.match(await active.locator("details.request").innerText(), /gpt-6-luna/);
   await active.locator("details.story summary").click();
-  assert.match(await active.locator("details.story").innerText(), /Photo 4 submits/);
+  assert.match(await active.locator("details.story").innerText(), /wristwatch/);
   await questions.nth(5).locator('input[value="no"]').check();
   assert.equal((await verdict.innerText()).trim(), "Needs revision");
   await page.reload();

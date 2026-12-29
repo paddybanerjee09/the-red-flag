@@ -4,11 +4,11 @@ if (process.argv.length !== 2) throw new Error("This offline rehearsal has no in
 globalThis.fetch = async () => { throw new Error("Network disabled during rehearsal"); };
 const simulated = {
   grantOnly: true, lunaEnabled: true, standardShortRatesVerified: true,
-  netGrantMicros: 80_000, spendRoomMicros: 80_000, expiresAt: Date.now() + 3_600_000,
-  requestsRemaining: 4, tokensRemaining: 512_768,
+  netGrantMicros: 400_000, spendRoomMicros: 400_000, expiresAt: Date.now() + 3_600_000,
+  requestsRemaining: 4, tokensRemaining: 545_536,
 };
 
-console.log("Offline only. Simulated access and 120,000 input tokens per case for a boundary test.");
+console.log("Offline only. Simulated access and 120,000 input tokens per writer and editor for a boundary test.");
 console.log("No measured counts, actual account verification, transfers, generation or spending.");
 const { rows } = await rehearseCounts(() => simulated, async () =>
   Response.json({ object: "response.input_tokens", input_tokens: 120_000 }));
@@ -16,7 +16,7 @@ let total = 0;
 for (const row of rows) {
   total += row.micros;
   console.log(row.title, "| photos", row.photos, "| count request bytes", row.countBytes,
-    "| modeled USD", (row.micros / 1e6).toFixed(6), "| generation SHA-256", row.fingerprint);
+    "| modeled USD", (row.micros / 1e6).toFixed(6), "| paired request SHA-256", row.fingerprint);
 }
-console.log("Modeled total USD", (total / 1e6).toFixed(6), "| planned holds USD 0.080000 | actual spend USD 0");
+console.log("Modeled total USD", (total / 1e6).toFixed(6), "| planned holds USD 0.400000 | actual spend USD 0");
 console.log("Stop for review. Actual access and input counts remain unverified.");

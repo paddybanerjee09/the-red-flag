@@ -1,0 +1,35 @@
+---
+id: reviewed-stories
+date: 2026-12-29
+status: accepted
+decision_key: reviewed-stories
+tags: [feature, reports, writing, playback, evaluation]
+---
+
+# Reviewed stories and score direction
+
+## Context
+
+Earlier guidance asked how ambitious a plan was and required the same scene for everyone. The revised question asks how likely someone is to cheat. Existing scores cannot be reinterpreted. The prototype evaluates creative direction. It cannot establish anyone's conduct.
+
+## Decision
+
+Use version 3 in the private service, simulated requests, saved synthetic examples and browser. The writer returns one ordered observation per frame, then one closed branch. Scores 0–49 take the low path. Scores 50–100 take the high path. Require the matching branch and reject mixed fields. Remove the venue, check-in, pin, puzzle and fixed card count everywhere.
+
+Retire the local Report a problem form. Keep file replacement and permission recovery on the photo screen.
+
+Each line carries one or two different photo positions from the reviewed batch. Tie a title to its line. Observations describe visible details. Story beats may extrapolate. Reuse a motif for a new payoff. Name and possessive placeholders are inert and resolved once by the shared presenter. Do not insert questionnaire values into executable content or instructions. First-person dialogue stays in the original voice.
+
+The editor is a second independent generation. It sees a valid draft, observations, sources and questionnaire. Give it an allowlist of text fields specific to the draft. Accept an empty edit list. Preserve all other words and data. Validate the whole reply again on the server, then in the browser. Never publish a rejected or unreviewed draft. Use [private limits](2026-12-29-private-limits.md) for counts, timing and settlement.
+
+Use the [actual results](../../app/results.ts) for navigation, transcript and share eligibility. No hidden answers on a cover. No unrelated submitted photos. A reduced-motion reveal ends on the same accepted values. See [playback](../features/wrapped/CONTEXT.md) and [design](../design/UI_GUIDE.md).
+
+## Consequences
+
+- High stories keep the exact message, read time, reaction, giveaway, caught odds, alibi, credibility, type and a two-clue mystery. Require precisely the candidate pools selected by attraction. Bind the winning partner's own text and citations together.
+- Low stories briefly congratulate, then show the two bars, guest list, archetype, obstacles and demand. Require distinct integer-share obstacles totalling 100. Moral conviction has 5–15 points. The demand caption supplies the final marker's cited image.
+- Review logic, clarity, continuity, personalization and humour with the labels hidden. Structural checks cannot judge factual visual support or comedic quality. Record only aggregate outcomes. The old ambition metric is unsuitable as a baseline for the new creative task.
+
+## Affected files
+
+[Contract](../../lib/photo/reply.ts), [editor](../../lib/photo/editor.ts), [prompts](../../lib/photo/luna-prompt.ts), [references](../../lib/photo/references.ts), [presenter](../../app/story.ts), [playback](../features/wrapped/HANDOFF.md), [evaluation](../../evaluation/run.mjs) and [checks](../runs/ACCEPTANCE.md).

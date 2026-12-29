@@ -2,12 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { toStrictJsonSchema } from "openai/lib/transform";
 import { compactSchema } from "../lib/photo/compact.ts";
-import { compactInstructions } from "../lib/photo/luna-prompt.ts";
-import { quiz } from "./luna-fixtures.ts";
+import { frame, quiz } from "./luna-fixtures.ts";
 import { createPersonalLuna, PersonalLunaError } from "../lib/photo/personal-luna.ts";
 import type { MockTransport } from "../lib/photo/report.ts";
-import { capture } from "./luna-counts.ts";
-import { cases } from "./luna-rehearsal.ts";
+import { writerRequest } from "../lib/photo/report.ts";
 import { complete } from "./mock-photo.ts";
 import { compactFixture } from "./compact-fixture.ts";
 
@@ -22,14 +20,8 @@ const signal = new AbortController().signal;
 const error = { message: "Luna request failed" };
 
 async function request(index = 0): Promise<Parameters<MockTransport>[0]> {
-  const { count } = await capture(cases[index]);
-  const header = count.input[0].content[0];
-  assert.ok(header.type === "input_text");
-  const { questionnaire, photoCount } = JSON.parse(header.text);
-  return {
-    ...count, reasoning: { effort: "medium" }, store: false, max_output_tokens: 8192, instructions: compactInstructions(questionnaire.attraction),
-    text: { format: { ...count.text.format, schema: compactSchema(questionnaire, photoCount) } },
-  };
+  const frames = Array.from({ length: index ? 5 : 1 }, () => frame);
+  return writerRequest(quiz, frames, frames.map(() => Buffer.from("synthetic")), frames.map(() => null));
 }
 
 test("the SDK strict schema conversion preserves every questionnaire and batch shape", () => {
@@ -64,7 +56,7 @@ test("the SDK counts the same fixed request once, then submits at standard rates
     await assert.rejects(transport(original, signal), error);
     const result = await first;
     assert.deepEqual(result, answer);
-    assert.equal(verifiedCost(result, 120_000), 2001);
+    assert.equal(verifiedCost(result, 120_000), 17001);
     await assert.rejects(transport(original, signal), error);
     assert.deepEqual(sent.map(row => row.target), [url + "/input_tokens", url]);
     for (const { init } of sent) {
@@ -77,7 +69,7 @@ test("the SDK counts the same fixed request once, then submits at standard rates
       assert.ok(init.signal);
     }
     const counted = JSON.parse(String(sent[0].init?.body));
-    assert.deepEqual({ ...counted, store: false, max_output_tokens: 8192 }, original);
+    assert.deepEqual({ ...counted, store: false, max_output_tokens: 32768 }, original);
     assert.deepEqual(JSON.parse(String(sent[1].init?.body)), { ...original, service_tier: "default" });
   }
   assert.equal(network.mock.callCount(), 0);
@@ -177,7 +169,7 @@ test("count failures, size limits, uncertain dispatches and verified overruns st
     [undefined, "uncertain"],
     [{ input_tokens: 8002, output_tokens: 1, total_tokens: 1 }, "uncertain"],
     [{ input_tokens: 8002, output_tokens: 1, total_tokens: 8003 }, "over-limit"],
-    [{ input_tokens: 8001, output_tokens: 8193, total_tokens: 16194 }, "over-limit"],
+    [{ input_tokens: 8001, output_tokens: 32769, total_tokens: 40770 }, "over-limit"],
   ] as const) {
     let calls = 0;
     const { transport } = createPersonalLuna(key, async () =>
@@ -193,7 +185,7 @@ test("usage must fit the counted bound and responses must fit 1 MiB with no retr
     () => Response.json({ ...answer, usage: undefined }),
     () => Response.json({ ...answer, usage: { ...answer.usage, total_tokens: 1 } }),
     () => Response.json({ ...answer, usage: { input_tokens: 8002, output_tokens: 1, total_tokens: 8003 } }),
-    () => Response.json({ ...answer, usage: { input_tokens: 8001, output_tokens: 8193, total_tokens: 16194 } }),
+    () => Response.json({ ...answer, usage: { input_tokens: 8001, output_tokens: 32769, total_tokens: 40770 } }),
     () => Response.json({ ...answer, service_tier: "priority" }),
     () => Response.json({ ...answer, model: "other" }),
     () => Response.json({ ...answer, padding: "x".repeat(1024 * 1024) }),

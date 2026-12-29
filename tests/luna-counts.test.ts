@@ -6,13 +6,13 @@ import { cases, exampleFor } from "./luna-rehearsal.ts";
 
 const valid = {
   grantOnly: true, lunaEnabled: true, standardShortRatesVerified: true,
-  netGrantMicros: 80_000, spendRoomMicros: 80_000, expiresAt: Date.now() + 3_600_000,
-  requestsRemaining: 4, tokensRemaining: 512_768,
+  netGrantMicros: 400_000, spendRoomMicros: 400_000, expiresAt: Date.now() + 3_600_000,
+  requestsRemaining: 4, tokensRemaining: 545_536,
 };
 const access = () => valid;
 const reply = (n: unknown) => Response.json({ object: "response.input_tokens", input_tokens: n });
 
-test("four offline SDK counts preserve every generation input and pause twice before further holds", async t => {
+test("eight offline SDK counts preserve every generation input and pause twice before further holds", async t => {
   const network = t.mock.method(globalThis, "fetch", async () => { throw new Error("Network disabled"); });
   const counted: string[] = [];
   const run = await rehearseCounts(access, async (i, body) => {
@@ -20,21 +20,24 @@ test("four offline SDK counts preserve every generation input and pause twice be
     counted.push(body);
     return reply(120_000);
   });
-  assert.equal(counted.length, 4);
+  assert.equal(counted.length, 8);
   assert.deepEqual(run.rows.map(row => row.photos), [1, 5, 1, 5]);
-  assert.equal(run.rows.reduce((n, row) => n + row.micros, 0), 76_384);
-  const wires: string[] = [];
+  assert.equal(run.rows.reduce((n, row) => n + row.micros, 0), 371_072);
+  const wires: string[][] = [];
   for (const [i, plan] of cases.entries()) {
     // Separate SDK generation fake checks the whole allowlist and ordered screen results.
     const input = await prepare(plan.set, plan.watch);
     const { calls } = await submit(input, { observations: input.observations, report: exampleFor(plan) });
-    wires.push(calls[0]);
-    const expected = JSON.parse(calls[0]);
-    assert.equal(expected.store, false);
-    assert.equal(expected.max_output_tokens, 8192);
-    delete expected.store;
-    delete expected.max_output_tokens;
-    assert.ok(counted[i] === JSON.stringify(expected), "Count and generation inputs diverged");
+    wires.push(calls);
+    assert.equal(calls.length, 2);
+    for (const [pass, wire] of calls.entries()) {
+      const expected = JSON.parse(wire);
+      assert.equal(expected.store, false);
+      assert.equal(expected.max_output_tokens, 32768);
+      delete expected.store;
+      delete expected.max_output_tokens;
+      assert.deepEqual(JSON.parse(counted[2 * i + pass]), expected, "Count and generation inputs diverged");
+    }
   }
   assert.equal(network.mock.callCount(), 0);
   assert.ok(!JSON.stringify(run).includes("data:image"));
@@ -45,7 +48,7 @@ test("four offline SDK counts preserve every generation input and pause twice be
   assert.equal(preview.approveCounts(run.reviewId), true);
   for (const [i, wire] of wires.entries()) {
     assert.equal(preview.reserve(wire), true);
-    assert.equal(preview.heldMicros(), 20_000 * (i + 1));
+    assert.equal(preview.heldMicros(), 100_000 * (i + 1));
     assert.equal(preview.finish(true), true);
     if (i === 0) {
       assert.equal(preview.stage(), "close-up");
@@ -54,7 +57,7 @@ test("four offline SDK counts preserve every generation input and pause twice be
   }
   assert.equal(preview.stage(), "complete");
   assert.equal(preview.reserve(wires[0]), false);
-  assert.equal(preview.heldMicros(), 80_000);
+  assert.equal(preview.heldMicros(), 400_000);
 
   assert.equal(simulateReview(run, access).reserve(wires[0]), false);
   assert.equal(simulateReview(run, access).approveCounts("different"), false);
@@ -69,9 +72,9 @@ test("four offline SDK counts preserve every generation input and pause twice be
       if (mode === "failed") assert.equal(plan.finish(false), false);
       if (mode === "missing review") assert.equal(plan.finish(true), true);
       assert.equal(plan.reserve(wires[1]), false);
-      assert.equal(plan.heldMicros(), 20_000);
+      assert.equal(plan.heldMicros(), 100_000);
     } else {
-      const wire = mode === "changed" ? wires[0].replace("8192", "8193") : wires[mode === "reordered" ? 1 : 0];
+      const wire = mode === "changed" ? wires[0].map(wire => wire.replace("32768", "32769")) : wires[mode === "reordered" ? 1 : 0];
       assert.equal(plan.reserve(wire), false);
       assert.equal(plan.heldMicros(), 0);
     }
@@ -84,8 +87,8 @@ test("unknown or exhausted grant, rate, account or price stops before the first 
   let calls = 0;
   const respond = async () => { calls++; return reply(500); };
   for (const change of [
-    { grantOnly: false }, { lunaEnabled: false }, { netGrantMicros: 79_999 }, { netGrantMicros: NaN },
-    { spendRoomMicros: 79_999 }, { standardShortRatesVerified: false }, { tokensRemaining: 128_191 },
+    { grantOnly: false }, { lunaEnabled: false }, { netGrantMicros: 399_999 }, { netGrantMicros: NaN },
+    { spendRoomMicros: 399_999 }, { standardShortRatesVerified: false }, { tokensRemaining: 545_535 },
     { requestsRemaining: 0 }, { expiresAt: Date.now() },
   ]) await assert.rejects(rehearseCounts(() => ({ ...valid, ...change }), respond), /case 1$/);
   await assert.rejects(rehearseCounts(access, undefined as never), /case 1$/);
