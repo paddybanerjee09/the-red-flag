@@ -7,6 +7,7 @@ import test from "node:test";
 import sharp from "sharp";
 import { inventory, metrics, plan, sha } from "../evaluation/inventory.mjs";
 import { prepare } from "../evaluation/plan.mjs";
+import { journal, splitDigest } from "../evaluation/checkpoints.mjs";
 import { makeBatch } from "../lib/photo/batch.ts";
 import { PersonalBudget } from "../lib/photo/personal-budget.ts";
 import { evaluatePrivateBatch } from "../lib/photo/personal.ts";
@@ -33,6 +34,38 @@ async function sandbox(t) {
   });
   return root;
 }
+
+test("approval includes eligible cases, actual targets and split but ignores ephemeral IDs", () => {
+  const item = x => ({ id: "case", expected: "low",
+    batch: { manifest: JSON.stringify({ photos: [{ frame: { photoId: randomUUID() }, point: {x,y:0.4} }] }) } });
+  const original = splitDigest([item(0.2)], []);
+  assert.equal(original, splitDigest([item(0.2)], []));
+  assert.notEqual(original, splitDigest([], [item(0.2)]));
+  assert.notEqual(original, splitDigest([], []));
+  assert.notEqual(original, splitDigest([item(0.3)], []));
+});
+
+test("interrupted stages keep settled usage and cannot repeat started ordinals", async t => {
+  const dir = await sandbox(t);
+  if (!dir) return;
+  const id = { split: "fixed", prompt: "fixed" };
+  const step = resume => journal(dir, "holdout", id, 3, resume);
+  const first = await step(false);
+  await first.begin(0);
+  const result = { score: 64, status: "accepted" };
+  await first.finish(0, result, [{ micros: 25 }]);
+  await assert.rejects(step(false));
+  await assert.rejects(journal(dir, "holdout", { ...id, prompt: "changed" }, 3, true));
+  const resumed = await step(true);
+  assert.deepEqual(resumed.rows, [result]);
+  assert.deepEqual(resumed.usage, [{micros:25}]);
+  await assert.rejects(resumed.begin(0));
+  await assert.rejects(resumed.finish(0, result, []));
+  await resumed.begin(1);
+  await assert.rejects(step(true));
+  await resumed.finish(1, { status: "uncertain" }, []);
+  assert.equal((await step(true)).rows.length, 2);
+});
 
 const drawing = index => sharp(Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160">' +

@@ -83,9 +83,10 @@ The evaluator alone supports `REDFLAG_PROJECT_ENV` as an optional path to the au
 Run this block only for an authorized stage. Each stage can send the eligible cases to OpenAI. Use the original `$caseRoot`, `$markerFile` and `$planFile` from the dry run.
 
 ```powershell
-$planId = (Get-Content -Raw -LiteralPath $planFile | ConvertFrom-Json).jobId
+$saved = Get-Content -Raw -LiteralPath $planFile | ConvertFrom-Json
+$planId = $saved.approvalId
 $grant = $env:REDFLAG_VERIFIED_GRANT_JSON | ConvertFrom-Json
-if ($planId -notmatch '^[0-9a-f]{64}$' -or $grant.jobId -cne $planId) { throw 'Plan not authorized' }
+if ($planId -notmatch '^[0-9a-f]{64}$' -or $grant.jobId -cne $saved.jobId) { throw 'Plan not authorized' }
 $stage = Read-Host 'Authorized stage, starting with dev1'
 if ($stage -cnotmatch '^(dev[1-5]|holdout)$') { throw 'Invalid stage' }
 if ($markerFile) {
@@ -98,9 +99,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Stage stopped. Inspect private state before pr
 
 Start with `dev1`. For each useful prompt revision run only the next stage through `dev5`, preserving capacity for the final holdout. Freeze the final prompts and run `holdout` once if the split supports it. The pre-overhaul score measured ambition. Keep any separately authorized historical comparison distinct from these reviewed stages. No automatic baseline or reroll occurs.
 
-The evaluator permits one report at a time and 100 attempts per job across revisions. It shares the rolling and financial limits above, checks headroom for the final split and waits on short rolling windows. Keep existing stage locks intact. An interruption may leave an unresolved charge and a locked stage. Reconcile privately before any further action.
+The evaluator permits one report at a time and 100 attempts per job across revisions. It shares the rolling and financial limits above, checks headroom for the final split and waits on short rolling windows. Keep existing stage locks intact. The saved jobId links all revisions to the same spending limits. The separate approvalId also binds the eligible cases, exact reviewed selections and partition. After an interruption, check the ledger, stop any active process for that stage and recheck coverage. Use the same arguments with `--resume` in place of `--live`. Reuse only the identical stage, prompts and manifest. An ordinal already started without a verified result remains uncertain and is never submitted again. A completed holdout cannot reopen.
 
-Under the private state parent, the evaluation folder contains stage summaries, locks and individual HTML players with embedded images. Check writing and visible evidence without labels. Compare class matches, evaluated denominators, confusion counts, score ranges, medians and balanced accuracy separately for development and holdout. Record invalid and refused results alongside dry-run skips. Timing, usage and local cost estimates do not establish a provider invoice. Folder agreement measures requested story direction only. Clear the operator environment when done.
+Under the private state parent, the evaluation folder contains stage summaries, private per-ordinal score and usage checkpoints, locks and individual HTML players with embedded images. Check writing and visible evidence without labels. Compare class matches, evaluated denominators, confusion counts, score ranges, medians and balanced accuracy separately for development and holdout. Record invalid and refused results alongside dry-run skips. Timing, usage and local cost estimates do not establish a provider invoice. Folder agreement measures requested story direction only. Clear the operator environment when done.
 
 ### Offline Luna rehearsal
 

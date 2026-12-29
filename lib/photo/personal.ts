@@ -129,11 +129,11 @@ function configuration({ origin, state, key, send }: Options, jobId?: string, on
         if (typeof micros === "number") {
           const { usage, output } = response as {
             usage: { input_tokens: number; output_tokens: number; output_tokens_details?: { reasoning_tokens?: number } };
-            output: { type: string; content: { text: string }[] }[];
+            output: { type: string; phase?: string; content: { text: string }[] }[];
           };
           let edits: number | undefined;
           if (stage === "editor") try {
-            const message = output.find(item => item.type === "message");
+            const message = output.find(item => item.type === "message" && item.phase !== "commentary");
             const patch = JSON.parse(message?.content.map(part => part.text).join("") ?? "");
             if (Array.isArray(patch.edits)) edits = patch.edits.length;
           } catch { /* Invalid or refused content is handled by the report parser. */ }

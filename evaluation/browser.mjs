@@ -49,7 +49,11 @@ export async function localReview() {
     await page.goto(origin);
     return {
       check: async (bytes, ext, point) => {
-        const result = await page.evaluate(input => window.inspect(input), { data: bytes.toString("base64"), ext, point });
+        let timer;
+        const result = await Promise.race([
+          page.evaluate(input => window.inspect(input), { data: bytes.toString("base64"), ext, point }),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(Error("Local decoding timeout")), 60_000); }),
+        ]).finally(() => clearTimeout(timer));
         if (result.error) return result;
         if (loaded.size !== assets.size) throw Error("Model loading failed");
         return { file: new File([Buffer.from(result.encoded, "base64")], "photo", { type: result.mime }),
