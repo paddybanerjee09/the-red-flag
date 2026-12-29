@@ -4,7 +4,7 @@ import { BudgetLedger } from "../lib/photo/budget.ts";
 
 const day = 86_400_000;
 const start = Date.UTC(2026, 0, 3);
-const allocation = { start, end: start + 60 * day, availableMicros: 10_000_000 };
+const allocation = { start, end: start + 60 * day, availableMicros: 30_000_000 };
 
 function ledgerWith(availableMicros = allocation.availableMicros) {
   const ledger = new BudgetLedger();
@@ -21,16 +21,16 @@ test("no inferred credits, unverified renewal or overlapping cycle can fund disp
     { ...allocation, end: Infinity }, { ...allocation, availableMicros: -1 },
     { ...allocation, availableMicros: 0.1 }, { ...allocation, verified: false },
   ]) assert.equal(ledger.setCycle(cycle), false);
-  const limited = { ...allocation, availableMicros: 20_000 };
+  const limited = { ...allocation, availableMicros: 100_000 };
   assert.equal(ledger.setCycle(limited), true);
-  limited.availableMicros = 40_000;
+  limited.availableMicros = 200_000;
   assert.equal(ledger.reserve("a", start, 100), null);
   assert.equal(ledger.setCycle(allocation), false);
   assert.equal(ledger.setCycle({ ...allocation, start: allocation.end - 1, end: allocation.end + day }), false);
   assert.equal(ledger.check(start), "unavailable");
   assert.equal(ledger.check(allocation.end), "unavailable");
   assert.equal(ledger.setCycle({ ...allocation, end: allocation.end + day }), false);
-  assert.equal(ledgerWith(19_999).check(start), "unavailable");
+  assert.equal(ledgerWith(99_999).check(start), "unavailable");
 });
 
 test("invalid clocks, missing IDs and unknown or excessive total input bounds fail closed", () => {
@@ -45,14 +45,14 @@ test("invalid clocks, missing IDs and unknown or excessive total input bounds fa
   assert.equal(ledger.check(start - 1), "unavailable");
   assert.equal(ledger.inspect().runs, 0);
   assert.equal(ledger.reserve("a", start, 120_000), null);
-  assert.equal(ledger.settle("a", start, 19_096), true);
-  assert.equal(ledger.inspect().dailyMicros, 19_096);
+  assert.equal(ledger.settle("a", start, 62_768), true);
+  assert.equal(ledger.inspect().dailyMicros, 62_768);
   assert.equal(ledger.reserve("fractional", start, 9), null);
   assert.equal(ledger.settle("fractional", start, 4098), true);
 });
 
 test("two advisory checks cannot spend the same last hold and duplicate dispatch stays denied", () => {
-  const ledger = ledgerWith(20_000);
+  const ledger = ledgerWith(100_000);
   assert.equal(ledger.check(start), null);
   assert.equal(ledger.check(start), null);
   assert.equal(ledger.reserve("one", start, 100), null);
@@ -60,18 +60,18 @@ test("two advisory checks cannot spend the same last hold and duplicate dispatch
   assert.equal(ledger.settle("one", start, 0), true);
   assert.equal(ledger.reserve("one", start, 100), "unavailable");
   assert.equal(ledger.reserve("two", start, 100), null);
-  assert.equal(ledger.inspect().cycleMicros, 20_000);
+  assert.equal(ledger.inspect().cycleMicros, 100_000);
 });
 
 test("settle exactly once and retain unknown charges against both limits", () => {
-  const ledger = ledgerWith(23_999);
+  const ledger = ledgerWith(103_999);
   assert.equal(ledger.reserve("a", start, 100), null);
   assert.equal(ledger.reserve("a", start, 100), "unavailable");
   for (const value of [NaN, Infinity, -1, 1.1, Number.MAX_SAFE_INTEGER + 1]) {
     assert.equal(ledger.settle("a", start, value), false);
   }
   assert.equal(ledger.settle("missing", start, 0), false);
-  assert.equal(ledger.inspect().dailyMicros, 20_000);
+  assert.equal(ledger.inspect().dailyMicros, 100_000);
   assert.equal(ledger.settle("a", start, 4_000), true);
   assert.equal(ledger.settle("a", start, 0), false);
   assert.equal(ledger.inspect().dailyMicros, 4_000);
@@ -79,17 +79,17 @@ test("settle exactly once and retain unknown charges against both limits", () =>
   assert.equal(ledger.check(start), "unavailable");
 });
 
-test("the 25th full hold fits, the next waits for UTC midnight and rollback cannot reopen yesterday", () => {
+test("the 100th full hold fits, the next waits for UTC midnight and rollback cannot reopen yesterday", () => {
   const ledger = ledgerWith();
   const tonight = start + day - 1;
-  for (let i = 0; i < 25; i++) assert.equal(ledger.reserve(String(i), tonight, 100), null);
-  assert.equal(ledger.inspect().dailyMicros, 500_000);
+  for (let i = 0; i < 100; i++) assert.equal(ledger.reserve(String(i), tonight, 100), null);
+  assert.equal(ledger.inspect().dailyMicros, 10_000_000);
   assert.equal(ledger.check(tonight), "daily");
   assert.equal(ledger.reserve("next", tonight, 100), "daily");
   assert.equal(ledger.reserve("next", tonight + 1, 100), null);
   assert.equal(ledger.settle("0", tonight + 1, 100), true);
-  assert.equal(ledger.inspect().dailyMicros, 20_000);
-  assert.equal(ledger.inspect().cycleMicros, 500_100);
+  assert.equal(ledger.inspect().dailyMicros, 100_000);
+  assert.equal(ledger.inspect().cycleMicros, 10_000_100);
   assert.equal(ledger.reserve("back", tonight, 100), "unavailable");
   assert.equal(ledger.settle("next", tonight, 0), false);
 });
@@ -97,20 +97,20 @@ test("the 25th full hold fits, the next waits for UTC midnight and rollback cann
 test("adjacent cycles can split a UTC day but never reset its spending", () => {
   const ledger = new BudgetLedger();
   const boundary = start + 500;
-  assert.equal(ledger.setCycle({ start, end: boundary, availableMicros: 20_000 }), true);
-  assert.equal(ledger.setCycle({ start: boundary, end: boundary + day, availableMicros: 20_000 }), true);
+  assert.equal(ledger.setCycle({ start, end: boundary, availableMicros: 100_000 }), true);
+  assert.equal(ledger.setCycle({ start: boundary, end: boundary + day, availableMicros: 100_000 }), true);
   assert.equal(ledger.check(start - 1), "unavailable");
   assert.equal(ledger.reserve("old", boundary - 1, 100), null);
   assert.equal(ledger.reserve("new", boundary, 100), null);
-  assert.equal(ledger.inspect().dailyMicros, 40_000);
+  assert.equal(ledger.inspect().dailyMicros, 200_000);
   assert.equal(ledger.settle("old", boundary, 1_000), true);
-  assert.equal(ledger.inspect().dailyMicros, 21_000);
-  assert.equal(ledger.inspect().cycleMicros, 20_000);
+  assert.equal(ledger.inspect().dailyMicros, 101_000);
+  assert.equal(ledger.inspect().cycleMicros, 100_000);
   assert.equal(ledger.check(boundary), "unavailable");
 });
 
 test("an unknown cost becomes final once at 24h and survives both expiry horizons", () => {
-  const ledger = ledgerWith(20_000);
+  const ledger = ledgerWith(100_000);
   assert.equal(ledger.reserve("a", start, 100), null);
   ledger.sweep(start + day - 1);
   assert.equal(ledger.inspect().held, 1);
@@ -126,26 +126,26 @@ test("an unknown cost becomes final once at 24h and survives both expiry horizon
   assert.equal(ledger.inspect().days, 1);
   ledger.sweep(start + 35 * day);
   assert.equal(ledger.inspect().days, 0);
-  assert.equal(ledger.inspect().cycleMicros, 20_000);
+  assert.equal(ledger.inspect().cycleMicros, 100_000);
   assert.equal(ledger.check(start + 35 * day), "unavailable");
 });
 
-test("a cycle cannot spend above ten dollars even with a larger verified allocation", () => {
-  const ledger = ledgerWith(20_000_000);
-  for (let date = 0; date < 20; date++) {
-    for (let i = 0; i < 25; i++) {
+test("a cycle cannot spend above thirty dollars even with a larger verified allocation", () => {
+  const ledger = ledgerWith(50_000_000);
+  for (let date = 0; date < 3; date++) {
+    for (let i = 0; i < 100; i++) {
       assert.equal(ledger.reserve(date + "-" + i, start + date * day, 120_000), null);
     }
   }
   assert.equal(ledger.check(start + 20 * day), "unavailable");
-  assert.equal(ledger.inspect().cycleMicros, 10_000_000);
+  assert.equal(ledger.inspect().cycleMicros, 30_000_000);
   assert.equal(ledger.check(start + 56 * day), "unavailable");
   assert.equal(ledger.inspect().days, 0);
-  assert.equal(ledger.inspect().cycleMicros, 10_000_000);
+  assert.equal(ledger.inspect().cycleMicros, 30_000_000);
 });
 
 test("a verified overage stops this ledger even inside the hold, across sweeps and scheduled renewals", () => {
-  for (const amount of [19_097, 20_001]) {
+  for (const amount of [62_769, 100_001]) {
     const ledger = ledgerWith();
     assert.equal(ledger.setCycle({ ...allocation, start: allocation.end, end: allocation.end + day }), true);
     assert.equal(ledger.reserve("a", start, 120_000), null);
@@ -160,9 +160,9 @@ test("a verified overage stops this ledger even inside the hold, across sweeps a
 test("late evidence can raise the conservative charge but cannot release it", () => {
   const ledger = ledgerWith();
   assert.equal(ledger.reserve("a", start, 100), null);
-  assert.equal(ledger.settle("a", start + day, 21_000), false);
-  assert.equal(ledger.inspect().cycleMicros, 21_000);
-  assert.equal(ledger.settle("a", start + day, 21_000), false);
-  assert.equal(ledger.inspect().cycleMicros, 21_000);
+  assert.equal(ledger.settle("a", start + day, 101_000), false);
+  assert.equal(ledger.inspect().cycleMicros, 101_000);
+  assert.equal(ledger.settle("a", start + day, 101_000), false);
+  assert.equal(ledger.inspect().cycleMicros, 101_000);
   assert.equal(ledger.check(start + day), "unavailable");
 });

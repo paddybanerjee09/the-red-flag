@@ -1,3 +1,6 @@
+import { privateLimits } from "./budget.ts";
+import { fileByteLimit, photoLimit } from "./edition.ts";
+
 // Synchronous counters shared by the mock services. Only pseudonymous keys enter these maps.
 export type Actor = { session: string; network: string };
 type Charge = { at: number; amount: number };
@@ -48,6 +51,22 @@ function record(counters: Counter[], actor: Actor, now: number, amount: number) 
 }
 
 export class Quotas {
+  constructor(personal = false) {
+    if (!personal) return;
+    // Two preflight operations per report. Size every upload window for
+    // complete 5 × 12 MiB batches, without raising the per-file limit.
+    const { session, network, rollingDay } = privateLimits;
+    const batch = fileByteLimit * photoLimit;
+    this.checks = [counter("session", 10 * minute, 2 * session), counter("network", 10 * minute, 2 * network)];
+    this.reports = [
+      counter("session", 30 * minute, session), counter("network", hour, network),
+      counter("site", 24 * hour, rollingDay),
+    ];
+    this.uploads = [
+      counter("session", 30 * minute, session * batch), counter("network", hour, network * batch),
+      counter("site", 24 * hour, rollingDay * batch),
+    ];
+  }
   private readonly checks = [
     counter("session", 10 * minute, 10),
     counter("network", 10 * minute, 60),
@@ -104,7 +123,7 @@ export class Quotas {
         else if (active.length !== charges.length) history.set(key, active);
       }
     }
-    // An hour is the longest upload window.
+    // All upload leases expire well before an hour, even in private mode.
     for (const [runId, charge] of this.pending) {
       if (charge.at + hour <= now) this.pending.delete(runId);
     }

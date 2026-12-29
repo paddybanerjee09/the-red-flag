@@ -104,8 +104,8 @@ test("two workers cannot redeem the same challenge, run ID, age approval or gran
   const headers = { ...wrapped, "x-photo-approval": grant };
   const results = await Promise.all([a.post(body, headers), b.post(body, { ...headers, cookie: a.cookie })]);
   assert.deepEqual(results.map(result => result.status).sort(), [200, 422]);
-  assert.equal(a.sent.length + b.sent.length, 1);
-  assert.equal(a.store.budget.inspect().cycleMicros, 6000);
+  assert.equal(a.sent.length + b.sent.length, 2);
+  assert.equal(a.store.budget.inspect().cycleMicros, 12000);
 });
 
 test("only verified addresses determine a shared network including IPv4 mappings and IPv6 /64", async () => {
@@ -155,7 +155,7 @@ test("two job slots are shared and a stale lease cannot authorize a later dispat
   t.mock.timers.tick(1);
   assert.throws(() => a.store.dispatch(actor(a.cookie), lease, 120_000));
   assert.equal((await a.post(body, await a.permit(body))).status, 200);
-  assert.equal(a.sent.length, 1);
+  assert.equal(a.sent.length, 2);
 });
 
 test("missing credit, unavailable state, stop switch and unknown token ceiling all fail closed", async () => {
@@ -182,15 +182,15 @@ test("missing credit, unavailable state, stop switch and unknown token ceiling a
 
 test("one remaining reservation cannot fund two workers even when both pass preflight", async () => {
   const store = new MockAdmission();
-  assert.ok(store.budget.setCycle({ start: Date.now(), end: Date.now() + day, availableMicros: 20_000 }));
+  assert.ok(store.budget.setCycle({ start: Date.now(), end: Date.now() + day, availableMicros: 100_000 }));
   const a = setup({ admission: store });
   const b = setup({ admission: store });
   const body = await batch();
   const [ha, hb] = await Promise.all([a.permit(body), b.permit(body)]);
   const results = await Promise.all([a.post(body, ha), b.post(body, hb)]);
   assert.deepEqual(results.map(result => result.status).sort(), [200, 503]);
-  assert.equal(a.sent.length + b.sent.length, 1);
-  assert.equal(store.budget.inspect().cycleMicros, 6000);
+  assert.equal(a.sent.length + b.sent.length, 2);
+  assert.equal(store.budget.inspect().cycleMicros, 12000);
 });
 
 test("a lost response cannot resend the run or release its hold, even after a restart of the worker", async () => {
@@ -205,7 +205,7 @@ test("a lost response cannot resend the run or release its hold, even after a re
   await rejected(await b.post(JSON.stringify({ ...data, token: randomUUID() }), await b.approve()));
   assert.equal(b.sent.length, 0);
   assert.equal(a.store.budget.inspect().held, 1);
-  assert.equal(a.store.budget.inspect().dailyMicros, 20_000);
+  assert.equal(a.store.budget.inspect().dailyMicros, 100_000);
   assert.equal(a.store.budget.settle(data.runId, Date.now(), 5300), true);
   assert.equal(a.store.budget.settle(data.runId, Date.now(), 5300), false);
   assert.equal(a.store.budget.inspect().dailyMicros, 5300);
@@ -219,17 +219,17 @@ test("dispatch consumes a start even for a refused reply, while failures before 
   await rejected(limited, 429);
   assert.ok(Number(limited.headers.get("retry-after")) > 0);
   assert.equal(a.store.budget.inspect().dailyMicros, 18_000);
-  for (const cost of [undefined, NaN, 19_097]) {
+  for (const cost of [undefined, NaN, 31_385]) {
     const b = setup({ verifiedCost: () => cost, transport: async () => complete(reply) });
     await rejected(await b.post(body, await b.permit(body)), 409);
-    assert.ok(b.store.budget.inspect().dailyMicros >= 19_097);
+    assert.ok(b.store.budget.inspect().dailyMicros >= 31_385);
   }
 });
 
 test("daily exhaustion has a precise Retry-After and a new UTC day retains the cycle debit", async t => {
   t.mock.timers.enable({ apis: ["Date"], now: day - 12_345 });
   const a = setup();
-  for (let i = 0; i < 25; i++) assert.equal(a.store.budget.reserve(randomUUID(), Date.now(), 120_000), null);
+  for (let i = 0; i < 100; i++) assert.equal(a.store.budget.reserve(randomUUID(), Date.now(), 120_000), null);
   const body = await batch();
   const data = JSON.stringify(await preflight(body));
   const daily = await a.post(data, await a.approve());
@@ -240,7 +240,7 @@ test("daily exhaustion has a precise Retry-After and a new UTC day retains the c
   t.mock.timers.tick(12_345);
   assert.equal((await a.post(data, await a.approve())).status, 200);
   assert.equal(a.store.budget.inspect().dailyMicros, 0);
-  assert.equal(a.store.budget.inspect().cycleMicros, 500_000);
+  assert.equal(a.store.budget.inspect().cycleMicros, 10_000_000);
 });
 
 test("a dispatched request keeps its reservation if the cost verifier fails", async () => {
@@ -248,7 +248,7 @@ test("a dispatched request keeps its reservation if the cost verifier fails", as
   const body = await batch();
   await rejected(await a.post(body, await a.permit(body)), 409);
   assert.equal(a.store.budget.inspect().held, 1);
-  assert.equal(a.store.budget.inspect().dailyMicros, 20_000);
+  assert.equal(a.store.budget.inspect().dailyMicros, 100_000);
 });
 
 test("disconnect holds the slot until the pending transport finishes and late usage settles once", async () => {
@@ -261,7 +261,7 @@ test("disconnect holds the slot until the pending transport finishes and late us
   await started.promise;
   controller.abort();
   await rejected(await first, 409);
-  assert.equal(a.store.budget.inspect().dailyMicros, 20_000);
+  assert.equal(a.store.budget.inspect().dailyMicros, 100_000);
   const second = await a.post(JSON.stringify(await preflight(body)), await a.approve());
   assert.deepEqual(await second.json(), { state: "busy" });
   pending.resolve(complete(reply));

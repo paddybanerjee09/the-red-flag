@@ -1,25 +1,37 @@
 // Limits shared by the private launcher and the in-memory simulation.
 // A check is advisory. Only reserve, synchronously at dispatch, commits a hold.
 const day = 86_400_000;
-export const holdMicros = 20_000;
-export const dailyLimit = 500_000;
-export const cycleLimit = 10_000_000;
+export const privateLimits = Object.freeze({
+  holdMicros: 100_000, dailyLimit: 10_000_000, cycleLimit: 30_000_000,
+  session: 25, network: 50, rollingDay: 100, job: 100, evaluatorConcurrency: 1,
+  inputLimit: 120_000, outputLimit: 32_768,
+});
+export const { holdMicros, dailyLimit, cycleLimit, inputLimit, outputLimit } = privateLimits;
+export type Stage = "writer" | "editor";
+export type PrivateDispatch = { session: string; cycleCeiling: number; jobId?: string };
 
 type VerifiedCycle = { start: number; end: number; availableMicros: number };
 type Cycle = VerifiedCycle & { charged: number };
 type Run = { started: number; ceiling: number; cycle: Cycle; state: "held" | "estimated" | "settled" };
-type Denial = "daily" | "unavailable" | "cycle";
+export type Denial = "daily" | "unavailable" | "cycle" | "limited" | "busy";
 
 const utcDay = (now: number) => Math.floor(now / day);
 const validInteger = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
-export const outputLimit = 8192;
-
-// Standard short-context rates in microUSD: 1/8 per input (including default
-// cache writes), 1/2 per output (including reasoning). Round up, never down.
+// Luna Standard short-context rates, reviewed 2026-12-29. Charge every input
+// at the 30m cache write price and every output including reasoning. Never
+// request longer cache retention, regional processing or a faster tier.
 export function modeledMicros(input: number, output: number) {
-  if (!validInteger(input) || input === 0 || input > 120_000 || !validInteger(output) || output > outputLimit) return null;
+  if (!validInteger(input) || input === 0 || input > inputLimit || !validInteger(output) || output > outputLimit) return null;
   return Math.ceil((input + 4 * output) / 8);
+}
+
+// Count endpoints give token counts, not billing receipts. Allow a second
+// full input charge for each count, including the editor's distinct text.
+export function stageCeiling(input: number) {
+  const completion = modeledMicros(input, outputLimit);
+  const count = modeledMicros(input, 0);
+  return completion === null || count === null ? null : completion + count;
 }
 
 export class BudgetLedger {
@@ -80,8 +92,9 @@ export class BudgetLedger {
   }
 
   reserve(runId: string, now: number, maxInputTokens: number): Denial | null {
-    // The injected bound covers the whole request, including images and schema.
-    const ceiling = modeledMicros(maxInputTokens, outputLimit);
+    // Offline simulations have no count calls. Bound both generations.
+    const stage = modeledMicros(maxInputTokens, outputLimit);
+    const ceiling = stage === null ? null : 2 * stage;
     if (typeof runId !== "string" || !runId.trim() || ceiling === null || ceiling > holdMicros) return "unavailable";
     const cycle = this.availability(now);
     if (typeof cycle === "string") return cycle;
