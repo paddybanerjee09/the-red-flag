@@ -487,3 +487,27 @@ Draft [#23](https://github.com/paddybanerjee09/the-red-flag/pull/23) branches fr
 - The separate MediaPipe and personal browser checks, offline loopback, count, packet and four-case rehearsal and standalone review checks passed. These use synthetic inputs or a public fixture. One reviewed private player also passed 390×844, 844×390 and 1440×960 offline with checks for the current branch, photo viewer, replay and exported PNGs.
 - Rapid navigation on production measured 119.4 fps with p95 13.9 ms at desktop and 65.3 fps with p95 34.8 ms on a 390px viewport with 4× CPU slowdown. There were 6 and 15 gaps over 50 ms respectively, with a 263.9 ms mobile maximum. Concurrent workload materially affected the test. No physical phone performance claim.
 - Authorized folder dry run verified 100 of 100 files across 20 groups, 10 per expected band. No duplicate cases detected. Eleven unresolved frames excluded seven entire groups. Ten development cases (4 high, 6 low) and three holdouts (1 high, 2 low) were frozen before dispatch. At most 53 attempts and US$5.30 in holds for this plan. The synthetic rename test confirmed identical SDK count and generation bodies for both stages.
+
+### Final checks and real Luna results
+
+Production passed the full Chrome suite again after genuine touch swipes, painted PNG text and clipping assertions, selected photo checks and download fallback were added. The final build, lint, type checking and all 241 Node tests passed. The later performance trace measured 115.2 fps desktop and 67.5 fps at 4× CPU slowdown on a phone viewport. The latter still had 12 frames over 50 ms and a 451.4 ms maximum. The private and MediaPipe browser suites, loopback, packets, count rehearsal, offline review and standalone checks also passed. Live high and low player files each passed photo modal, replay and three-format export checks at 390×844, 844×390 and 1440×960.
+
+The old ambition score had no comparable baseline. The first two-pass run is the development baseline. Each round used the same approved groups, profile and order. The third round froze both prompts and the validation contract for one holdout run. Each row shows counts of completed high and low predictions for the expected band. Medians and balanced accuracy use only completed cases. No automatic retries.
+
+| Round | Expected high → high / low | Expected low → high / low | High range, median | Low range, median | Invalid / incomplete | Balanced accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| First development | 0 / 4 of 4 | 0 / 3 of 6 | 12–18, 13 | 8–8, 8 | 1 / 2 | 50% |
+| Second development | 0 / 0 of 4 | 0 / 4 of 6 | None | 9–22, 17 | 4 / 2 | Undefined |
+| Final development | 1 / 0 of 4 | 0 / 4 of 6 | 76–76, 76 | 14–31, 18 | 4 / 1 | 100% |
+| Holdout | 0 / 0 of 1 | 0 / 2 of 2 | None | 8–19, 13.5 | 1 / 0 | Undefined |
+
+| Round | Generations | Input tokens | Output tokens | Reasoning included | Editor replacements | Seconds | Estimated USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| First development | 17 | 50649 | 147935 | 88393 | 30 | 1073.1 | 0.086646 |
+| Second development | 14 | 52581 | 181933 | 137164 | 23 | 1328.0 | 0.104122 |
+| Final development | 15 | 45923 | 104778 | 76066 | 12 | 739.2 | 0.063882 |
+| Holdout | 5 | 14761 | 25439 | 23770 | 5 | 211.4 | 0.016413 |
+
+The ledger recorded 33 report attempts and 18 reviewed reports with zero refusals or new uncertain holds. The conservative local debit was US$0.271063, including count allowances. Report time includes private rendering. Actual provider invoicing may differ. The high class was especially affected by withheld drafts. Only 7 of 13 eligible groups produced a usable report on the final prompt. All seven agreed with their creative labels. No conclusion about real behaviour or general accuracy follows.
+
+A label-blind sample review found visible support for the key details on both branches. Later openings used the scene directly. The strongest low callbacks tied a specific habit to its social consequence. The high message and alibi stayed together, though the type could repeat the opener. One demand caption suggested a stall while the series finished at a peak. Logic, immediate clarity, consistency, personalization and humour still need human review. The no-op and selective editor tests establish byte preservation. Raw writer drafts were not retained for retrospective comparison. Recovery, incomplete outputs and the high-branch completion rate remain open quality issues.
