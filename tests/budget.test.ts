@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BudgetLedger } from "../lib/photo/budget.ts";
+import { BudgetLedger, holdMicros, inputLimit, modeledMicros, outputLimit, stageCeiling } from "../lib/photo/budget.ts";
 
 const day = 86_400_000;
 const start = Date.UTC(2026, 0, 3);
@@ -11,6 +11,17 @@ function ledgerWith(availableMicros = allocation.availableMicros) {
   assert.equal(ledger.setCycle({ ...allocation, availableMicros }), true);
   return ledger;
 }
+
+test("two maximum counts and generations exactly exhaust the report hold", () => {
+  assert.equal(inputLimit, 120_000);
+  assert.equal(outputLimit, 40_000);
+  assert.equal(holdMicros, 100_000);
+  assert.equal(modeledMicros(inputLimit, 0), 15_000);
+  assert.equal(modeledMicros(inputLimit, outputLimit), 35_000);
+  assert.equal(stageCeiling(inputLimit), holdMicros / 2);
+  assert.equal(modeledMicros(inputLimit, outputLimit + 1), null);
+  assert.equal(stageCeiling(inputLimit + 1), null);
+});
 
 test("no inferred credits, unverified renewal or overlapping cycle can fund dispatch", () => {
   const ledger = new BudgetLedger();
@@ -45,8 +56,8 @@ test("invalid clocks, missing IDs and unknown or excessive total input bounds fa
   assert.equal(ledger.check(start - 1), "unavailable");
   assert.equal(ledger.inspect().runs, 0);
   assert.equal(ledger.reserve("a", start, 120_000), null);
-  assert.equal(ledger.settle("a", start, 62_768), true);
-  assert.equal(ledger.inspect().dailyMicros, 62_768);
+  assert.equal(ledger.settle("a", start, 70_000), true);
+  assert.equal(ledger.inspect().dailyMicros, 70_000);
   assert.equal(ledger.reserve("fractional", start, 9), null);
   assert.equal(ledger.settle("fractional", start, 4098), true);
 });
@@ -145,7 +156,7 @@ test("a cycle cannot spend above thirty dollars even with a larger verified allo
 });
 
 test("a verified overage stops this ledger even inside the hold, across sweeps and scheduled renewals", () => {
-  for (const amount of [62_769, 100_001]) {
+  for (const amount of [70_001, 100_001]) {
     const ledger = ledgerWith();
     assert.equal(ledger.setCycle({ ...allocation, start: allocation.end, end: allocation.end + day }), true);
     assert.equal(ledger.reserve("a", start, 120_000), null);

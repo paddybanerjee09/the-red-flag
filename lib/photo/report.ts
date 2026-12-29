@@ -58,7 +58,7 @@ export function validatePrivateBody(body: Parameters<MockTransport>[0]): boolean
     const content = body.input[0].content;
     const first = content[0];
     if (first.type !== "input_text" || !hasFields(first, ["type", "text"]) ||
-        typeof first.text !== "string" || outputLimit !== 32768) return false;
+        typeof first.text !== "string" || body.max_output_tokens !== outputLimit) return false;
     const input = JSON.parse(first.text);
     const { questionnaire: quiz, photoCount: count } = input;
     if (!isQuizSummary(quiz) || !Number.isInteger(count) || count < 1 || count > 5) return false;

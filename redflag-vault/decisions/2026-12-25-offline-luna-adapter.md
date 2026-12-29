@@ -14,7 +14,7 @@ D206 exercises the [ordered batch](2026-12-25-luna-batch.md) through the officia
 
 ## Decision
 
-- **D212–D214.** Pin `openai@7.82.1` and its lock entry. Use the Responses API with a placeholder key, an invalid test origin, a mandatory in-memory responder, SDK logging off, zero retries and the shared simulation deadline. The responder sees only the method, path, serialized body and abort signal. Use `detail: "auto"` for each ordered, full-frame PNG. Retain the strict schema, xhigh reasoning effort, up to 32,768 output tokens per pass, no tools and `store: false`.
+- **D212–D214.** Pin `openai@7.82.1` and its lock entry. Use the Responses API with a placeholder key, an invalid test origin, a mandatory in-memory responder, SDK logging off, zero retries and the shared simulation deadline. The responder sees only the method, path, serialized body and abort signal. Use `detail: "auto"` for each ordered, full-frame PNG. Retain the strict schema, xhigh reasoning effort, up to 40,000 output tokens per pass, no tools and `store: false`.
 - **D215–D217.** Request `gpt-6-luna`. Accept that exact response model or a snapshot with a valid `-YYYY-MM-DD` suffix. Require a final status, safe integer input and output counts and an exact total. Check cached and reasoning counts when included. Model US$0.125 per million input tokens and US$0.50 per million output tokens. Round each pass up to a whole microdollar and sum the verified costs. Count reasoning within output once.
 - **D218.** Bound the entire JSON envelope to 1 MiB before parsing. Check the declared length when supplied and count bytes as they arrive. Discard HTTP error bodies. Never forward SDK diagnostics, raw observations or usage as a substitute for a validated report.
 

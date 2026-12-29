@@ -62,7 +62,7 @@ function counted(body: Generation) {
   const count = { model, tools, tool_choice, reasoning, instructions, input: items, text } satisfies InputTokenCountParams;
   if (!validatePrivateBody(body) || !isDeepStrictEqual(body, { ...count, store: false, max_output_tokens: outputLimit })
     || model !== "gpt-6-luna" || reasoning.effort !== "xhigh" || tool_choice !== "none" || tools.length
-    || !text.format.strict || text.format.type !== "json_schema" || outputLimit !== 32768) {
+    || !text.format.strict || text.format.type !== "json_schema") {
     throw new Error("Unexpected generation contract");
   }
   return { count, fingerprint: digest(JSON.stringify(body)) };

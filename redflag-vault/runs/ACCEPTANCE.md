@@ -529,3 +529,9 @@ One reviewed story named the answer in the second clue. Others reused a premise 
 ### Consumer JPEG intake
 
 Five supplied JPEGs failed before pixel decoding because the picker required the end marker at the end of the file. All five had a Samsung capture metadata trailer. After bounded removal in the picker, all five passed strict validation, normalization and the isolated Chrome picker with the exact original JPEG bytes through the end marker. No provider calls used these files. Two required a manual selection. A group could still yield one automatic suggestion, so verify it before continuing. The three synthetic [capture tests](../../tests/samsung-still.test.ts) cover intact input, invalid records, broken boundaries, mismatched types and motion or animated attachments.
+
+### Local checks and the expanded output ceiling
+
+Two local preflights returned technical failures and a changed selection. Neither reached the provider. A longer bounded folder-only worker deadline restored the approved split with all 100 originals normalized. The interactive detector keeps its previous deadline. All twelve vision checks passed. Retain the same profile, point map, approved groups and no automatic retries.
+
+The owner requested a higher output limit. At 120,000 maximum input tokens, the count and input each cost at most 15,000 microUSD. At 40,000 output tokens the output costs at most 20,000 microUSD. This uses the full 50,000 per stage and 100,000 per report. The two-pass simulation confirmed that bound. The comparison uses the original four-case probe, with the same instructions as the preceding compact JSON round and a fresh locked contract. The original holdout stays closed.

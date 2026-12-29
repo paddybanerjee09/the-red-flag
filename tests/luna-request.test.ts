@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
+import { outputLimit } from "../lib/photo/budget.ts";
 import { editorRequest } from "../lib/photo/report.ts";
 import { fixture } from "./story-fixture.mjs";
 import { validateReply } from "../lib/photo/reply.ts";
@@ -58,7 +59,7 @@ for (const attraction of ["Male", "Female", "Both", "Other"]) {
       path: "/v1/responses", method: "POST", keys: ["body", "method", "path", "signal"], aborted: false,
       body: {
         model: "gpt-6-luna", store: false, tools: [], tool_choice: "none",
-        reasoning: { effort: "xhigh" }, max_output_tokens: 32768,
+        reasoning: { effort: "xhigh" }, max_output_tokens: outputLimit,
         instructions: lunaReportInstructions(attraction), input: [{ role: "user", content }],
         text: { format: { type: "json_schema", name: "cheater_wrapped", strict: true, schema } },
       },

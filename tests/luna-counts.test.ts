@@ -1,3 +1,4 @@
+import { outputLimit } from "../lib/photo/budget.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { rehearseCounts, simulateReview } from "./luna-counts.ts";
@@ -7,7 +8,7 @@ import { cases, exampleFor } from "./luna-rehearsal.ts";
 const valid = {
   grantOnly: true, lunaEnabled: true, standardShortRatesVerified: true,
   netGrantMicros: 400_000, spendRoomMicros: 400_000, expiresAt: Date.now() + 3_600_000,
-  requestsRemaining: 4, tokensRemaining: 545_536,
+  requestsRemaining: 4, tokensRemaining: 560_000,
 };
 const access = () => valid;
 const reply = (n: unknown) => Response.json({ object: "response.input_tokens", input_tokens: n });
@@ -22,7 +23,7 @@ test("eight offline SDK counts preserve every generation input and pause twice b
   });
   assert.equal(counted.length, 8);
   assert.deepEqual(run.rows.map(row => row.photos), [1, 5, 1, 5]);
-  assert.equal(run.rows.reduce((n, row) => n + row.micros, 0), 371_072);
+  assert.equal(run.rows.reduce((n, row) => n + row.micros, 0), 400_000);
   const wires: string[][] = [];
   for (const [i, plan] of cases.entries()) {
     // Separate SDK generation fake checks the whole allowlist and ordered screen results.
@@ -33,7 +34,7 @@ test("eight offline SDK counts preserve every generation input and pause twice b
     for (const [pass, wire] of calls.entries()) {
       const expected = JSON.parse(wire);
       assert.equal(expected.store, false);
-      assert.equal(expected.max_output_tokens, 32768);
+      assert.equal(expected.max_output_tokens, outputLimit);
       delete expected.store;
       delete expected.max_output_tokens;
       assert.deepEqual(JSON.parse(counted[2 * i + pass]), expected, "Count and generation inputs diverged");
@@ -74,7 +75,9 @@ test("eight offline SDK counts preserve every generation input and pause twice b
       assert.equal(plan.reserve(wires[1]), false);
       assert.equal(plan.heldMicros(), 100_000);
     } else {
-      const wire = mode === "changed" ? wires[0].map(wire => wire.replace("32768", "32769")) : wires[mode === "reordered" ? 1 : 0];
+      const wire = mode === "changed"
+        ? wires[0].map(value => JSON.stringify({ ...JSON.parse(value), max_output_tokens: outputLimit + 1 }))
+        : wires[mode === "reordered" ? 1 : 0];
       assert.equal(plan.reserve(wire), false);
       assert.equal(plan.heldMicros(), 0);
     }
@@ -88,7 +91,7 @@ test("unknown or exhausted grant, rate, account or price stops before the first 
   const respond = async () => { calls++; return reply(500); };
   for (const change of [
     { grantOnly: false }, { lunaEnabled: false }, { netGrantMicros: 399_999 }, { netGrantMicros: NaN },
-    { spendRoomMicros: 399_999 }, { standardShortRatesVerified: false }, { tokensRemaining: 545_535 },
+    { spendRoomMicros: 399_999 }, { standardShortRatesVerified: false }, { tokensRemaining: 559_999 },
     { requestsRemaining: 0 }, { expiresAt: Date.now() },
   ]) await assert.rejects(rehearseCounts(() => ({ ...valid, ...change }), respond), /case 1$/);
   await assert.rejects(rehearseCounts(access, undefined as never), /case 1$/);

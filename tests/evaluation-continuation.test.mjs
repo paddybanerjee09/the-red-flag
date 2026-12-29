@@ -82,3 +82,49 @@ test("neither a missing lock nor a mismatched holdout prompt can open a continua
   await journal(dir, "holdout", {prompt:"other", split}, 1, false);
   await assert.rejects(select(), /round/);
 });
+
+const expanded = [...development, {id:"d"}, {id:"e"}];
+const comparison = {stage:"ceiling", prompt:"larger", development:expanded};
+
+test("ceiling studies the same four development cases once, after the last sealed follow-up", async t => {
+  const { dir, select, finish } = await study(t);
+  await finish("dev1", "old", 5);
+  await finish("holdout", "old", 1);
+  await finish("followup1", "probe", 4);
+  await finish("followup2", "second", 5);
+  await assert.rejects(select(comparison), /round/);
+  await journal(dir, "followup3", {split, prompt:"third"}, 5, false);
+  await assert.rejects(select(comparison), /round/);
+  await record(join(dir,"followup3.json"), {split, prompt:"third", stage:"followup3"});
+  for (const change of [
+    { probe:4 }, { split:"other" }, { prompt:"third" }, { prompt:"probe" },
+    { resume:true }, { development }, { stage:"ceiling2" },
+  ]) await assert.rejects(select({...comparison, ...change}), /round/);
+  const expected = {group:expanded.slice(0,4), reserved:4};
+  assert.deepEqual(await select(comparison), expected);
+  const identity = {split, prompt:comparison.prompt};
+  const first = await journal(dir, "ceiling", identity, 4, false);
+  await first.begin(0);
+  await first.finish(0, {status:"invalid"}, []);
+  await assert.rejects(select(comparison), /round/);
+  const resume = {...comparison, resume:true};
+  await assert.rejects(select({...resume, prompt:"changed"}), /round/);
+  assert.deepEqual(await select(resume), expected);
+  const checkpoint = await journal(dir, "ceiling", identity, 4, true);
+  assert.equal(checkpoint.rows.length, 1);
+  await assert.rejects(checkpoint.begin(0), {code:"EEXIST"});
+  await record(join(dir,"ceiling.json"), {...identity, stage:"ceiling"});
+  for (const options of [comparison, resume, {stage:"holdout", prompt:"old"}, {stage:"followup3"}]) {
+    await assert.rejects(select(options), /round/);
+  }
+});
+
+test("ceiling rejects a completed series with a different original probe size", async t => {
+  const { select, finish } = await study(t);
+  await finish("dev1", "old", 5);
+  await finish("holdout", "old", 1);
+  await finish("followup1", "probe", 3);
+  await finish("followup2", "second", 5);
+  await finish("followup3", "third", 5);
+  await assert.rejects(select(comparison), /round/);
+});

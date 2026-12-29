@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { region } from "./luna-fixtures.ts";
+import { inputLimit, modeledMicros, outputLimit } from "../lib/photo/budget.ts";
 import { MockAdmission } from "../lib/photo/admission.ts";
 import { adults, batch, complete, eligibility, preflight, rejected, reply, setup, verified, wrapped } from "./mock-photo.ts";
 
@@ -219,10 +220,11 @@ test("dispatch consumes a start even for a refused reply, while failures before 
   await rejected(limited, 429);
   assert.ok(Number(limited.headers.get("retry-after")) > 0);
   assert.equal(a.store.budget.inspect().dailyMicros, 18_000);
-  for (const cost of [undefined, NaN, 31_385]) {
+  const overrun = modeledMicros(inputLimit, outputLimit)! + 1;
+  for (const cost of [undefined, NaN, overrun]) {
     const b = setup({ verifiedCost: () => cost, transport: async () => complete(reply) });
     await rejected(await b.post(body, await b.permit(body)), 409);
-    assert.ok(b.store.budget.inspect().dailyMicros >= 31_385);
+    assert.ok(b.store.budget.inspect().dailyMicros >= overrun);
   }
 });
 

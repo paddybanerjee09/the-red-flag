@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { type Story, type StoryPicks } from "../app/story.ts";
+import { outputLimit } from "../lib/photo/budget.ts";
 import { makeBatch } from "../lib/photo/batch.ts";
 import { editable } from "../lib/photo/references.ts";
 import type { FrameSummary } from "../lib/photo/context.ts";
@@ -81,7 +82,7 @@ export async function submit(input: Batch, reply: Reply) {
   const request = JSON.parse(calls[0]);
   assert.deepEqual(request, {
     model: "gpt-6-luna", store: false, tools: [], tool_choice: "none",
-    reasoning: { effort: "xhigh" }, max_output_tokens: 32768,
+    reasoning: { effort: "xhigh" }, max_output_tokens: outputLimit,
     instructions: lunaReportInstructions(answers.attraction), input: [{ role: "user", content }],
     text: { format: {
       type: "json_schema", name: "cheater_wrapped", strict: true, schema: replySchema(answers, input.frames.length),

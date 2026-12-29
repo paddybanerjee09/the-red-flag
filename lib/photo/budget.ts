@@ -4,7 +4,9 @@ const day = 86_400_000;
 export const privateLimits = Object.freeze({
   holdMicros: 100_000, dailyLimit: 10_000_000, cycleLimit: 30_000_000,
   session: 25, network: 50, rollingDay: 100, job: 100, evaluatorConcurrency: 1,
-  inputLimit: 120_000, outputLimit: 32_768,
+  // At maximum input the count and generation each reserve 15,000
+  // microdollars. The remaining 20,000 per pass buys 40,000 output tokens.
+  inputLimit: 120_000, outputLimit: 40_000,
 });
 export const { holdMicros, dailyLimit, cycleLimit, inputLimit, outputLimit } = privateLimits;
 export type Stage = "writer" | "editor";

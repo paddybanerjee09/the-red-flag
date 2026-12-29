@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { outputLimit } from "../lib/photo/budget.ts";
 import { createOfflineLunaAdapter } from "../lib/photo/luna-adapter.ts";
 import { batch, complete, rejected, reply, setup } from "./mock-photo.ts";
 
@@ -18,6 +19,9 @@ test("only final Luna usage can settle a hold, with one rounding step and no dou
   const cost = (fields: object) => verifiedCost({ ...answer, ...fields }, 120_000);
   assert.equal(cost({}), 2001);
   assert.equal(cost({ usage: { input_tokens: 120_000, output_tokens: 8192, total_tokens: 128192 } }), 19096);
+  assert.equal(cost({ usage: {
+    input_tokens: 120_000, output_tokens: outputLimit, total_tokens: 120_000 + outputLimit,
+  } }), 35_000);
   for (const model of [undefined, 1, "gpt-6", "gpt-6-luna-preview", "gpt-6-luna-2026-02-29",
     "gpt-6-luna-2026-01", "gpt-6-luna-2026-12-25-extra"]) assert.equal(cost({ model }), undefined);
   for (const status of [undefined, "in_progress", "queued", "unknown"]) assert.equal(cost({ status }), undefined);
@@ -73,7 +77,7 @@ test("an unconfirmed charge keeps the hold and an exceeded token bound freezes s
   ]) await exercise(async () => Response.json({ ...answer, ...fields }), 409, 100_000);
   for (const usage of [
     { input_tokens: 130_000, output_tokens: 8192, total_tokens: 138192 },
-    { input_tokens: 100, output_tokens: 32769, total_tokens: 32869 },
+    { input_tokens: 100, output_tokens: outputLimit + 1, total_tokens: outputLimit + 101 },
   ]) await exercise(async () => Response.json({ ...answer, usage }), 409, 100_000, true);
   assert.equal(network.mock.callCount(), 0);
 });

@@ -1,3 +1,4 @@
+import { outputLimit } from "../lib/photo/budget.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resultRows } from "../app/results.ts";
@@ -41,7 +42,7 @@ function inputs(run: CaseResult, i: number) {
       <dt>Relationship</dt><dd>${answers.relationship}</dd><dt>Attraction</dt><dd>${answers.attraction}</dd>
       <dt>Model</dt><dd>gpt-6-luna · simulated</dd><dt>Writing / schema</dt><dd>v3 / v3 · strict</dd>
       <dt>Detail / reasoning</dt><dd>Auto / xhigh</dd><dt>Request</dt><dd>${bytes(requestBytes)}</dd>
-      <dt>Reply / limit</dt><dd>${bytes(responseBytes)} / 1 MiB</dd><dt>Output limit</dt><dd>32,768 tokens per pass</dd>
+      <dt>Reply / limit</dt><dd>${bytes(responseBytes)} / 1 MiB</dd><dt>Output limit</dt><dd>${outputLimit.toLocaleString("en-US")} tokens per pass</dd>
       <dt>Deadline</dt><dd>60 seconds</dd><dt>Storage / tools</dt><dd>Off / none</dd></dl>
       <p>Two in-memory SDK requests. Synthetic images, simulated detections and a handwritten reply. No retries.</p>
     </details>

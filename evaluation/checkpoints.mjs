@@ -20,7 +20,8 @@ async function read(path) {
   catch (error) { if (error.code !== "ENOENT") throw error; }
 }
 
-export const validStage = stage => /^(dev[1-5]|holdout|followup[1-3])$/.test(stage);
+export const ceilingCases = 4;
+export const validStage = stage => /^(dev[1-5]|holdout|followup[1-3]|ceiling)$/.test(stage);
 
 // A follow-up is an explicit development-only study. Reading the old locks
 // and aggregate summaries proves the holdout has already closed. Never open
@@ -29,9 +30,11 @@ export async function selectRound(dir, { stage, resume, split, prompt, developme
   if (!validStage(stage) || (probe !== undefined && (stage !== "followup1" ||
       !Number.isSafeInteger(probe) || probe < 1 || probe > development.length))) throw Error("round");
   const names = new Set(await readdir(dir));
-  const followup = stage.startsWith("followup");
+  const ceiling = stage === "ceiling";
+  const followup = ceiling || stage.startsWith("followup");
   const holdout = stage === "holdout";
-  const group = holdout ? final : development.slice(0, probe);
+  if (names.has("ceiling.json") || names.has("ceiling.lock") !== (ceiling && resume)) throw Error("round");
+  const group = holdout ? final : development.slice(0, ceiling ? ceilingCases : probe);
   if (!group.length) throw Error("empty");
   const history = [];
   // Only contiguous, fully recorded stages can precede the requested stage.
@@ -57,7 +60,9 @@ export async function selectRound(dir, { stage, resume, split, prompt, developme
     throw Error("round");
   }
   const extraCount = checkSeries("followup", 3);
-  if (followup ? stage !== "followup" + (extraCount + 1) :
+  if (ceiling) {
+    if (extraCount !== 3 || group.length !== ceilingCases) throw Error("round");
+  } else if (followup ? stage !== "followup" + (extraCount + 1) :
       extraCount || (!holdout && stage !== "dev" + (devCount + 1))) throw Error("round");
 
   let previous;
@@ -67,6 +72,9 @@ export async function selectRound(dir, { stage, resume, split, prompt, developme
     if (!lock || !report || report.stage !== name || report.split !== split || lock.split !== split ||
         !report.prompt || report.prompt !== lock.prompt || (name === "holdout" && report.prompt !== previous) ||
         (!holdout && report.prompt === prompt)) throw Error("round");
+    // The split digest binds the order of all eligible cases. The first
+    // follow-up was the only stage allowed to take a prefix of that order.
+    if (ceiling && name === "followup1" && lock.total !== ceilingCases) throw Error("round");
     previous = report.prompt;
   }
   if (holdout && previous !== prompt) throw Error("round");

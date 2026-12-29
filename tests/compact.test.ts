@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { outputLimit } from "../lib/photo/budget.ts";
 import { compactInstructions, editorInstructions } from "../lib/photo/luna-prompt.ts";
 import { compactSchema, expandCompact } from "../lib/photo/compact.ts";
 import { replySchema, storyFromReply } from "../lib/photo/reply.ts";
@@ -25,12 +26,12 @@ for (const attraction of ["Male","Female","Both","Other"]) {
     for (const body of [writer,editor]) {
       assert.ok(validatePrivateBody(body));
       assert.equal(body.reasoning.effort, "xhigh");
-      assert.equal(body.max_output_tokens, 32768);
+      assert.equal(body.max_output_tokens, outputLimit);
       assert.equal(body.store, false);
       assert.deepEqual(body.tools, []);
       assert.doesNotMatch(JSON.stringify(body), /photoId|landmarks|\.jpg|venue|checkInMinute|ambition|puzzle/);
       assert.equal(validatePrivateBody({ ...body, instructions: "write anything" }), false);
-      assert.equal(validatePrivateBody({ ...body, max_output_tokens: 8192 as typeof body.max_output_tokens }), false);
+      assert.equal(validatePrivateBody({ ...body, max_output_tokens: (outputLimit + 1) as typeof body.max_output_tokens }), false);
     }
     assert.match(JSON.stringify(writer), /subjectPoint/);
     assert.doesNotMatch(JSON.stringify(editor), /subjectPoint|input_image|data:image/);

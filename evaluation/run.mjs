@@ -10,7 +10,7 @@ import { editorInstructions, lunaReportInstructions } from "../lib/photo/luna-pr
 import { outsideGit, writeReview } from "../tests/luna-output.ts";
 import { playerPage, preparePlayer } from "../tests/luna-player-build.mjs";
 import { prepare } from "./plan.mjs";
-import { journal, record, selectRound, splitDigest, validStage } from "./checkpoints.mjs";
+import { ceilingCases, journal, record, selectRound, splitDigest, validStage } from "./checkpoints.mjs";
 import { generationMetrics, metrics, sha } from "./inventory.mjs";
 
 const args = process.argv.slice(2);
@@ -35,7 +35,7 @@ async function main() {
   const { jobId } = summary;
   const split = splitDigest(development, final);
   const approvalId = sha(jobId + split);
-  const maximum = Math.min(privateLimits.job, stage?.startsWith("followup") ?
+  const maximum = Math.min(privateLimits.job, stage === "ceiling" ? ceilingCases : stage?.startsWith("followup") ?
     (probe ?? development.length) : development.length * 5 + final.length);
   console.log(JSON.stringify({ ...summary, approvalId, maximum, maximumUSD: maximum * privateLimits.holdMicros / 1e6 }));
   if (!live) {
@@ -131,7 +131,7 @@ async function main() {
 
 main().catch(error => {
   const messages = {
-    usage: "Use a local folder, optional --points <file>, then --dry-run or --live/--resume <approval ID> <dev1..dev5|holdout|followup1..3>. Only followup1 accepts --probe <count>.",
+    usage: "Use a local folder, optional --points <file>, then --dry-run or --live/--resume <approval ID> <dev1..dev5|holdout|followup1..3|ceiling>. Only followup1 accepts --probe <count>.",
     manifest: "Selection differs from the authorized plan or the destination is invalid.",
     funding: "A project key and verified exclusive grant for this exact plan are required.",
     capacity: "Insufficient rolling capacity, allocation or headroom for the protected holdout. No automatic retry.",

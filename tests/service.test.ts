@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { outputLimit } from "../lib/photo/budget.ts";
 import { writerDraft } from "../lib/photo/wire.ts";
 import { validateReply } from "../lib/photo/reply.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -157,7 +158,7 @@ test("the writer pairs five ordered PNGs with the exact quiz and the editor rece
   const [body, review] = sent;
   assert.equal(review.text.format.name, "wrapped_review");
   assert.equal(review.reasoning.effort, "xhigh");
-  assert.equal(review.max_output_tokens, 32768);
+  assert.equal(review.max_output_tokens, outputLimit);
   assert.equal(review.input[0].content.length, 1);
   const editor = review.input[0].content[0];
   assert.ok(editor.type === "input_text");
@@ -168,7 +169,7 @@ test("the writer pairs five ordered PNGs with the exact quiz and the editor rece
   assert.deepEqual(body.tools, []);
   assert.equal(body.tool_choice, "none");
   assert.equal(body.reasoning.effort, "xhigh");
-  assert.equal(body.max_output_tokens, 32768);
+  assert.equal(body.max_output_tokens, outputLimit);
   assert.equal(body.text.format.strict, true);
   assert.deepEqual(body.text.format.schema, replySchema(answers, 5));
   assert.equal(body.input.length, 1);

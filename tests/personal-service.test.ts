@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { crc32 } from "node:zlib";
 import { personalJobMs, personalProviderMs } from "../lib/photo/edition.ts";
-import { cycleLimit, holdMicros, stageCeiling } from "../lib/photo/budget.ts";
+import { cycleLimit, holdMicros, inputLimit, outputLimit, stageCeiling } from "../lib/photo/budget.ts";
 import sharp from "sharp";
 import { makeBatch, readManifest } from "../lib/photo/batch.ts";
 import { isPoint, type PhotoSelection } from "../lib/photo/context.ts";
@@ -164,6 +164,22 @@ test("daily and cycle debits persist, verified partial charges credit only the o
   assert.equal(db.inspect().cycleMicros, cycleLimit - 48_000);
 });
 
+test("two maximum passes settle one hold across UTC midnight without debiting the new day", t => {
+  const db = new PersonalBudget(":memory:");
+  t.after(() => db.close());
+  const last = { ...dispatch, cycleCeiling: holdMicros };
+  assert.equal(db.reserve("full", day - 2, inputLimit, last), null);
+  assert.equal(db.settleStage("full", day - 1, "writer", 50_000), true);
+  assert.equal(db.inspect().held, 1);
+  assert.equal(db.inspect().dailyMicros, holdMicros);
+  assert.equal(db.settleStage("full", day, "editor", 50_000), true);
+  assert.equal(db.inspect().held, 0);
+  assert.equal(db.inspect().dailyMicros, 0);
+  assert.equal(db.inspect().cycleMicros, holdMicros);
+  assert.equal(db.settleStage("full", day, "editor", 0), false);
+  assert.equal(db.reserve("extra", day, inputLimit, last), "cycle");
+});
+
 test("two launchers race for the last hold and preserve an unresolved editor across restart", t => {
   const connections: PersonalBudget[] = [];
   t.after(() => connections.forEach(db => db.close()));
@@ -185,8 +201,8 @@ test("two launchers race for the last hold and preserve an unresolved editor acr
   assert.equal(b.settleStage("pending", 2, "writer", 0), false);
   assert.equal(b.settle("pending", 2, 0), false);
   assert.equal(open().inspect().cycleMicros, 52_324);
-  assert.equal(stageCeiling(120_000), 46_384);
-  assert.equal(b.settleStage("pending", 3, "editor", 46_385), false);
+  assert.equal(stageCeiling(inputLimit), 50_000);
+  assert.equal(b.settleStage("pending", 3, "editor", 50_001), false);
   assert.equal(open().reserve("later", 4, 120000, dispatch), "unavailable");
 });
 
@@ -541,7 +557,7 @@ test("the editor has an independent count and cannot leak a draft on failure or 
     const uncertain = ["lost", "overrun", "timeout"].includes(failure);
     assert.equal(requests.length, 4);
     for (const i of [0, 2]) assert.deepEqual(requests[i + 1], {
-      ...requests[i] as object, store: false, service_tier: "default", max_output_tokens: 32768,
+      ...requests[i] as object, store: false, service_tier: "default", max_output_tokens: outputLimit,
     });
     assert.deepEqual(await result.json(), { state: uncertain ? "uncertain" :
       failure === "refusal" ? "report-refused" : "invalid-report" });
