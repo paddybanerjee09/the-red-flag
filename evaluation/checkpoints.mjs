@@ -21,7 +21,15 @@ async function read(path) {
 }
 
 export const ceilingCases = 4;
-export const validStage = stage => /^(dev[1-5]|holdout|followup[1-3]|ceiling)$/.test(stage);
+const ceilingStages = ["ceiling", "ceiling2", "ceiling3"];
+export const validStage = stage => /^(dev[1-5]|holdout|followup[1-3])$/.test(stage) || ceilingStages.includes(stage);
+
+function reachedCeiling(report) {
+  return ["writer","editor"].some(pass => {
+    const count = report.generations?.[pass]?.tokenLimit?.count;
+    return Number.isSafeInteger(count) && count > 0 && count <= ceilingCases;
+  });
+}
 
 // A follow-up is an explicit development-only study. Reading the old locks
 // and aggregate summaries proves the holdout has already closed. Never open
@@ -30,38 +38,38 @@ export async function selectRound(dir, { stage, resume, split, prompt, developme
   if (!validStage(stage) || (probe !== undefined && (stage !== "followup1" ||
       !Number.isSafeInteger(probe) || probe < 1 || probe > development.length))) throw Error("round");
   const names = new Set(await readdir(dir));
-  const ceiling = stage === "ceiling";
+  const ceiling = ceilingStages.includes(stage);
   const followup = ceiling || stage.startsWith("followup");
   const holdout = stage === "holdout";
-  if (names.has("ceiling.json") || names.has("ceiling.lock") !== (ceiling && resume)) throw Error("round");
   const group = holdout ? final : development.slice(0, ceiling ? ceilingCases : probe);
   if (!group.length) throw Error("empty");
   const history = [];
   // Only contiguous, fully recorded stages can precede the requested stage.
-  function checkSeries(prefix, count) {
+  function checkSeries(stages) {
     let completed = 0;
-    for (let i = 1; i <= count; i++) {
-      const name = prefix + i;
+    for (const [i, name] of stages.entries()) {
       if (names.has(name + ".json")) {
-        if (i !== completed + 1) throw Error("round");
+        if (i !== completed) throw Error("round");
         completed++;
         history.push(name);
       }
-      const locked = i <= completed || (resume && stage === name);
+      const locked = i < completed || (resume && stage === name);
       if (names.has(name + ".lock") !== locked) throw Error("round");
     }
     return completed;
   }
-  const devCount = checkSeries("dev", 5);
+  const devCount = checkSeries(["dev1", "dev2", "dev3", "dev4", "dev5"]);
   if (followup) {
     if (!devCount || !names.has("holdout.lock") || !names.has("holdout.json")) throw Error("round");
     history.push("holdout");
   } else if (names.has("holdout.json") || names.has("holdout.lock") !== (holdout && resume)) {
     throw Error("round");
   }
-  const extraCount = checkSeries("followup", 3);
+  const extraCount = checkSeries(["followup1", "followup2", "followup3"]);
+  const ceilingCount = checkSeries(ceilingStages);
+  if (!ceiling && ceilingCount) throw Error("round");
   if (ceiling) {
-    if (extraCount !== 3 || group.length !== ceilingCases) throw Error("round");
+    if (extraCount !== 3 || group.length !== ceilingCases || stage !== ceilingStages[ceilingCount]) throw Error("round");
   } else if (followup ? stage !== "followup" + (extraCount + 1) :
       extraCount || (!holdout && stage !== "dev" + (devCount + 1))) throw Error("round");
 
@@ -75,6 +83,9 @@ export async function selectRound(dir, { stage, resume, split, prompt, developme
     // The split digest binds the order of all eligible cases. The first
     // follow-up was the only stage allowed to take a prefix of that order.
     if (ceiling && name === "followup1" && lock.total !== ceilingCases) throw Error("round");
+    // Every increase requires a verified token-limit event in the preceding
+    // sealed trial. An ordinary refusal, invalid report or timeout never counts.
+    if (ceilingStages.includes(name) && (lock.total !== ceilingCases || !reachedCeiling(report))) throw Error("round");
     previous = report.prompt;
   }
   if (holdout && previous !== prompt) throw Error("round");

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { crc32 } from "node:zlib";
 import { personalJobMs, personalProviderMs } from "../lib/photo/edition.ts";
-import { cycleLimit, holdMicros, inputLimit, outputLimit, stageCeiling } from "../lib/photo/budget.ts";
+import { cycleLimit, holdMicros, inputLimit, outputForCount, stageCeiling } from "../lib/photo/budget.ts";
 import sharp from "sharp";
 import { makeBatch, readManifest } from "../lib/photo/batch.ts";
 import { isPoint, type PhotoSelection } from "../lib/photo/context.ts";
@@ -449,7 +449,7 @@ test("the frozen command and the launcher share the exact reviewed pipeline and 
   assert.equal(result.status, 200);
   assert.deepEqual(calls, reportCalls);
   assert.deepEqual(usage, ["writer", "editor"].map(stage =>
-    ({ stage, branch: "high", input: 12345, output: 890, reasoning: 0, micros: 3533, edits: stage === "editor" ? 0 : undefined })));
+    ({ stage, branch: "high", limit: outputForCount(12345), input: 12345, output: 890, reasoning: 0, micros: 3533, edits: stage === "editor" ? 0 : undefined })));
   const second = await upload(body);
   assert.deepEqual(await result.json(), await second.json());
   assert.deepEqual(calls, [...reportCalls, ...reportCalls]);
@@ -485,7 +485,7 @@ test("incomplete generation metrics count only message text and never include un
       signal: new AbortController().signal, onUsage: entry => events.push(entry) });
     assert.equal(result.ok, false);
     assert.deepEqual(calls, reportCalls.slice(0, 2));
-    assert.deepEqual(events, [{ stage: "writer", input: 12345, output: 890, reasoning: 0, micros: 3533,
+    assert.deepEqual(events, [{ stage: "writer", limit: outputForCount(12345), input: 12345, output: 890, reasoning: 0, micros: 3533,
       branch: undefined, field: undefined, edits: undefined, issue: "report-incomplete",
       incomplete: { reason: label, textBytes: 7, whitespaceBytes: 4 } }]);
     assert.equal(options.state.inspect().cycleMicros, 3533);
@@ -557,7 +557,7 @@ test("the editor has an independent count and cannot leak a draft on failure or 
     const uncertain = ["lost", "overrun", "timeout"].includes(failure);
     assert.equal(requests.length, 4);
     for (const i of [0, 2]) assert.deepEqual(requests[i + 1], {
-      ...requests[i] as object, store: false, service_tier: "default", max_output_tokens: outputLimit,
+      ...requests[i] as object, store: false, service_tier: "default", max_output_tokens: outputForCount(i === 0 ? 12345 : 3000),
     });
     assert.deepEqual(await result.json(), { state: uncertain ? "uncertain" :
       failure === "refusal" ? "report-refused" : "invalid-report" });

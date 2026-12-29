@@ -1,3 +1,4 @@
+import { lunaFetch } from "../lib/photo/luna-http.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { readFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -35,7 +36,7 @@ async function main() {
   const { jobId } = summary;
   const split = splitDigest(development, final);
   const approvalId = sha(jobId + split);
-  const maximum = Math.min(privateLimits.job, stage === "ceiling" ? ceilingCases : stage?.startsWith("followup") ?
+  const maximum = Math.min(privateLimits.job, stage?.startsWith("ceiling") ? ceilingCases : stage?.startsWith("followup") ?
     (probe ?? development.length) : development.length * 5 + final.length);
   console.log(JSON.stringify({ ...summary, approvalId, maximum, maximumUSD: maximum * privateLimits.holdMicros / 1e6 }));
   if (!live) {
@@ -58,7 +59,7 @@ async function main() {
       .map(name => "../lib/photo/" + name + ".ts").concat("../app/roles.ts");
     const contract = await Promise.all(sources.map(async path =>
       sha((await readFile(new URL(path, import.meta.url), "utf8")).replaceAll("\r\n","\n"))));
-    const prompt = sha(JSON.stringify([contract, privateLimits.outputLimit, editorInstructions,
+    const prompt = sha(JSON.stringify([contract, privateLimits.outputLimit, privateLimits.countedOutputLimit, editorInstructions,
       ...["Male","Female","Both","Other"].map(lunaReportInstructions)]));
     const { group, reserved } = await selectRound(dir, { stage, resume, prompt, split, development, final, probe });
     const stop = new AbortController();
@@ -88,7 +89,7 @@ async function main() {
       const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(personalJobMs)]);
       const calls = [];
       await progress.begin(index);
-      const response = await evaluatePrivateBatch({ state, key, jobId, manifest, originals, signal, send:fetch,
+      const response = await evaluatePrivateBatch({ state, key, jobId, manifest, originals, signal, send: lunaFetch,
         onUsage: entry => calls.push(entry) });
       const answer = await response.json();
       if (!response.ok) {
@@ -131,7 +132,7 @@ async function main() {
 
 main().catch(error => {
   const messages = {
-    usage: "Use a local folder, optional --points <file>, then --dry-run or --live/--resume <approval ID> <dev1..dev5|holdout|followup1..3|ceiling>. Only followup1 accepts --probe <count>.",
+    usage: "Use a local folder, optional --points <file>, then --dry-run or --live/--resume <approval ID> <dev1..dev5|holdout|followup1..3|ceiling|ceiling2|ceiling3>. Only followup1 accepts --probe <count>.",
     manifest: "Selection differs from the authorized plan or the destination is invalid.",
     funding: "A project key and verified exclusive grant for this exact plan are required.",
     capacity: "Insufficient rolling capacity, allocation or headroom for the protected holdout. No automatic retry.",

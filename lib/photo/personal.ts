@@ -8,7 +8,7 @@ import type { Inspection } from "./report.ts";
 import { AdmissionError, MockAdmission } from "./admission.ts";
 import { inputLimit, type Stage } from "./budget.ts";
 import { readManifest } from "./batch.ts";
-import { createPersonalLuna, PersonalLunaError, verifiedPrivateCost } from "./personal-luna.ts";
+import { createPersonalLuna, dispatchedOutputLimit, PersonalLunaError, verifiedPrivateCost } from "./personal-luna.ts";
 import { PersonalBudget } from "./personal-budget.ts";
 import { createPhotoService, failure, normalizedLimit, reviewedBatch, type PersonalService } from "./service.ts";
 
@@ -79,7 +79,7 @@ export function projectGrant(key: string, jobId?: string): number | undefined {
 }
 
 type Usage = Inspection & {
-  stage: Stage; input: number; output: number; reasoning: number; micros: number; edits?: number;
+  stage: Stage; limit?: number; input: number; output: number; reasoning: number; micros: number; edits?: number;
   incomplete?: { reason: "token-limit" | "filtered" | "other"; textBytes: number; whitespaceBytes: number };
 };
 
@@ -158,7 +158,7 @@ function configuration({ origin, state, key, send }: Options, jobId?: string, on
             const patch = JSON.parse(message?.content.map(part => part.text).join("") ?? "");
             if (Array.isArray(patch.edits)) edits = patch.edits.length;
           } catch { /* Invalid or refused content is handled by the report parser. */ }
-          onUsage({ stage, input: usage.input_tokens, output: usage.output_tokens,
+          onUsage({ stage, limit: dispatchedOutputLimit(response as object), input: usage.input_tokens, output: usage.output_tokens,
             reasoning: usage.output_tokens_details?.reasoning_tokens ?? 0, micros, edits,
             ...(incomplete ? { incomplete } : {}) });
         }

@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import OpenAI from "openai";
 import type { InputTokenCountParams } from "openai/resources/responses/input-tokens";
 import { readBounded } from "./bounded.ts";
-import { modeledMicros, holdMicros, inputLimit, outputLimit, stageCeiling } from "./budget.ts";
+import { modeledMicros, holdMicros, inputLimit, outputForCount, outputLimit, stageCeiling } from "./budget.ts";
 import { hasFields } from "./context.ts";
 import { verifiedCost as generationCost } from "./luna-adapter.ts";
 import { personalProviderMs } from "./edition.ts";
@@ -13,11 +13,16 @@ const baseURL = "https://api.openai.com/v1";
 // adapter qualify for a refund. No numbers, IDs or raw replies are logged.
 const counts = new WeakMap<object, number>();
 
+export function dispatchedOutputLimit(value: object) {
+  const count = counts.get(value);
+  return count === undefined ? undefined : outputForCount(count);
+}
+
 export function verifiedPrivateCost(value: unknown, inputBound: number) {
   if (!value || typeof value !== "object") return;
   const count = counts.get(value);
   if (count === undefined || count > inputBound) return;
-  const actual = generationCost(value, count);
+  const actual = generationCost(value, count, true);
   if (typeof actual !== "number") return actual;
   return actual + modeledMicros(count, 0)!;
 }
@@ -148,7 +153,7 @@ export function createPersonalLuna(apiKey: string, send: typeof fetch) {
       next = baseURL + "/responses";
       const response = await Promise.race([
         client.responses.create({
-          ...shared, service_tier: "default", store: false, max_output_tokens: outputLimit,
+          ...shared, service_tier: "default", store: false, max_output_tokens: outputForCount(result.input_tokens),
         }, { signal }).asResponse(), cancelled.promise,
       ]);
       const answer = await readJson(response, 1024 * 1024, signal);

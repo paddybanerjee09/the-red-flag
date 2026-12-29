@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { toStrictJsonSchema } from "openai/lib/transform";
-import { inputLimit, outputLimit } from "../lib/photo/budget.ts";
+import { inputLimit, outputForCount, outputLimit } from "../lib/photo/budget.ts";
 import { compactSchema } from "../lib/photo/compact.ts";
 import { frame, quiz } from "./luna-fixtures.ts";
 import { createPersonalLuna, PersonalLunaError } from "../lib/photo/personal-luna.ts";
@@ -183,7 +183,7 @@ test("count failures, size limits, uncertain dispatches and verified overruns st
     [undefined, "uncertain"],
     [{ input_tokens: 8002, output_tokens: 1, total_tokens: 1 }, "uncertain"],
     [{ input_tokens: 8002, output_tokens: 1, total_tokens: 8003 }, "over-limit"],
-    [{ input_tokens: 8001, output_tokens: outputLimit + 1, total_tokens: outputLimit + 8002 }, "over-limit"],
+    [{ input_tokens: 8001, output_tokens: outputForCount(8001) + 1, total_tokens: outputForCount(8001) + 8002 }, "over-limit"],
   ] as const) {
     let calls = 0;
     const { transport } = createPersonalLuna(key, async () =>
@@ -199,7 +199,7 @@ test("usage must fit the counted bound and responses must fit 1 MiB with no retr
     () => Response.json({ ...answer, usage: undefined }),
     () => Response.json({ ...answer, usage: { ...answer.usage, total_tokens: 1 } }),
     () => Response.json({ ...answer, usage: { input_tokens: 8002, output_tokens: 1, total_tokens: 8003 } }),
-    () => Response.json({ ...answer, usage: { input_tokens: 8001, output_tokens: outputLimit + 1, total_tokens: outputLimit + 8002 } }),
+    () => Response.json({ ...answer, usage: { input_tokens: 8001, output_tokens: outputForCount(8001) + 1, total_tokens: outputForCount(8001) + 8002 } }),
     () => Response.json({ ...answer, service_tier: "priority" }),
     () => Response.json({ ...answer, model: "other" }),
     () => Response.json({ ...answer, padding: "x".repeat(1024 * 1024) }),
@@ -229,5 +229,25 @@ test("cancelling either step stops even an uncooperative sender", { timeout: 150
     late.resolve(count());
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(sends, step);
+  }
+});
+
+test("exact count sets the wire ceiling and a smaller billed input cannot raise it", async () => {
+  for (const observed of [8_001, 68_929, 119_999]) {
+    const cap = outputForCount(observed);
+    for (const output of [cap, cap + 1]) {
+      let sent = 0;
+      const { transport, verifiedCost } = createPersonalLuna(key, async (_, init) => {
+        if (++sent === 1) return count(observed);
+        assert.equal(JSON.parse(String(init?.body)).max_output_tokens, cap);
+        return Response.json({ ...answer, usage: {
+          input_tokens: 100, output_tokens: output, total_tokens: output + 100,
+        } });
+      });
+      const pending = transport(await request(), signal);
+      if (output > cap) await assert.rejects(pending, classified("over-limit"));
+      else assert.equal(verifiedCost(await pending, observed), Math.ceil(observed / 8) + Math.ceil((100 + 4 * output) / 8));
+      assert.equal(sent, 2);
+    }
   }
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BudgetLedger, holdMicros, inputLimit, modeledMicros, outputLimit, stageCeiling } from "../lib/photo/budget.ts";
+import { BudgetLedger, holdMicros, inputLimit, modeledMicros, outputForCount, outputLimit, privateLimits, stageCeiling } from "../lib/photo/budget.ts";
 
 const day = 86_400_000;
 const start = Date.UTC(2026, 0, 3);
@@ -176,4 +176,19 @@ test("late evidence can raise the conservative charge but cannot release it", ()
   assert.equal(ledger.settle("a", start + day, 101_000), false);
   assert.equal(ledger.inspect().cycleMicros, 101_000);
   assert.equal(ledger.check(start + day), "unavailable");
+});
+
+test("a verified input count can only use its own unspent half of the hold", () => {
+  assert.equal(outputForCount(1), privateLimits.countedOutputLimit);
+  assert.equal(outputForCount(inputLimit), outputLimit);
+  for (const n of [0, 0.5, NaN, -1, Infinity, inputLimit + 1]) assert.equal(outputForCount(n), 0);
+  let previous: number = holdMicros;
+  for (let n = 1; n <= inputLimit; n++) {
+    const cap = outputForCount(n);
+    const cost = stageCeiling(n)!;
+    assert.ok(cap <= previous && cap >= outputLimit && cap <= privateLimits.countedOutputLimit);
+    assert.ok(cost <= holdMicros / 2 && cost === Math.ceil(n / 8) + Math.ceil((n + 4 * cap) / 8));
+    assert.equal(modeledMicros(n, cap + 1, n), null);
+    previous = cap;
+  }
 });

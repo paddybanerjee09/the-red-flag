@@ -35,7 +35,7 @@ function validDetail(details: unknown, key: string, limit: number) {
 }
 
 // Settle confirmed usage before the report validator decides whether to display anything.
-export function verifiedCost(value: unknown, inputBound: number) {
+export function verifiedCost(value: unknown, inputBound: number, counted = false) {
   if (!record(value) || !isLuna(value.model) || !record(value.usage)) return;
   if (value.status !== "completed" && value.status !== "incomplete"
     && value.status !== "failed" && value.status !== "cancelled") return;
@@ -47,7 +47,7 @@ export function verifiedCost(value: unknown, inputBound: number) {
     || !validDetail(usage.output_tokens_details, "reasoning_tokens", output)) return;
   if (!Number.isSafeInteger(input) || input <= 0 || !Number.isSafeInteger(output) || output < 0) return;
   if (input > inputBound) return "over-limit";
-  return modeledMicros(input, output) ?? "over-limit";
+  return modeledMicros(input, output, counted ? inputBound : undefined) ?? "over-limit";
 }
 
 // Only tests construct this client. The callback sees serialized JSON, never SDK

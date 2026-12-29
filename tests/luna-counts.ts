@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import OpenAI from "openai";
 import type { InputTokenCountParams } from "openai/resources/responses/input-tokens";
 import { readBounded } from "../lib/photo/bounded.ts";
-import { BudgetLedger, holdMicros as hold, inputLimit, stageCeiling, outputLimit } from "../lib/photo/budget.ts";
+import { BudgetLedger, holdMicros as hold, inputLimit, stageCeiling, outputForCount, outputLimit } from "../lib/photo/budget.ts";
 import { editorRequest, generationTimeoutMs, validatePrivateBody, type MockTransport } from "../lib/photo/report.ts";
 import { validateReply } from "../lib/photo/reply.ts";
 import { answers, prepare } from "./luna-harness.ts";
@@ -35,7 +35,7 @@ function eligible(access: Access, pending: number, input: number = inputLimit) {
     && sufficient(access.netGrantMicros, pending * hold)
     && sufficient(access.spendRoomMicros, pending * hold)
     && sufficient(access.requestsRemaining, 4)
-    && sufficient(access.tokensRemaining, 2 * (2 * input + outputLimit));
+    && sufficient(access.tokensRemaining, 2 * (2 * input + outputForCount(input)));
 }
 
 // Capture the exact approved request after admission, screening and face checks.

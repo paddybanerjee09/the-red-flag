@@ -6,7 +6,7 @@ export const privateLimits = Object.freeze({
   session: 25, network: 50, rollingDay: 100, job: 100, evaluatorConcurrency: 1,
   // At maximum input the count and generation each reserve 15,000
   // microdollars. The remaining 20,000 per pass buys 40,000 output tokens.
-  inputLimit: 120_000, outputLimit: 40_000,
+  inputLimit: 120_000, outputLimit: 40_000, countedOutputLimit: 65_536,
 });
 export const { holdMicros, dailyLimit, cycleLimit, inputLimit, outputLimit } = privateLimits;
 export type Stage = "writer" | "editor";
@@ -20,18 +20,29 @@ export type Denial = "daily" | "unavailable" | "cycle" | "limited" | "busy";
 const utcDay = (now: number) => Math.floor(now / day);
 const validInteger = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
+// Until the exact provider count returns, the fixed bound assumes maximum
+// input. Each pass keeps its own half of the hold. Count and generation
+// input are independently rounded up before allocating the remaining money.
+export function outputForCount(count: number) {
+  if (!validInteger(count) || count < 1 || count > inputLimit) return 0;
+  const room = holdMicros / 2 - 2 * Math.ceil(count / 8);
+  return Math.max(0, Math.min(privateLimits.countedOutputLimit, room * 2));
+}
+
 // Luna Standard short-context rates, reviewed 2026-12-29. Charge every input
 // at the 30m cache write price and every output including reasoning. Never
 // request longer cache retention, regional processing or a faster tier.
-export function modeledMicros(input: number, output: number) {
-  if (!validInteger(input) || input === 0 || input > inputLimit || !validInteger(output) || output > outputLimit) return null;
+export function modeledMicros(input: number, output: number, confirmedCount?: number) {
+  const maximum = confirmedCount === undefined ? outputLimit : outputForCount(confirmedCount);
+  if (confirmedCount !== undefined && input > confirmedCount) return null;
+  if (!validInteger(input) || input === 0 || input > inputLimit || !validInteger(output) || output > maximum) return null;
   return Math.ceil((input + 4 * output) / 8);
 }
 
 // Count endpoints give token counts, not billing receipts. Allow a second
 // full input charge for each count, including the editor's distinct text.
 export function stageCeiling(input: number) {
-  const completion = modeledMicros(input, outputLimit);
+  const completion = modeledMicros(input, outputForCount(input), input);
   const count = modeledMicros(input, 0);
   return completion === null || count === null ? null : completion + count;
 }

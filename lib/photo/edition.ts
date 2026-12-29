@@ -1,6 +1,6 @@
 // One deadline covers two sequential xhigh passes and both exact counts.
 // Leave distinct margins for decoding, HTTP delivery and browser processing.
-export const personalProviderMs = 12 * 60_000;
+export const personalProviderMs = 25 * 60_000;
 export const personalJobMs = personalProviderMs + 75_000;
 export const personalServerMs = personalJobMs + 5_000;
 export const personalBrowserMs = personalServerMs + 5_000;

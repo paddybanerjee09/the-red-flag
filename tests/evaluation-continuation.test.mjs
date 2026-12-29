@@ -14,9 +14,9 @@ async function study(t) {
   const dir = await mkdtemp(join(tmpdir(), "synthetic-rounds-"));
   t.after(() => rm(dir, { recursive: true }));
   const select = options => selectRound(dir, { ...next, ...options });
-  const finish = async (stage, prompt, count) => {
+  const finish = async (stage, prompt, count, generations) => {
     await journal(dir, stage, { prompt, split }, count, false);
-    await record(join(dir, stage + ".json"), { stage, prompt, split });
+    await record(join(dir, stage + ".json"), { stage, prompt, split, generations });
   };
   return { dir, select, finish };
 }
@@ -127,4 +127,55 @@ test("ceiling rejects a completed series with a different original probe size", 
   await finish("followup2", "second", 5);
   await finish("followup3", "third", 5);
   await assert.rejects(select(comparison), /round/);
+});
+
+const higher = {...comparison, stage:"ceiling2", prompt:"increased"};
+const highest = {...comparison, stage:"ceiling3", prompt:"maximum"};
+const capped = pass => ({ [pass]:{tokenLimit:{count:1}} });
+async function firstTrial(t, generations) {
+  const studyRun = await study(t);
+  const { finish } = studyRun;
+  await finish("dev1", "old", 5);
+  await finish("holdout", "old", 1);
+  await finish("followup1", "probe", 4);
+  await finish("followup2", "second", 5);
+  await finish("followup3", "third", 5);
+  await finish("ceiling", comparison.prompt, 4, generations);
+  return studyRun;
+}
+
+test("later trials require a real cap count in the immediately preceding sealed summary", async t => {
+  for (const count of [undefined, 0, -1, "1", 1.5, 5]) {
+    const { select } = await firstTrial(t, {writer:{tokenLimit:{count}},editor:{tokenLimit:{count:0}}});
+    await assert.rejects(select(higher), /round/);
+  }
+  const { select, finish } = await firstTrial(t, capped("editor"));
+  assert.equal((await select(higher)).reserved, 4);
+  await finish("ceiling2", higher.prompt, 4, {writer:{tokenLimit:{count:0}},editor:{tokenLimit:{count:0}}});
+  await assert.rejects(select(highest), /round/);
+});
+
+test("increases are ordered and resumable, use the fixed quartet, then stop at ceiling3", async t => {
+  const { dir, select, finish } = await firstTrial(t, capped("writer"));
+  const expected = {group:expanded.slice(0,4), reserved:4};
+  assert.deepEqual(await select(higher), expected);
+  for (const options of [comparison, highest, {...higher, prompt:comparison.prompt}, {...higher, probe:2}]) {
+    await assert.rejects(select(options), /round/);
+  }
+  const identity = {split, prompt:higher.prompt};
+  const first = await journal(dir, higher.stage, identity, 4, false);
+  await first.begin(0);
+  await first.finish(0, {status:"invalid"}, []);
+  await assert.rejects(select(higher), /round/);
+  await assert.rejects(select(highest), /round/);
+  assert.deepEqual(await select({...higher, resume:true}), expected);
+  await assert.rejects(select({...higher, resume:true, prompt:"changed"}), /round/);
+  const resumed = await journal(dir, higher.stage, identity, 4, true);
+  await assert.rejects(resumed.begin(0), {code:"EEXIST"});
+  await record(join(dir, "ceiling2.json"), {...identity,stage:higher.stage,generations:capped("editor")});
+  assert.deepEqual(await select(highest), expected);
+  await finish("ceiling3", highest.prompt, 4, capped("writer"));
+  for (const options of [highest, {...highest,resume:true}, {stage:"ceiling4"}, {stage:"holdout"}]) {
+    await assert.rejects(select(options), /round/);
+  }
 });
