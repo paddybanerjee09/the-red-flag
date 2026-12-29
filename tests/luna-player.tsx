@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { ArrowUpRight, AudioLines, VolumeX } from "lucide-react";
 import { Wordmark } from "../app/artwork";
 import Wrapped from "../app/wrapped";
+import type { PhotoSelection } from "../lib/photo/context";
+import { rememberFocus } from "../app/portraitFocus";
 import type { Story } from "../app/story";
 
 type Example = {
@@ -10,6 +12,7 @@ type Example = {
   edition: number;
   author: "Luna" | "Test fixture";
   photos: string[];
+  selections?: PhotoSelection[];
   story: Story;
 };
 type Playback = {
@@ -58,7 +61,7 @@ function PlayerReview() {
   const close = () => setCurrent(undefined);
   if (current) return (
     <Wrapped name={profile.name} profile={{ ...profile, photos: current.photos }} story={current.entry.story}
-      self={false} onClose={close} onRestart={close} soundButton={soundButton} onSound={sound ? playTone : undefined} />
+      self={profile.relationship === "Self"} onClose={close} onRestart={close} soundButton={soundButton} onSound={sound ? playTone : undefined} />
   );
 
   return (
@@ -71,10 +74,12 @@ function PlayerReview() {
           <button type="button" key={index} id={"play-" + index} onClick={() => {
             last.current = index;
             if (sound) playTone(330);
-            setCurrent({ entry, photos: entry.photos.map(fileOf) });
+            const photos = entry.photos.map(fileOf);
+            entry.selections?.forEach((selection, i) => rememberFocus(photos[i], selection));
+            setCurrent({ entry, photos });
           }}>
             <span className="print" data-edition={entry.edition}>
-              {/* The rehearsal only includes validated, locally embedded PNGs. */}
+              {/* All previews are local normalized PNGs. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt="" src={entry.photos[entry.edition === 4 ? 3 : 0]} />
               <span>0{entry.edition}</span>
@@ -84,7 +89,7 @@ function PlayerReview() {
           </button>
         ))}
       </div>
-      <p className="test-credit">Synthetic photos and profile. Saved reports play entirely on this device.</p>
+      <p className="test-credit">{examples.some(entry => entry.selections) ? "Private review." : "Synthetic photos and profile."} Saved reports play entirely on this device.</p>
     </main>
   );
 }

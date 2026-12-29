@@ -1,35 +1,41 @@
 import { useLayoutEffect, useRef } from "react";
-import { Image as ImageIcon, X } from "lucide-react";
+import { Maximize2, X } from "lucide-react";
 import { Portrait } from "./portrait";
-import type { PhotoSource } from "../lib/photo/references";
+import { renderText, type Story } from "./story";
 
-type LabelsProps = {
-  sources: PhotoSource[];
-  onOpen: (source: PhotoSource) => void;
+export type EvidenceProps = {
+  story: Story;
+  photos: File[];
+  onOpen: (photo: number) => void;
 };
 
-export function PhotoLabels({ sources, onOpen }: LabelsProps) {
-  if (!sources.length) return null;
-  return <span className="photo-labels">
-    {sources.map(source => (
-      <button type="button" key={source.photo} aria-haspopup="dialog" onClick={event => {
-        // Touch does not always focus the opener before the browser saves it.
-        event.currentTarget.focus({ preventScroll: true });
-        onOpen(source);
-      }}>
-        <ImageIcon size={16} aria-hidden="true" />Photo {source.photo}
-      </button>
-    ))}
-  </span>;
+export function Evidence({ numbers, photos, story, onOpen, marker = false }: EvidenceProps & {
+  numbers: number[];
+  marker?: boolean;
+}) {
+  if (!numbers.length) return null;
+  return <div className={marker ? "market-marker" : "evidence"}>
+    {numbers.map(photo => {
+      const detail = story.observations.find(observation => observation.photo === photo);
+      return <button type="button" className="evidence-photo" key={photo} data-photo={photo}
+        aria-label={`Inspect photo ${photo}${detail ? " · " + renderText(detail.detail, story.quiz) : ""}`}
+        aria-haspopup="dialog" onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
+          onOpen(photo);
+        }}>
+        <Portrait cropped={marker} file={photos[photo - 1]} />
+        {!marker && <Maximize2 aria-hidden="true" size={18} />}
+      </button>;
+    })}
+  </div>;
 }
 
-type ViewerProps = {
+export function PhotoViewer({ file, story, photo, onDismiss }: {
   file: File;
-  source: PhotoSource;
+  story: Story;
+  photo: number;
   onDismiss: () => void;
-};
-
-export function PhotoViewer({ file, source, onDismiss }: ViewerProps) {
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const modal = dialog.current!;
@@ -38,14 +44,20 @@ export function PhotoViewer({ file, source, onDismiss }: ViewerProps) {
   }, []);
 
   return <dialog ref={dialog} className="photo-viewer" aria-labelledby="photo-heading"
-    aria-describedby="photo-details" onCancel={event => { event.preventDefault(); onDismiss(); }}>
+    aria-describedby="photo-details" onCancel={event => { event.preventDefault(); onDismiss(); }}
+    onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) onDismiss();
+    }}>
     <header>
-      <h2 id="photo-heading">Photo {source.photo}</h2>
+      <h2 id="photo-heading">Photo {photo}</h2>
       <button type="button" className="circle" aria-label="Close photo" onClick={onDismiss}><X /></button>
     </header>
     <Portrait file={file} />
     <ul id="photo-details">
-      {source.details.map(detail => <li key={detail}>{detail}</li>)}
+      {story.observations.filter(item => item.photo === photo)
+        .map(item => <li key={item.detail}>{renderText(item.detail, story.quiz)}</li>)}
     </ul>
   </dialog>;
 }

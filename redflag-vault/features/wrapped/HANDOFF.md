@@ -1,6 +1,6 @@
 ---
 id: wrapped-handoff
-date: 2026-12-25
+date: 2026-12-29
 status: active
 tags: [feature, wrapped, handoff]
 ---
@@ -9,33 +9,25 @@ tags: [feature, wrapped, handoff]
 
 ## Context
 
-The [PR #8 player](https://github.com/paddybanerjee09/theredflag/pull/8) follows five questions covering age, gender, attraction, relationship and photos. The app stops at previews or on-device review on loopback. Browser tests simulate the submission and nine-card player flow. See [adult photo eligibility](../../decisions/2026-12-24-adult-photo-eligibility.md) and [playback rules](CONTEXT.md).
+[Playback](CONTEXT.md) starts only after validation. Treat a changed age, gender, attraction, relationship or photo selection as a new submission. Cancelled edits preserve the accepted story. Return focus to View Wrapped after closing.
 
 ## Decision
 
 | File | Responsibility |
 | --- | --- |
-| `app/questionnaire.tsx` and `app/AgeGate.tsx` | Require a subject age of 18–125 whole years. Ask the uploader to confirm adulthood once per run before opening the picker. Keep the completed story and files in memory. |
-| `app/PhotoStep.tsx` | Preview files locally. In tests, obtain permission and approval, run [per-photo review](../../decisions/2026-12-24-photo-selection.md) and require every selected photo before reporting. |
-| `app/api/photo/route.ts` | Keep uploads and generation disabled regardless of configured credentials. |
-| `lib/photo/service.ts` | In service tests, check the uploader’s declaration and subject’s exact age. Bind a single upload to that exact age and 30-minute session. Check every original, normalized image and selected region before generation. |
-| `lib/photo/report.ts` and `lib/photo/reply.ts` | Pair the five exact answers with all approved images and compact cues in [one mock request](../../decisions/2026-12-25-luna-batch.md). Validate observations and all story fields together. |
-| `app/story.ts` and `app/roles.ts` | Validate [role IDs, custom titles, lines and sources](../../decisions/2026-12-24-custom-roles.md) for one cheater and one matching partner for Male or Female, or two candidates plus a preference for Both or Other. Select the partner and their complete scene in the browser. Preserve the three score pairs unchanged. |
-| `app/scene.ts` and `app/artwork.tsx` | Check [each scene](../../decisions/2026-12-24-candidate-scenes.md) and format quotes and clocks once for playback and export. Zoom into the same generic building and pin for every venue. |
-| `lib/photo/references.ts` and `app/PhotoViewer.tsx` | Validate and group [photo references](../../decisions/2026-12-24-wrapped-photo-references.md) for playback. Show only the local file and the relevant details in the paused viewer. |
-| `app/wrapped.tsx` and `app/wrapped.css` | Present nine cards, including the single-action Alibi Credibility reveal. Reuse the accepted numbers and lines on replay. |
-| `app/endscreen.tsx` and `app/sharecard.ts` | Display the local photos and seven results in order. Compose a cover, one result or the summary. Only the previewed PNG and the website origin are eligible for sharing. |
+| [reply.ts](../../../lib/photo/reply.ts) | Verify the report, observations, references, questionnaire, branch and exact shape. |
+| [story.ts](../../../app/story.ts) | Select the requested partner or preferred pool. Remove the unused candidate. Resolve only supported name and possessive tokens in one pass. |
+| [results.ts](../../../app/results.ts) | Supply each branch’s actual sequence, questions, values, transcript copy, sources and share projection. |
+| [wrapped.tsx](../../../app/wrapped.tsx) | Track explicit reveals, pause, guesses, clues, inspected slices and replay. |
+| [StoryCharts.tsx](../../../app/StoryCharts.tsx) | Keep the bar endpoints, interactive percentages and animated market point tied to report data. |
+| [PhotoViewer.tsx](../../../app/PhotoViewer.tsx) | Bind one-based citations to the same reviewed file order and open a paused full-frame viewer. |
+| [endscreen.tsx](../../../app/endscreen.tsx) | Present the transcript, profile, controls and local share dialog. |
+| [sharecard.ts](../../../app/sharecard.ts) | Draw Story, Portrait and Square PNGs using the projected copy and only an explicitly selected cited file. |
 
 ## Consequences
 
-Dismiss the uploader prompt with Back or Escape to preserve answers. An underage declaration clears the run. Back during an invalid age edit restores the saved profile.
-
-When a saved edit changes age, gender, attraction or relationship, **Update Wrapped** reopens the photo step with the previous files and requires fresh permission. Changing photos also requires a new report. Cancelling a draft preserves the last completed story. After saving a changed answer, reverting the value cannot revive it. Replaying an unchanged report makes no additional requests.
-
-Show the name by default even for self. Include the first photo in the PNG only by opt-in. The in-app profile and photo strip are separate from the share preview.
-
-Check a complete run on small and large screens with keyboard navigation and reduced motion. Exercise cancellation, profile edits, replay, all three PNG sizes and both privacy controls. Record observed results in the [acceptance log](../../runs/ACCEPTANCE.md).
+Run `npm run test:browser` against a loopback production build. For isolated playback use `node tests/wrapped.browser.mjs --player`. Set `VIEWPORT=390x844` for both normal-speed paths or `MOTION=reduce` for the reduced-motion matrix. Set `SHOTS_DIR` outside the checkout to inspect synthetic frames and PNG previews. The harness submits local illustrations using a worker double, intercepts the API, validates the manifest, opens actual previews and compares bytes with the download and native share payload. It does not measure provider quality. See [performance](PERFORMANCE.md) and the [acceptance log](../../runs/ACCEPTANCE.md).
 
 ## Affected files
 
-[Player](../../../app/wrapped.tsx), [end screen](../../../app/endscreen.tsx), [story catalog](../../../app/story.ts) and [photo handoff](../../../app/PhotoStep.tsx)
+[Browser setup](../../../tests/wrapped-setup.mjs), [journey tests](../../../tests/wrapped.browser.mjs), [unit tests](../../../tests/story.test.ts)
