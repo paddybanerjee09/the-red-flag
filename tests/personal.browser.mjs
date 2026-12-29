@@ -124,6 +124,7 @@ async function checkPhoto(page, run) {
     await page.locator(".options").getByText(value, { exact: true }).click();
     await button(page, "Continue").click();
   }
+  await button(page, "Next").click();
   await button(page, "I’m 18 or older").click();
   if (run.status === "key") {
     await page.getByText(/Generate needs an OpenAI key/).waitFor();
@@ -131,7 +132,7 @@ async function checkPhoto(page, run) {
     run.status = "ready";
     await button(page, "Check again").click();
   }
-  await page.getByText(/Photos stay in this tab until you choose Generate/).waitFor();
+  await page.getByText(/Private review. Only Generate|OpenAI receives these images for analysis/).waitFor();
   await page.locator('input[type=file][aria-label="Choose photos"]').setInputFiles({
     name: "sample.png", mimeType: "image/png", buffer,
   });
@@ -144,9 +145,13 @@ async function checkPhoto(page, run) {
   assert.deepEqual(await review(page).locator("dd").allTextContents(),
     [quiz.name, String(quiz.age), quiz.gender, quiz.attraction, quiz.relationship]);
   assert.match(await review(page).textContent(), /Photo 1 · Face 1 of 1/);
-  assert.match(await review(page).textContent(), /US\$0\.02/);
-  assert.match(await review(page).textContent(), /US\$0\.50 per UTC day/);
-  assert.match(await review(page).textContent(), /US\$10 per credit cycle/);
+  assert.doesNotMatch(await review(page).textContent(), /US\$|credit cycle/);
+  assert.ok(await page.getByText("OpenAI receives these images for analysis", { exact: true }).isVisible());
+  const summary = review(page).locator("summary");
+  await summary.press("Enter");
+  assert.ok(await review(page).locator("dl").isVisible());
+  await summary.press("Space");
+  assert.ok(!await review(page).locator("dl").isVisible());
   assert.deepEqual(run.posts, []);
 }
 
@@ -208,10 +213,10 @@ async function checkConversionRecovery(page, run) {
   await toggle(2);
   await toggle(4);
   const help = page.locator("#generate-help");
-  assert.match(await help.textContent(), /Select a subject in Photos 2 and 4\./);
+  assert.match(await help.textContent(), /Select a person in Photos 2 and 4\./);
   assert.ok(await generate(page).isVisible() && await generate(page).isDisabled());
   await toggle(2);
-  assert.match(await help.textContent(), /Select a subject in Photo 4\./);
+  assert.match(await help.textContent(), /Select a person in Photo 4\./);
   await toggle(4);
   assert.match(await help.textContent(), /Confirm photo permission/);
   assert.equal(run.posts.length, before);
@@ -307,7 +312,7 @@ async function exercise(browser, blocked) {
       assert.deepEqual(run.posts, ["eligibility", "preflight"]);
       assert.equal(await generate(page).count(), 0);
       await button(page, "Check again").click();
-      await page.getByText(/Photos stay in this tab until you choose Generate/).waitFor();
+      await page.getByText(/Private review. Only Generate|OpenAI receives these images for analysis/).waitFor();
       assert.ok(!await permission(page).isChecked());
       await permission(page).check();
       await submit(page, run, "blocked");
@@ -335,7 +340,7 @@ async function exercise(browser, blocked) {
         assert.equal(await generate(page).count(), 0);
         assert.ok(!await permission(page).isChecked());
         await button(page, "Check again").click();
-        await page.getByText(/Photos stay in this tab until you choose Generate/).waitFor();
+        await page.getByText(/Private review. Only Generate|OpenAI receives these images for analysis/).waitFor();
         assert.ok(!await permission(page).isChecked());
         await permission(page).check();
         await review(page).waitFor();
@@ -369,7 +374,7 @@ async function exercise(browser, blocked) {
       assert.match(await review(page).textContent(), /Photo 1 · Manual selection/);
       assert.deepEqual(run.posts, []);
       await submit(page, run, "success");
-      await page.locator('.wrapped[data-slide="intro"]').waitFor();
+      await page.locator('.wrapped[data-slide="score"]').waitFor();
       assert.deepEqual(run.posts, ["eligibility", "preflight", "wrapped"]);
     }
     assert.deepEqual(run.expected, []);
