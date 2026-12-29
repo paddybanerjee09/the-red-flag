@@ -519,3 +519,9 @@ The original ten rejected drafts have no detailed reasons. Five more writer repl
 On the first four development cases in locked order, both expected-high cases passed with those changes. Two others hit 32,768 output tokens with just 4,572 and 3,343 reported reasoning tokens. We withheld both. To investigate the remaining failures the private evaluator now counts visible message and whitespace bytes on incomplete replies. It keeps no text from those replies.
 
 A second change makes the writer and editor share one setup across the two high alternatives. The first real reviewed high report passed standalone playback, replay and PNG checks at 390×844, 844×390 and 1440×960. Type checking, lint, production build, 258 Node tests, synthetic count checks and offline private loopback passed. These include consistency, independent copies, single-pool and two-pool coverage, and an incomplete-response test excluding untrusted metadata and reasoning.
+
+### Compact output and clue checks
+
+The single-setup development round improved completion from 5/10 to 8/10 on the same groups, including all four expected-high cases. Two writers stopped at the 32,768-token ceiling with 10,262 and 3,562 reasoning tokens. Whitespace accounted for 22,426 of 22,900 and 29,126 of 29,619 visible UTF-8 bytes. Both were withheld without an editor or retry. No other validation errors or refusals occurred in the round.
+
+One reviewed story named the answer in the second clue. Others reused a premise without giving it a new consequence. The next contract requests minified JSON, puts each branch literal before its score and uses a separate editing brief. Check each clue against its own partner title after editing. Preserve both candidate pools and the original score ranges. Lint, TypeScript, production build, 261 tests, the real local person detector and the browser matrix passed during the investigation.

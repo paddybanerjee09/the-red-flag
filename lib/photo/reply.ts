@@ -1,7 +1,7 @@
 import { makeStory, reportVersion, type StoryPicks, type Observation } from "../../app/story.ts";
 import { pools } from "../../app/scene.ts";
 import { hasFields, isQuizSummary, type FrameSummary, type QuizSummary } from "./context.ts";
-import { checkWriting, editable, invalid, plain } from "./references.ts";
+import { checkWriting, editable, invalid, plain, revealingClues } from "./references.ts";
 
 // Build structured output and runtime validation from the same closed schema.
 // A union is nested under "report" so the response root is always an object.
@@ -28,12 +28,12 @@ export function replySchema(quiz: QuizSummary, count: number, shape: "writer" | 
     ...(choices.length > 1 ? { best: { type: "string", enum: choices } } : {}),
   });
   const high = obj({
-    score: integer(100, 50), branch: { type: "string", enum: ["high"] }, ...common,
+    branch: { type: "string", enum: ["high"] }, score: integer(100, 50), ...common,
     ...(shape === "writer" ? { setup: obj(setup) } : {}),
     giveaway: line, caught: integer(), caughtLine: line, credibility: integer(), credibilityLine: line, partners,
   });
   const low = obj({
-    score: integer(49), branch: { type: "string", enum: ["low"] }, ...common,
+    branch: { type: "string", enum: ["low"] }, score: integer(49), ...common,
     willingness: integer(), opportunity: integer(), comparison: line, invitations: integer(10), partyLine: line,
     breakdown: arrayOf(obj({ label: str(32), percent: integer(100, 1), line }), 3, 5),
     demand: arrayOf(integer(), 4, 12), caption: line,
@@ -84,6 +84,8 @@ export function validateReply(value: unknown, quiz: QuizSummary, frames: FrameSu
 // either side of the wire, even if the editor returns an empty edit list.
 export function validateFinal(value: unknown, quiz: QuizSummary, frames: FrameSummary[]) {
   const checked = validateReply(value, quiz, frames);
+  const [spoiler] = revealingClues(checked.report);
+  if (spoiler) invalid("revealing-clue", spoiler);
   const { lines, titles } = editable(checked.report);
   const copy = [...Array.from(lines.values(), row => row.text), ...Array.from(titles.values(), row => row.title)];
   if (copy.some(s => /\b(?:the (?:player|screen|app|slide) (?:congratulates|says|shows|reveals)|(?:imaginary|imagined|hypothetical) (?:plot|story|affair|scandal)|as an AI)\b/i.test(s))) invalid("stage-direction");

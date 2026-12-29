@@ -6,7 +6,7 @@ import { compactInstructions, editorInstructions } from "./luna-prompt.ts";
 import { compactEffort, compactSchema } from "./compact.ts";
 import { editorSchema, reviewedReply } from "./editor.ts";
 import { ReportFailure } from "./report-failure.ts";
-import { WritingError, type Issue } from "./references.ts";
+import { revealingClues, WritingError, type Issue } from "./references.ts";
 import { decodeWriter, writerDraft } from "./wire.ts";
 import type { Draft } from "./reply.ts";
 
@@ -44,7 +44,10 @@ export function writerRequest(quiz: QuizSummary, frames: FrameSummary[], images:
 
 export function editorRequest(questionnaire: QuizSummary, draft: Draft) {
   const photoCount = draft.observations.length;
-  return envelope(questionnaire, photoCount, [context({ questionnaire, photoCount, draft: writerDraft(draft) })], draft);
+  const spoilers = revealingClues(draft.report);
+  return envelope(questionnaire, photoCount, [context({
+    questionnaire, photoCount, draft: writerDraft(draft), ...(spoilers.length ? { spoilers } : {}),
+  })], draft);
 }
 
 export type MockTransport = (body: ReturnType<typeof envelope>, signal: AbortSignal) => Promise<unknown>;

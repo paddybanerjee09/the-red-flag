@@ -40,6 +40,10 @@ The high path uses a single message thread. The writer supplies that setup once 
 
 Allow a complete sentence to end with a preposition. Still reject cut-off conjunctions, missing sentence endings, unsafe text and broken references. A withheld result has a stage and a bounded reason code when available. Accept field identifiers only from the contract. Count visible message bytes and whitespace on incomplete replies without keeping their content. Keep both passes, reasoning effort, output ceilings and no automatic retries.
 
+Two incomplete writer messages contained more than 97% whitespace by byte count. Ask for one minified object and put the disjoint branch enum first so the writer chooses a single shape before the score. Keep the numeric ranges and final checks unchanged. The measurements identify the symptom. They cannot isolate a model or decoder cause.
+
+Give the editor its own review task. Flag clues that literally repeat their own partner title, ignoring an initial article, case and punctuation. Include only the affected field keys in the optional editor hint. Check both pools again before playback. A surviving literal spoiler withholds the report. This check does not catch a paraphrase. Review the slip and how it is noticed separately. Reusing one detail requires a different consequence.
+
 ## Affected files
 
 [Contract](../../lib/photo/reply.ts), [editor](../../lib/photo/editor.ts), [prompts](../../lib/photo/luna-prompt.ts), [references](../../lib/photo/references.ts), [presenter](../../app/story.ts), [playback](../features/wrapped/HANDOFF.md), [evaluation](../../evaluation/run.mjs) and [checks](../runs/ACCEPTANCE.md).

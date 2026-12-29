@@ -39,3 +39,14 @@ for (const attraction of ["Male","Female","Both","Other"]) {
     assert.equal(editor.input[0].content.length, 1);
   });
 }
+
+test("writer separates the two shapes at the first report key and both passes request compact JSON", () => {
+  const { anyOf: branches } = compactSchema(quiz, 5).properties.report;
+  assert.deepEqual(branches.map(schema => schema.required[0]), ["branch", "branch"]);
+  assert.deepEqual(branches.map(schema => schema.properties.branch.enum), [["high"], ["low"]]);
+  assert.deepEqual(branches.map(({ properties: { score } }) => [score.minimum, score.maximum]), [[50, 100], [0, 49]]);
+  const writer = compactInstructions(quiz.attraction);
+  for (const instructions of [writer, editorInstructions]) assert.match(instructions, /minified JSON/);
+  assert.match(editorInstructions, /Review only/);
+  assert.doesNotMatch(editorInstructions, /Write one finished report/);
+});

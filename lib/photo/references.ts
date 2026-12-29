@@ -6,7 +6,7 @@ import type { QuizSummary } from "./context.ts";
 export type Issue = "structure" | "observation-order" | "unsafe-copy" | "private-detail" | "literal-name"
   | "duplicate-line" | "duplicate-source" | "punctuation" | "trailing-word" | "quoted-message" | "speaker"
   | "agreement" | "breakdown" | "demand" | "invitations" | "read-time" | "stage-direction"
-  | "edit-format" | "duplicate-edit" | "changed-digits" | "unchanged-edit" | "missing-repair";
+  | "revealing-clue" | "edit-format" | "duplicate-edit" | "changed-digits" | "unchanged-edit" | "missing-repair";
 
 export class WritingError extends Error {
   readonly issue: Issue;
@@ -49,6 +49,25 @@ export function editable(report: StoryPicks) {
 }
 
 export const keyOf = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+
+// Give the independent editor a chance to fix a clue that literally names
+// its own answer. Never send model-authored text as an edit key.
+export function revealingClues(report: StoryPicks) {
+  const found: string[] = [];
+  if (report.branch === "high") {
+    for (const pool of ["male", "female"] as const) {
+      const candidate = report.partners[pool];
+      if (!candidate) continue;
+      const role = keyOf(candidate.partner.title).replace(/^(?:a|an|the) /, "");
+      for (const clue of ["clue", "secondClue"] as const) {
+        if (role && (" " + keyOf(candidate[clue].text) + " ").includes(" " + role + " ")) {
+          found.push(pool + "_" + clue);
+        }
+      }
+    }
+  }
+  return found;
+}
 
 // The same format checks apply to observations, titles, labels and both sets
 // of dialogue, before and after editing. They do not establish visual support.
