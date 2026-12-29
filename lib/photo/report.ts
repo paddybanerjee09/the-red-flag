@@ -6,6 +6,8 @@ import { compactInstructions, editorInstructions } from "./luna-prompt.ts";
 import { compactEffort, compactSchema } from "./compact.ts";
 import { editorSchema, reviewedReply } from "./editor.ts";
 import { ReportFailure } from "./report-failure.ts";
+import { WritingError, type Issue } from "./references.ts";
+import { decodeWriter } from "./wire.ts";
 import { validateReply, type Draft } from "./reply.ts";
 
 export const generationTimeoutMs = 60_000;
@@ -111,10 +113,18 @@ function readCompletion(value: unknown) {
   return JSON.parse(text) as unknown;
 }
 
+export type Inspection = {
+  stage: "writer" | "editor";
+  branch?: "high" | "low";
+  issue?: Issue | "response" | "json" | "report-refused" | "report-incomplete";
+  field?: string;
+};
+
 export async function generateReport(
   transport: MockTransport, quiz: QuizSummary, frames: FrameSummary[], images: Buffer[], parent: AbortSignal,
   points: (Point | null)[] = frames.map(() => null), timeoutMs = generationTimeoutMs,
   format: "rehearsal" | "compact" = "rehearsal",
+  inspect?: (event: Inspection) => void,
 ) {
   if (!frames.length || frames.length !== images.length || frames.length !== points.length) throw new Error("Missing photo");
   const signal = AbortSignal.any([parent, AbortSignal.timeout(timeoutMs)]);
@@ -133,10 +143,27 @@ export async function generateReport(
       body.input[0].content.length = 0;
     }
   }
+  let stage: Inspection["stage"] = "writer";
+  let branch: Inspection["branch"];
   try {
-    const draft = validateReply(await run(writerRequest(quiz, frames, images, points)), quiz, frames);
+    const value = await run(writerRequest(quiz, frames, images, points));
+    if (record(value) && record(value.report)) {
+      const tag = value.report.branch;
+      if (tag === "high" || tag === "low") branch = tag;
+    }
+    const draft = decodeWriter(value, quiz, frames);
+    branch = draft.report.branch;
+    inspect?.({ stage, branch });
+    stage = "editor";
     const review = await run(editorRequest(quiz, draft));
-    return reviewedReply(draft, review, quiz, frames);
+    const result = reviewedReply(draft, review, quiz, frames);
+    inspect?.({ stage, branch });
+    return result;
+  } catch (error) {
+    const issue = error instanceof WritingError ? error.issue : error instanceof ReportFailure ? error.reason :
+      error instanceof SyntaxError ? "json" : "response";
+    inspect?.({ stage, branch, issue, field: error instanceof WritingError ? error.field : undefined });
+    throw error;
   } finally {
     signal.removeEventListener("abort", onAbort);
   }

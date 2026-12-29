@@ -1,7 +1,24 @@
 import type { Line, StoryPicks } from "../../app/story.ts";
 import type { QuizSummary } from "./context.ts";
 
-export function invalid(): never { throw new Error("Invalid reviewed report"); }
+// Only server-owned categories cross the private evaluator boundary. Never
+// attach the offending value, the provider response or a user-supplied path.
+export type Issue = "structure" | "observation-order" | "unsafe-copy" | "private-detail" | "literal-name"
+  | "duplicate-line" | "duplicate-source" | "punctuation" | "trailing-word" | "quoted-message" | "speaker"
+  | "agreement" | "breakdown" | "demand" | "invitations" | "read-time" | "stage-direction"
+  | "edit-format" | "duplicate-edit" | "changed-digits" | "unchanged-edit" | "missing-repair";
+
+export class WritingError extends Error {
+  readonly issue: Issue;
+  readonly field?: string;
+  constructor(issue: Issue, field?: string) {
+    super("Invalid reviewed report");
+    this.issue = issue;
+    this.field = field;
+  }
+}
+
+export function invalid(issue: Issue = "structure", field?: string): never { throw new WritingError(issue, field); }
 
 // Non-executable writing references. The editor can select one complete text
 // field from this list. There is no path parser or write access to citations.
@@ -53,58 +70,61 @@ function mentionsName(text: string, key: string, name: string) {
   });
 }
 
-export function plain(text: string, quiz: QuizSummary, allowTokens = false) {
+export function plain(text: string, quiz: QuizSummary, allowTokens = false, field?: string) {
   const safe = (allowTokens ? text.replace(/\{(?:Name|name|Their|their)\}/g, " ") : text)
     .normalize("NFKC").replace(/\u3002/g, ".");
   const key = keyOf(safe);
   if (!key || text !== text.trim() || /[<>{}\[\]_*#@\\|\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|https?:|www\.|\b\w+\.(?:com|org|net|io|co|me|app|dev)\b/iu.test(safe)
     || /\b(?:the (?:subject|individual|target)|photo\s*(?:number|\d)|satir(?:e|ical)|fictional|speculative|don.t get your hopes up)\b/i.test(safe)
-    || /\d\s*(?:%|percent|\/\s*100)|\b(?:cheater score|odds of getting caught)\b/i.test(safe)) invalid();
+    || /\d\s*(?:%|percent|\/\s*100)|\b(?:cheater score|odds of getting caught)\b/i.test(safe)) invalid("unsafe-copy", field);
   const withoutTimes = safe.replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g, "_");
-  if (contact.test(withoutTimes) || address.test(withoutTimes) || coordinates.test(safe)
-    || mentionsName(safe, key, quiz.name)) invalid();
+  if (contact.test(withoutTimes) || address.test(withoutTimes) || coordinates.test(safe)) invalid("private-detail", field);
+  if (mentionsName(safe, key, quiz.name)) invalid("literal-name", field);
   return key;
 }
 
 export function checkWriting(report: StoryPicks, quiz: QuizSummary) {
   const { lines, titles } = editable(report);
   const seen = new Map<string, string>();
-  for (const { title } of titles.values()) plain(title, quiz, true);
+  for (const [id, { title }] of titles) plain(title, quiz, true, id);
   for (const [id, { text, photos }] of lines) {
     const dialogue = id.endsWith("_excuse");
-    const key = plain(text, quiz, !dialogue);
+    const key = plain(text, quiz, !dialogue, id);
     // Only one candidate reaches playback. The exact same message, reaction
     // and alibi may support both alternatives. Never repeat a visible line.
     const prior = seen.get(key);
     const sharedSetup = /^female_(?:excuse|reaction|alibi)$/.test(id)
       && prior === id.replace(/^female_/, "male_");
-    if ((prior && !sharedSetup) || new Set(photos).size !== photos.length ||
-      !/[.!?…]["”’']?$/u.test(text) || /\b(?:and|or|but|a|the|with|because|to|at|of|for)[.!?…]$/i.test(text)) invalid();
+    if (prior && !sharedSetup) invalid("duplicate-line", id);
+    if (new Set(photos).size !== photos.length) invalid("duplicate-source", id);
+    if (!/[.!?…]["”’']?$/u.test(text)) invalid("punctuation", id);
+    // A stranded preposition is grammatical in a clue ("Who was it for?").
+    if (/\b(?:and|or|but|the|because)[.!?…]$/i.test(text)) invalid("trailing-word", id);
     seen.set(key, id);
     // Both the message and the credibility card add their own quotation marks.
-    if (dialogue && (/^\p{Quotation_Mark}|\p{Quotation_Mark}$/u.test(text.normalize("NFKC"))
-      || !/\b(?:I|my|me|mine|we|our)\b/i.test(text))) invalid();
-    if (quiz.relationship === "Self" && /\{(?:Name|name)\}\s+(?:is|has|was|does)\b/.test(text)) invalid();
-    if (quiz.relationship !== "Self" && /\{(?:Name|name)\}\s+(?:are|have|were|do)\b/.test(text)) invalid();
+    if (dialogue && /^\p{Quotation_Mark}|\p{Quotation_Mark}$/u.test(text.normalize("NFKC"))) invalid("quoted-message", id);
+    if (dialogue && !/\b(?:I|my|me|mine|we|our)\b/i.test(text)) invalid("speaker", id);
+    if (quiz.relationship === "Self" && /\{(?:Name|name)\}\s+(?:is|has|was|does)\b/.test(text)) invalid("agreement", id);
+    if (quiz.relationship !== "Self" && /\{(?:Name|name)\}\s+(?:are|have|were|do)\b/.test(text)) invalid("agreement", id);
   }
   if (report.branch === "low") {
     const reasons = report.breakdown;
     const labels = new Set(reasons.map(row => plain(row.label, quiz)));
     const moral = reasons.find(row => row.label === "Moral conviction");
     if (labels.size !== reasons.length || !moral || moral.percent < 5 || moral.percent > 15 ||
-      reasons.reduce((sum, row) => sum + row.percent, 0) !== 100) invalid();
+      reasons.reduce((sum, row) => sum + row.percent, 0) !== 100) invalid("breakdown");
     const trend = report.demand.at(-1)! - report.demand[0];
     if ((trend <= 0 && /\b(?:soared|rose|risen|increased|upward)\b/i.test(report.caption.text))
-      || (trend >= 0 && /\b(?:plummeted|fell|fallen|declined|downward)\b/i.test(report.caption.text))) invalid();
+      || (trend >= 0 && /\b(?:plummeted|fell|fallen|declined|downward)\b/i.test(report.caption.text))) invalid("demand", "caption");
     for (const match of report.partyLine.text.matchAll(/\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|no)\s+(?:parties|party|invitations?)\b/gi)) {
       const word = match[1].toLowerCase();
       const n = word === "no" ? 0 : /^\d+$/.test(word) ? Number(word) :
         "zero one two three four five six seven eight nine ten".split(" ").indexOf(word);
-      if (n !== report.invitations) invalid();
+      if (n !== report.invitations) invalid("invitations", "partyLine");
     }
   } else {
     for (const candidate of [report.partners.male, report.partners.female]) {
-      if (candidate && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(candidate.readTime)) invalid();
+      if (candidate && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(candidate.readTime)) invalid("read-time");
     }
   }
 }

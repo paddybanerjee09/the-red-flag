@@ -71,8 +71,8 @@ export function validateReply(value: unknown, quiz: QuizSummary, frames: FrameSu
     !matches(value, replySchema(quiz, frames.length))) invalid();
   const { report, observations } = value as Draft;
   observations.forEach((row, i) => {
-    if (row.photo !== i + 1) invalid();
-    plain(row.detail, quiz);
+    if (row.photo !== i + 1) invalid("observation-order");
+    plain(row.detail, quiz, false, "observation");
   });
   checkWriting(report, quiz);
   return { observations, report };
@@ -84,7 +84,7 @@ export function validateFinal(value: unknown, quiz: QuizSummary, frames: FrameSu
   const checked = validateReply(value, quiz, frames);
   const { lines, titles } = editable(checked.report);
   const copy = [...Array.from(lines.values(), row => row.text), ...Array.from(titles.values(), row => row.title)];
-  if (copy.some(s => /\b(?:the (?:player|screen|app|slide) (?:congratulates|says|shows|reveals)|(?:imaginary|imagined|hypothetical) (?:plot|story|affair|scandal)|as an AI)\b/i.test(s))) invalid();
+  if (copy.some(s => /\b(?:the (?:player|screen|app|slide) (?:congratulates|says|shows|reveals)|(?:imaginary|imagined|hypothetical) (?:plot|story|affair|scandal)|as an AI)\b/i.test(s))) invalid("stage-direction");
   return checked;
 }
 

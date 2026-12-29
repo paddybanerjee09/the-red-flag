@@ -101,6 +101,18 @@ Start with `dev1`. For each useful prompt revision run only the next stage throu
 
 The evaluator permits one report at a time and 100 attempts per job across revisions. It shares the rolling and financial limits above, checks headroom for the final split and waits on short rolling windows. Keep existing stage locks intact. The saved jobId links all revisions to the same spending limits. The separate approvalId also binds the eligible cases, exact reviewed selections and partition. After an interruption, check the ledger, stop any active process for that stage and recheck coverage. Use the same arguments with `--resume` in place of `--live`. Reuse only the identical stage, prompts and manifest. An ordinal already started without a verified result remains uncertain and is never submitted again. A completed holdout cannot reopen.
 
+#### Development work after a closed holdout
+
+With fresh authorization to investigate failures, retain the original grant ceiling, job, approval ID, reviewed selections, ledger and stage history. Verify remaining grant coverage and expiry before dispatch. Use `followup1`, `followup2` and `followup3` in sequence for independently revised requests. Each stage requires a new contract or instructions. These stages are development-only. They cannot regenerate a holdout result or provide a new independent accuracy estimate. A previous holdout score applies only to the version tested at the time.
+
+To limit the first pass, use the original dry run variables and marker map. This example selects the first four cases in the original content-sorted development partition. Omit the marker option if there was no map. Reuse the same probe size with `--resume`. Later stages take the full development partition without the probe option.
+
+```powershell
+npm run evaluate:luna -- "$caseRoot" --points "$markerFile" --live "$planId" followup1 --probe 4
+```
+
+A verified call can carry its stage, branch when available and a fixed validation category with an application-defined field. These codes stay in the private checkpoint. Never log draft text, refusal messages, API responses or arbitrary field names.
+
 Under the private state parent, the evaluation folder contains stage summaries, private per-ordinal score and usage checkpoints, locks and individual HTML players with embedded images. Check writing and visible evidence without labels. Compare class matches, evaluated denominators, confusion counts, score ranges, medians and balanced accuracy separately for development and holdout. Record invalid and refused results alongside dry-run skips. Timing, usage and local cost estimates do not establish a provider invoice. Folder agreement measures requested story direction only. Clear the operator environment when done.
 
 ### Offline Luna rehearsal

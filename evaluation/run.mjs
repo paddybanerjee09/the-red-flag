@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { readFile, mkdir, readdir } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { privateLimits } from "../lib/photo/budget.ts";
 import { personalJobMs } from "../lib/photo/edition.ts";
@@ -10,7 +10,7 @@ import { editorInstructions, lunaReportInstructions } from "../lib/photo/luna-pr
 import { outsideGit, writeReview } from "../tests/luna-output.ts";
 import { playerPage, preparePlayer } from "../tests/luna-player-build.mjs";
 import { prepare } from "./plan.mjs";
-import { journal, record, splitDigest } from "./checkpoints.mjs";
+import { journal, record, selectRound, splitDigest, validStage } from "./checkpoints.mjs";
 import { metrics, sha } from "./inventory.mjs";
 
 const args = process.argv.slice(2);
@@ -20,20 +20,23 @@ const points = usePoints ? (args.shift(), args.shift()) : undefined;
 const resume = args[0] === "--resume";
 const live = resume || args[0] === "--live";
 const [, approved, stage] = args;
+const probe = stage === "followup1" && args.length === 5 && args[3] === "--probe" && /^[1-9]\d*$/.test(args[4])
+  ? Number(args[4]) : undefined;
 const operator = process.platform === "win32" ? "C:/RedFlagReviews" : process.env.PERSONAL_STATE_PARENT;
 const key = () => projectKey(process.env.REDFLAG_PROJECT_ENV || ".env.local", process.env.OPENAI_API_KEY ?? process.env.openai_api_key);
 
 async function main() {
   if (!root || (usePoints && (!points || points.startsWith("--"))) ||
       !(args.length === 0 || args.length === 1 && args[0] === "--dry-run" ||
-      live && args.length === 3 && /^[0-9a-f]{64}$/.test(approved) && /^(dev[1-5]|holdout)$/.test(stage))) {
+      live && (args.length === 3 || probe !== undefined) && /^[0-9a-f]{64}$/.test(approved) && validStage(stage))) {
     throw Error("usage");
   }
   const { summary, development, final } = await prepare(root, points);
   const { jobId } = summary;
   const split = splitDigest(development, final);
   const approvalId = sha(jobId + split);
-  const maximum = Math.min(privateLimits.job, development.length * 5 + final.length);
+  const maximum = Math.min(privateLimits.job, stage?.startsWith("followup") ?
+    (probe ?? development.length) : development.length * 5 + final.length);
   console.log(JSON.stringify({ ...summary, approvalId, maximum, maximumUSD: maximum * privateLimits.holdMicros / 1e6 }));
   if (!live) {
     console.log("Dry run only. No provider requests, scores or reservations.");
@@ -46,28 +49,18 @@ async function main() {
   const parent = await outsideGit(operator);
   const state = personalState(parent);
   try {
-    const holdout = stage === "holdout";
-    const group = holdout ? final : development;
-    if (!group.length) throw Error("empty");
     const dir = join(parent, "evaluation-" + jobId);
     await mkdir(dir, { recursive: true, mode: 0o700 });
     if (await outsideGit(dir) !== dir) throw Error("manifest");
-    const names = await readdir(dir);
     // The model contract is part of the frozen instructions, including
     // reasoning effort, output ceiling and both strict schemas.
-    const contract = await Promise.all(["report","reply","editor","compact","references"].map(async name =>
-      sha((await readFile(new URL("../lib/photo/" + name + ".ts", import.meta.url), "utf8")).replaceAll("\r\n","\n"))));
+    const sources = ["report","reply","editor","compact","references","wire","luna-prompt"]
+      .map(name => "../lib/photo/" + name + ".ts").concat("../app/roles.ts");
+    const contract = await Promise.all(sources.map(async path =>
+      sha((await readFile(new URL(path, import.meta.url), "utf8")).replaceAll("\r\n","\n"))));
     const prompt = sha(JSON.stringify([contract, privateLimits.outputLimit, editorInstructions,
       ...["Male","Female","Both","Other"].map(lunaReportInstructions)]));
-    const previous = names.filter(n => /^dev[1-5]\.json$/.test(n)).sort();
-    const last = previous.length ? JSON.parse(await readFile(join(dir,previous.at(-1)), "utf8")) : null;
-    if ((last && last.split !== split) || names.includes("holdout.json") ||
-        (names.includes("holdout.lock") && !holdout) || names.includes(stage + ".lock") !== resume ||
-        names.filter(n => /^dev[1-5]\.lock$/.test(n)).length !== previous.length + Number(resume && !holdout) ||
-        (holdout ? !last || last.prompt !== prompt : stage !== "dev" + (previous.length + 1) || last?.prompt === prompt)) {
-      throw Error("round");
-    }
-    const reserved = group.length + (holdout ? 0 : final.length);
+    const { group, reserved } = await selectRound(dir, { stage, resume, prompt, split, development, final, probe });
     const stop = new AbortController();
     process.once("SIGINT", () => stop.abort());
     async function room(needed) {
@@ -138,7 +131,7 @@ async function main() {
 
 main().catch(error => {
   const messages = {
-    usage: "Use a local folder, optional --points <file>, then --dry-run or --live <approval ID> <dev1..dev5|holdout>.",
+    usage: "Use a local folder, optional --points <file>, then --dry-run or --live/--resume <approval ID> <dev1..dev5|holdout|followup1..3>. Only followup1 accepts --probe <count>.",
     manifest: "Selection differs from the authorized plan or the destination is invalid.",
     funding: "A project key and verified exclusive grant for this exact plan are required.",
     capacity: "Insufficient rolling capacity, allocation or headroom for the protected holdout. No automatic retry.",

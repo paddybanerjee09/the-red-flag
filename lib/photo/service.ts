@@ -6,7 +6,7 @@ import { readBounded } from "./bounded.ts";
 import { hasFields, isExpression, isRegion, isSubjectAge, type FrameSummary, type PhotoSelection, type Region } from "./context.ts";
 import { normalizedLimit, personalPngLimit, personalProviderMs } from "./edition.ts";
 import { normalizeBatchPhoto } from "./normalize.ts";
-import { generateReport, validatePrivateBody, type MockTransport } from "./report.ts";
+import { generateReport, validatePrivateBody, type Inspection, type MockTransport } from "./report.ts";
 import { ReportFailure } from "./report-failure.ts";
 
 const noStore = { "Cache-Control": "private, no-store" };
@@ -136,6 +136,7 @@ export type MockService = {
 export type PersonalService = Omit<MockService, "verify" | "detectFaces" | "detectBatch" | "screen" | "escalate"> & {
   personal: () => "ready" | "unavailable" | "key";
   verify: LocalVerification;
+  inspectReport?: (event: Inspection) => void;
   providerFailure: (error: unknown) => {
     kind: "credentials" | "access" | "quota" | "count" | "count-network" | "count-service" | "too-large" | "request" | "over-limit" | "uncertain";
     beforeGeneration: boolean;
@@ -265,7 +266,7 @@ async function processBatch(raw: Buffer, service: Service, signal: AbortSignal, 
       return { x: region.x + region.width / 2, y: region.y + region.height / 2 };
     });
     const result = await generateReport(transport, quiz, frames, images, signal, points,
-      personal ? personalProviderMs : undefined, personal ? "compact" : "rehearsal");
+      personal ? personalProviderMs : undefined, personal ? "compact" : "rehearsal", personal ? service.inspectReport : undefined);
     return Response.json(result, { headers: noStore });
   } finally {
     for (const image of images) image.fill(0);

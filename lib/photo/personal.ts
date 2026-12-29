@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 
 import { personalJobMs } from "./edition.ts";
+import type { Inspection } from "./report.ts";
 import { AdmissionError, MockAdmission } from "./admission.ts";
 import { inputLimit, type Stage } from "./budget.ts";
 import { readManifest } from "./batch.ts";
@@ -77,7 +78,7 @@ export function projectGrant(key: string, jobId?: string): number | undefined {
   }
 }
 
-type Usage = {
+type Usage = Inspection & {
   stage: Stage; input: number; output: number; reasoning: number; micros: number; edits?: number;
 };
 
@@ -166,7 +167,15 @@ export async function evaluatePrivateBatch(options: Omit<Options, "origin"> & {
     const approved = readManifest(text);
     if (!/^[a-f0-9]{64}$/.test(jobId) || !approved || approved.photos.length !== originals.length
       || approved.photos.some((photo, i) => originals[i].length !== photo.size)) throw new AdmissionError("rejected");
-    const { configuration: service, grantLimit } = configuration({ ...options, origin: "http://127.0.0.1:4173" }, jobId, onUsage);
+    let pending: Usage | undefined;
+    const { configuration: service, grantLimit } = configuration({ ...options, origin: "http://127.0.0.1:4173" }, jobId,
+      onUsage && (entry => { pending = entry; }));
+    if (onUsage) service.inspectReport = event => {
+      if (pending?.stage === event.stage) {
+        onUsage({ ...pending, ...event });
+        pending = undefined;
+      }
+    };
     if (!service.verify.confirmProject() || !grantLimit()) throw new AdmissionError("unavailable");
     const prefix = Buffer.alloc(4);
     prefix.writeUInt32BE(text.length);
