@@ -9,6 +9,49 @@ const reviewMimes = ["image/jpeg", "image/png", "image/webp"];
 const pickerMimes = [...reviewMimes, ...extraStillMimes];
 export const stillAccept = [...pickerMimes, ...pickerMimes.map(type => "." + type.slice(6)), ".jpg", ".jfif"].join(",");
 
+// Samsung captures can have an indexed metadata block after the JPEG EOI.
+// Only the picker may discard it. Walk the table backwards from its footer
+// and require a gap-free partition of known metadata records. Never accept a
+// video, an unknown attachment, or a bare EOI found somewhere in the file.
+function captureTrailer(view: DataView) {
+  const end = view.byteLength;
+  if (end < 34 || tag(view, end - 4) !== "SEFT") return 0;
+  const u32 = (at: number) => view.getUint32(at, true);
+  const size = u32(end - 8);
+  const header = end - 8 - size;
+  if (header < 2 || size < 24 || tag(view, header) !== "SEFH" || u32(header + 4) !== 107) return 0;
+  const count = u32(header + 8);
+  if (count < 1 || count > 2 || size !== 12 + count * 12) return 0;
+  const keys = new Map([[0x0c51_0000, "Samsung_Capture_Info"], [0x0da1_0000, "Captured_App_Info"]]);
+  let next = header;
+  for (let i = count - 1; i >= 0; i--) {
+    const entry = header + 12 + i * 12;
+    const kind = u32(entry);
+    const name = keys.get(kind);
+    const start = header - u32(entry + 4);
+    const length = u32(entry + 8);
+    if (!name || start < 2 || start + length !== next || length <= 8 + name.length ||
+      u32(start) !== kind || u32(start + 4) !== name.length) return 0;
+    for (let j = 0; j < name.length; j++) {
+      if (view.getUint8(start + 8 + j) !== name.charCodeAt(j)) return 0;
+    }
+    keys.delete(kind);
+    next = start;
+  }
+  return view.getUint16(next - 2) === 0xffd9 ? end - next : 0;
+}
+
+async function captureJpeg(file: File) {
+  if (!file.size || file.size > pickerLimitMiB * 1024 * 1024) return null;
+  const tail = new Uint8Array(await file.slice(-65_536).arrayBuffer());
+  try {
+    const length = captureTrailer(new DataView(tail.buffer));
+    return length ? new File([file.slice(0, file.size - length)], "photo.jpg", { type: "image/jpeg" }) : file;
+  } finally {
+    tail.fill(0);
+  }
+}
+
 export async function pickerPhoto(source: File) {
   let file = source;
   if (!source.type) {
@@ -16,6 +59,11 @@ export async function pickerPhoto(source: File) {
     const type = extension === "jpg" || extension === "jfif" ? "image/jpeg" : "image/" + extension;
     if (!pickerMimes.includes(type)) return null;
     file = new File([source], source.name, { type, lastModified: source.lastModified });
+  }
+  if (file.type === "image/jpeg") {
+    const jpeg = await captureJpeg(file).catch(() => null);
+    if (!jpeg) return null;
+    file = jpeg;
   }
   // The MIME type selects a parser. All containers still need to match it.
   return await isStillPhoto(file, true) ? file : null;
