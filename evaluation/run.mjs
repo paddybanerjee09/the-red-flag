@@ -55,7 +55,7 @@ async function main() {
     const names = await readdir(dir);
     // The model contract is part of the frozen instructions, including
     // reasoning effort, output ceiling and both strict schemas.
-    const contract = await Promise.all(["report","reply","editor","compact"].map(async name =>
+    const contract = await Promise.all(["report","reply","editor","compact","references"].map(async name =>
       sha((await readFile(new URL("../lib/photo/" + name + ".ts", import.meta.url), "utf8")).replaceAll("\r\n","\n"))));
     const prompt = sha(JSON.stringify([contract, privateLimits.outputLimit, editorInstructions,
       ...["Male","Female","Both","Other"].map(lunaReportInstructions)]));

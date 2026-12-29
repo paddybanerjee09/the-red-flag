@@ -36,6 +36,8 @@ Early development reviews showed repetitive introductory narration and explanati
 
 Check observations, labels, dialogue and titles for contact numbers, coordinates, address formats and distinctive name components, including unselected candidates. Reject pre-quoted dialogue. These are format safeguards with language and ambiguity limitations. They cannot establish visual truth or recognize all private details.
 
+The same excuse, reaction and alibi may anchor the two mutually exclusive candidate alternatives. Validate both candidates, preserve their distinct clues and payoffs and reject any duplicate line in the visible story. Include these checks in the evaluator's frozen contract. Keep the brief concise to leave room for both passes. The reasoning setting and output ceilings remain fixed.
+
 ## Affected files
 
 [Contract](../../lib/photo/reply.ts), [editor](../../lib/photo/editor.ts), [prompts](../../lib/photo/luna-prompt.ts), [references](../../lib/photo/references.ts), [presenter](../../app/story.ts), [playback](../features/wrapped/HANDOFF.md), [evaluation](../../evaluation/run.mjs) and [checks](../runs/ACCEPTANCE.md).

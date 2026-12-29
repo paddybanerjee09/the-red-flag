@@ -68,14 +68,19 @@ export function plain(text: string, quiz: QuizSummary, allowTokens = false) {
 
 export function checkWriting(report: StoryPicks, quiz: QuizSummary) {
   const { lines, titles } = editable(report);
-  const seen = new Set<string>();
+  const seen = new Map<string, string>();
   for (const { title } of titles.values()) plain(title, quiz, true);
   for (const [id, { text, photos }] of lines) {
     const dialogue = id.endsWith("_excuse");
     const key = plain(text, quiz, !dialogue);
-    if (seen.has(key) || new Set(photos).size !== photos.length ||
+    // Only one candidate reaches playback. The exact same message, reaction
+    // and alibi may support both alternatives. Never repeat a visible line.
+    const prior = seen.get(key);
+    const sharedSetup = /^female_(?:excuse|reaction|alibi)$/.test(id)
+      && prior === id.replace(/^female_/, "male_");
+    if ((prior && !sharedSetup) || new Set(photos).size !== photos.length ||
       !/[.!?…]["”’']?$/u.test(text) || /\b(?:and|or|but|a|the|with|because|to|at|of|for)[.!?…]$/i.test(text)) invalid();
-    seen.add(key);
+    seen.set(key, id);
     // Both the message and the credibility card add their own quotation marks.
     if (dialogue && (/^\p{Quotation_Mark}|\p{Quotation_Mark}$/u.test(text.normalize("NFKC"))
       || !/\b(?:I|my|me|mine|we|our)\b/i.test(text))) invalid();

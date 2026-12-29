@@ -42,6 +42,20 @@ test("all candidate writing is checked even for an unselected pool", () => {
   assert.throws(() => validateReply(draft,quiz,[frame]));
 });
 
+test("alternative partners can share a setup without repeating a visible payoff", () => {
+  const draft = validateReply(fixture(), quiz, [frame]);
+  const high = draft.report;
+  assert.ok(high.branch === "high" && high.partners.male && high.partners.female);
+  const { male, female } = high.partners;
+  for (const key of ["excuse","reaction","alibi"] as const) female[key] = structuredClone(male[key]);
+  assert.doesNotThrow(() => reviewedReply(draft, { edits: [] }, quiz, [frame]));
+  assert.throws(() => reviewedReply(draft, {
+    edits: [{field:"female_reaction", text: female.alibi.text}],
+  }, quiz, [frame]));
+  female.clue.text = male.clue.text;
+  assert.throws(() => validateReply(draft, quiz, [frame]));
+});
+
 test("contact and location details are withheld across both branches and observations", () => {
   for (const text of [
     "I went to 123 Main St.", "I returned it to 42B South Oak Avenue.", "I took ２１ Baker Rd.",
