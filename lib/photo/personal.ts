@@ -80,6 +80,7 @@ export function projectGrant(key: string, jobId?: string): number | undefined {
 
 type Usage = Inspection & {
   stage: Stage; input: number; output: number; reasoning: number; micros: number; edits?: number;
+  incomplete?: { reason: "token-limit" | "filtered" | "other"; textBytes: number; whitespaceBytes: number };
 };
 
 function configuration({ origin, state, key, send }: Options, jobId?: string, onUsage?: (usage: Usage) => void) {
@@ -130,8 +131,27 @@ function configuration({ origin, state, key, send }: Options, jobId?: string, on
         if (typeof micros === "number") {
           const { usage, output } = response as {
             usage: { input_tokens: number; output_tokens: number; output_tokens_details?: { reasoning_tokens?: number } };
-            output: { type: string; phase?: string; content: { text: string }[] }[];
+            output: { type: string; phase?: string; content: { type: string; text: string }[] }[];
           };
+          // Incomplete replies are always withheld. Measure only the visible
+          // message segments, never model reasoning or arbitrary metadata.
+          let incomplete: Usage["incomplete"];
+          const status = response as { status?: string; incomplete_details?: { reason?: string } };
+          if (status.status === "incomplete") {
+            const cause = status.incomplete_details?.reason;
+            const reason = cause === "max_output_tokens" ? "token-limit" :
+              cause === "content_filter" ? "filtered" : "other";
+            incomplete = { reason, textBytes: 0, whitespaceBytes: 0 };
+            for (const item of Array.isArray(output) ? output : []) {
+              if (item?.type !== "message" || !Array.isArray(item.content)) continue;
+              for (const part of item.content) {
+                if (part?.type !== "output_text" || typeof part.text !== "string") continue;
+                const size = Buffer.byteLength(part.text);
+                incomplete.textBytes += size;
+                incomplete.whitespaceBytes += size - Buffer.byteLength(part.text.replace(/\s/g, ""));
+              }
+            }
+          }
           let edits: number | undefined;
           if (stage === "editor") try {
             const message = output.find(item => item.type === "message" && item.phase !== "commentary");
@@ -139,7 +159,8 @@ function configuration({ origin, state, key, send }: Options, jobId?: string, on
             if (Array.isArray(patch.edits)) edits = patch.edits.length;
           } catch { /* Invalid or refused content is handled by the report parser. */ }
           onUsage({ stage, input: usage.input_tokens, output: usage.output_tokens,
-            reasoning: usage.output_tokens_details?.reasoning_tokens ?? 0, micros, edits });
+            reasoning: usage.output_tokens_details?.reasoning_tokens ?? 0, micros, edits,
+            ...(incomplete ? { incomplete } : {}) });
         }
       }
       return response;

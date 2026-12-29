@@ -50,7 +50,7 @@ test("alternative partners can share a setup without repeating a visible payoff"
   for (const key of ["excuse","reaction","alibi"] as const) female[key] = structuredClone(male[key]);
   assert.doesNotThrow(() => reviewedReply(draft, { edits: [] }, quiz, [frame]));
   assert.throws(() => reviewedReply(draft, {
-    edits: [{field:"female_reaction", text: female.alibi.text}],
+    edits: [{field:"reaction", text: female.alibi.text}],
   }, quiz, [frame]));
   female.clue.text = male.clue.text;
   assert.throws(() => validateReply(draft, quiz, [frame]));
@@ -83,7 +83,7 @@ test("hiding the name cannot leave distinctive literal parts in the draft or edi
   const draft = validateReply(fixture(77, 1, "Both", "Partner"), profile, [frame]);
   assert.ok(draft.report.branch === "high" && draft.report.partners.male);
   for (const text of ["I sent Robin my whole schedule.", "I took GRAY’s shift.", "I saw Ｒｏｂｉｎ on my way out."]) {
-    assert.throws(() => reviewedReply(draft, { edits: [{ field: "male_excuse", text }] }, profile, [frame]));
+    assert.throws(() => reviewedReply(draft, { edits: [{ field: "excuse", text }] }, profile, [frame]));
     const previous = draft.report.partners.male.excuse.text;
     draft.report.partners.male.excuse.text = text;
     assert.throws(() => validateReply(draft, profile, [frame]), text);

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { writerDraft } from "../lib/photo/wire.ts";
+import { validateReply } from "../lib/photo/reply.ts";
 import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import sharp from "sharp";
@@ -159,7 +161,8 @@ test("the writer pairs five ordered PNGs with the exact quiz and the editor rece
   assert.equal(review.input[0].content.length, 1);
   const editor = review.input[0].content[0];
   assert.ok(editor.type === "input_text");
-  assert.deepEqual(JSON.parse(editor.text), { questionnaire: answers, photoCount: 5, draft: { observations, report: picks } });
+  assert.deepEqual(JSON.parse(editor.text), { questionnaire: answers, photoCount: 5,
+    draft: writerDraft(validateReply({ observations, report: picks }, answers, Array(5))) });
   assert.equal(body.model, "gpt-6-luna");
   assert.equal(body.store, false);
   assert.deepEqual(body.tools, []);

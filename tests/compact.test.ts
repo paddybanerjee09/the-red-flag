@@ -5,6 +5,7 @@ import { compactSchema, expandCompact } from "../lib/photo/compact.ts";
 import { replySchema, storyFromReply } from "../lib/photo/reply.ts";
 import { editorRequest, validatePrivateBody, writerRequest } from "../lib/photo/report.ts";
 import { compactFixture } from "./compact-fixture.ts";
+import { writerDraft } from "../lib/photo/wire.ts";
 import { frame, landscape, quiz } from "./luna-fixtures.ts";
 
 for (const attraction of ["Male","Female","Both","Other"]) {
@@ -12,7 +13,7 @@ for (const attraction of ["Male","Female","Both","Other"]) {
     const profile = { ...quiz, attraction };
     const frames = [frame, landscape];
     const draft = compactFixture(2, attraction);
-    const checked = expandCompact(draft, profile, frames);
+    const checked = expandCompact(writerDraft(draft), profile, frames);
     assert.deepEqual(compactSchema(profile, 2), replySchema(profile, 2));
     assert.deepEqual(checked, draft);
     const story = storyFromReply(draft, profile, frames);

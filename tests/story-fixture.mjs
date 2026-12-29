@@ -28,9 +28,8 @@ export function fixture(score = 78, count = 1, attraction = "Both", relationship
     partner: role("The Night Librarian", "He waived the fine. The balance is due over breakfast."),
   };
   const female = {
-    excuse: line("I’m staying late to finish this chapter."),
-    readTime: "21:22", reaction: line("The chapter got a second reader."),
-    alibi: line("The book club meets on Thursdays."),
+    excuse: structuredClone(male.excuse), readTime: male.readTime,
+    reaction: structuredClone(male.reaction), alibi: structuredClone(male.alibi),
     clue: line("Somebody has a copy of the same book."),
     secondClue: line("She picked the chapter.", [count]),
     partner: role("The Book Club Chair", "She scheduled a private reading. Bring the same excuse."),

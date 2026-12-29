@@ -12,15 +12,16 @@ export const arrayOf = <T>(items: T, minItems: number, maxItems: number) =>
   ({ type: "array", minItems, maxItems, items });
 const integer = (maximum = 100, minimum = 0) => ({ type: "integer", minimum, maximum });
 
-export function replySchema(quiz: QuizSummary, count: number) {
+export function replySchema(quiz: QuizSummary, count: number, shape: "writer" | "playback" = "writer") {
   const photo = integer(count, 1);
   const line = obj({ text: str(160), photos: arrayOf(photo, 1, Math.min(count, 2)) });
   const role = obj({ title: str(40), line });
   const common = { version: integer(reportVersion, reportVersion), scoreLine: line, type: role };
-  const candidate = obj({
+  const setup = {
     excuse: line, readTime: { ...str(5), pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$" },
-    reaction: line, alibi: line, clue: line, secondClue: line, partner: role,
-  });
+    reaction: line, alibi: line,
+  };
+  const candidate = obj({ ...(shape === "playback" ? setup : {}), clue: line, secondClue: line, partner: role });
   const choices = pools(quiz.attraction);
   const partners = obj({
     ...Object.fromEntries(choices.map(pool => [pool, candidate])),
@@ -28,6 +29,7 @@ export function replySchema(quiz: QuizSummary, count: number) {
   });
   const high = obj({
     score: integer(100, 50), branch: { type: "string", enum: ["high"] }, ...common,
+    ...(shape === "writer" ? { setup: obj(setup) } : {}),
     giveaway: line, caught: integer(), caughtLine: line, credibility: integer(), credibilityLine: line, partners,
   });
   const low = obj({
@@ -68,7 +70,7 @@ export function matches(value: unknown, rule: Rule): boolean {
 export type Draft = { observations: Observation[]; report: StoryPicks };
 export function validateReply(value: unknown, quiz: QuizSummary, frames: FrameSummary[]): Draft {
   if (!isQuizSummary(quiz) || !frames.length || frames.length > 5 ||
-    !matches(value, replySchema(quiz, frames.length))) invalid();
+    !matches(value, replySchema(quiz, frames.length, "playback"))) invalid();
   const { report, observations } = value as Draft;
   observations.forEach((row, i) => {
     if (row.photo !== i + 1) invalid("observation-order");

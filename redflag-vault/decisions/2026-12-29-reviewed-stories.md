@@ -36,7 +36,9 @@ Early development reviews showed repetitive introductory narration and explanati
 
 Check observations, labels, dialogue and titles for contact numbers, coordinates, address formats and distinctive name components, including unselected candidates. Reject pre-quoted dialogue. These are format safeguards with language and ambiguity limitations. They cannot establish visual truth or recognize all private details.
 
-The same excuse, reaction and alibi may anchor the two mutually exclusive candidate alternatives. Validate both candidates, preserve their distinct clues and payoffs and reject any duplicate line in the visible story. Include these checks in the evaluator's frozen contract. Keep the brief concise to leave room for both passes. The reasoning setting and output ceilings remain fixed.
+The high path uses a single message thread. The writer supplies that setup once alongside the alternatives. The editor can revise a shared line once. [Conversion](../../lib/photo/wire.ts) checks the exact wire format, copies the setup into each candidate for version 3 validation and refuses to collapse different setups. This removes three redundant cited lines and a second time from a two-pool request. Each pool keeps its own two clues, role, punchline and sources. The alibi adds a detail to the excuse already displayed. Retain the check for duplicate visible lines.
+
+Allow a complete sentence to end with a preposition. Still reject cut-off conjunctions, missing sentence endings, unsafe text and broken references. A withheld result has a stage and a bounded reason code when available. Accept field identifiers only from the contract. Count visible message bytes and whitespace on incomplete replies without keeping their content. Keep both passes, reasoning effort, output ceilings and no automatic retries.
 
 ## Affected files
 

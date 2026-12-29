@@ -7,8 +7,8 @@ import { compactEffort, compactSchema } from "./compact.ts";
 import { editorSchema, reviewedReply } from "./editor.ts";
 import { ReportFailure } from "./report-failure.ts";
 import { WritingError, type Issue } from "./references.ts";
-import { decodeWriter } from "./wire.ts";
-import { validateReply, type Draft } from "./reply.ts";
+import { decodeWriter, writerDraft } from "./wire.ts";
+import type { Draft } from "./reply.ts";
 
 export const generationTimeoutMs = 60_000;
 type Content = { type: "input_text"; text: string } | { type: "input_image"; image_url: string; detail: "auto" };
@@ -44,7 +44,7 @@ export function writerRequest(quiz: QuizSummary, frames: FrameSummary[], images:
 
 export function editorRequest(questionnaire: QuizSummary, draft: Draft) {
   const photoCount = draft.observations.length;
-  return envelope(questionnaire, photoCount, [context({ questionnaire, photoCount, draft })], draft);
+  return envelope(questionnaire, photoCount, [context({ questionnaire, photoCount, draft: writerDraft(draft) })], draft);
 }
 
 export type MockTransport = (body: ReturnType<typeof envelope>, signal: AbortSignal) => Promise<unknown>;
@@ -60,7 +60,7 @@ export function validatePrivateBody(body: Parameters<MockTransport>[0]): boolean
     const { questionnaire: quiz, photoCount: count } = input;
     if (!isQuizSummary(quiz) || !Number.isInteger(count) || count < 1 || count > 5) return false;
     if (body.text.format.name === "wrapped_review") {
-      const draft = validateReply(input.draft, quiz, Array(count));
+      const draft = decodeWriter(input.draft, quiz, Array(count));
       return isDeepStrictEqual(body, editorRequest(quiz, draft));
     }
     if (!hasFields(input, ["questionnaire", "photoCount"]) || content.length !== count * 2 + 1 ||

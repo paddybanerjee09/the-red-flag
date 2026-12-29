@@ -16,6 +16,7 @@ import { landscape, quiz, region } from "./luna-fixtures.ts";
 import { adults, batch, complete, eligibility, preflight, wrapped } from "./mock-photo.ts";
 import { compactFixture } from "./compact-fixture.ts";
 import { compactSchema, expandCompact } from "../lib/photo/compact.ts";
+import { writerDraft } from "../lib/photo/wire.ts";
 
 const origin = "http://127.0.0.1:4173";
 const endpoint = origin + "/api/photo";
@@ -272,7 +273,7 @@ test("incompatible framing stops before counting and can be corrected locally", 
   assert.deepEqual(calls, []);
   const result = await upload(await batch([landscape]));
   assert.equal(result.status, 200);
-  assert.deepEqual(await result.json(), expandCompact(compactFixture(), quiz, [landscape]));
+  assert.deepEqual(await result.json(), expandCompact(writerDraft(compactFixture()), quiz, [landscape]));
   assert.deepEqual(calls, reportCalls);
   assert.deepEqual(await status().json(), { vision: false, personal: "ready" });
   assert.equal((await upload(await batch([landscape]))).status, 200);
@@ -432,13 +433,47 @@ test("the frozen command and the launcher share the exact reviewed pipeline and 
   assert.equal(result.status, 200);
   assert.deepEqual(calls, reportCalls);
   assert.deepEqual(usage, ["writer", "editor"].map(stage =>
-    ({ stage, input: 12345, output: 890, reasoning: 0, micros: 3533, edits: stage === "editor" ? 0 : undefined })));
+    ({ stage, branch: "high", input: 12345, output: 890, reasoning: 0, micros: 3533, edits: stage === "editor" ? 0 : undefined })));
   const second = await upload(body);
   assert.deepEqual(await result.json(), await second.json());
   assert.deepEqual(calls, [...reportCalls, ...reportCalls]);
   assert.equal(state.remaining(Date.now(), jobId, jobId).jobAttempts, 99);
   assert.equal(state.remaining(Date.now()).attempts, 98);
   assert.equal(state.inspect().cycleMicros, 4 * 3533);
+});
+
+test("incomplete generation metrics count only message text and never include untrusted metadata", async t => {
+  const body = await batch([landscape]);
+  const { manifest } = await preflight(body);
+  const originals = [Buffer.from(await body.slice(4 + Buffer.byteLength(manifest)).arrayBuffer())];
+  for (const [reason, label] of [["max_output_tokens", "token-limit"], ["content_filter", "filtered"], ["private cause", "other"]]) {
+    const { options, calls } = fixture();
+    t.after(() => options.state.close());
+    const send = async (...args: Parameters<typeof options.send>) => {
+      const response = await options.send(...args);
+      if (calls.length === 1) return response;
+      return Response.json({ ...await response.json(),
+        status: "incomplete", incomplete_details: { reason },
+        output: [
+          { type: "reasoning", content: [{ type: "output_text", text: "private details" }] },
+          { type: "message", content: [
+            { type: "output_text", text: "á b" },
+            { type: "refusal", text: "unreleased" },
+            { type: "output_text", text: "\n \t" },
+          ] },
+        ],
+      });
+    };
+    const events: unknown[] = [];
+    const result = await evaluatePrivateBatch({ ...options, send, jobId, manifest, originals,
+      signal: new AbortController().signal, onUsage: entry => events.push(entry) });
+    assert.equal(result.ok, false);
+    assert.deepEqual(calls, reportCalls.slice(0, 2));
+    assert.deepEqual(events, [{ stage: "writer", input: 12345, output: 890, reasoning: 0, micros: 3533,
+      branch: undefined, field: undefined, edits: undefined, issue: "report-incomplete",
+      incomplete: { reason: label, textBytes: 7, whitespaceBytes: 4 } }]);
+    assert.equal(options.state.inspect().cycleMicros, 3533);
+  }
 });
 
 test("five full 12 MiB synthetic stills pass normalization together before a single reservation", async t => {
