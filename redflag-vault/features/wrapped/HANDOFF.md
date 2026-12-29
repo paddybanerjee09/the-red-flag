@@ -26,7 +26,9 @@ tags: [feature, wrapped, handoff]
 
 ## Consequences
 
-Run `npm run test:browser` against a loopback production build. For isolated playback use `node tests/wrapped.browser.mjs --player`. Set `VIEWPORT=390x844` for both normal-speed paths or `MOTION=reduce` for the reduced-motion matrix. Set `SHOTS_DIR` outside the checkout to inspect synthetic frames and PNG previews. The harness submits local illustrations using a worker double, intercepts the API, validates the manifest, opens actual previews and compares bytes with the download and native share payload. It does not measure provider quality. See [performance](PERFORMANCE.md) and the [acceptance log](../../runs/ACCEPTANCE.md).
+Run `npm run test:browser` against a loopback production build. For isolated playback use `node tests/wrapped.browser.mjs --player`. Set `VIEWPORT=390x844` for both normal-speed paths or `MOTION=reduce` for the reduced-motion matrix. Set `SHOTS_DIR` outside the checkout to inspect synthetic frames and PNG previews.
+
+The harness submits local illustrations using a worker double, intercepts the API and validates the manifest. It sends horizontal touch gestures through Chrome while preserving native vertical scrolling and pinch zoom. It checks the text painted on each export against its accessible preview, measures clipping and footer overlap, samples the selected illustration and compares the preview bytes with the download and native share payload. It does not measure provider quality. See [performance](PERFORMANCE.md) and the [acceptance log](../../runs/ACCEPTANCE.md).
 
 ## Affected files
 

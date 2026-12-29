@@ -85,6 +85,8 @@ body:has(.wrapped)::after { content: none; }
   padding-block: clamp(14px, 3cqh, 36px);
   overflow-x: hidden;
   overflow-y: auto;
+  /* Horizontal swipes belong to the player. Keep native scrolling and zoom. */
+  touch-action: pan-y pinch-zoom;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   isolation: isolate;

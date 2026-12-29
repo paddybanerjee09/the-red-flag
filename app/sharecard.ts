@@ -26,6 +26,15 @@ const scale = {
   square: { title: 96, big: 128, value: 34, label: 22, gap: 30, quote: false },
 };
 
+// Describe only what is painted. Portrait and Square summaries show the six
+// results without commentary. The Story summary also prints the score line.
+export function previewCaption(rows: Result[], result: ShareTarget, format: Format) {
+  return rows.map(row => {
+    const includeLine = result !== "summary" || (row.id === "score" && scale[format].quote);
+    return [row.label, row.value, ...(includeLine ? [row.line] : [])].join(" · ");
+  }).join(" · ") || "We have a lot to unpack.";
+}
+
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
   let line = "";

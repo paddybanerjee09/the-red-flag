@@ -95,6 +95,80 @@ async function inspect(page, expected) {
   assert.equal(await player(page).getAttribute("data-paused"), "false");
 }
 
+// Observe the export canvas itself. A preview and a download can have the
+// same digest while both omit a punchline or overprint the footer.
+function observeExports() {
+  const context = CanvasRenderingContext2D.prototype;
+  const { fillText, drawImage } = context;
+  let current;
+  const trace = canvas => {
+    if (current !== canvas) {
+      current = canvas;
+      window.png = { text: [], clipped: [], photos: [], footer: canvas.height };
+    }
+    return window.png;
+  };
+  context.fillText = function (text, x, y, ...rest) {
+    if (this.canvas.width === 1080) {
+      const png = trace(this.canvas);
+      const metrics = this.measureText(text);
+      const width = Math.min(metrics.width, rest[0] ?? Infinity);
+      const left = x - (this.textAlign === "center" ? width / 2 : this.textAlign === "right" ? width : 0);
+      const top = y - metrics.actualBoundingBoxAscent;
+      const bottom = y + metrics.actualBoundingBoxDescent;
+      if (left < 0 || left + width > this.canvas.width || top < 0 || bottom > this.canvas.height ||
+          (this.textAlign !== "right" && bottom > png.footer)) png.clipped.push(text);
+      // The footer is drawn before the heading, which can have the same words.
+      if (text === "CHEATER WRAPPED" && png.footer === this.canvas.height) png.footer = top;
+      png.text.push(text);
+    }
+    return fillText.call(this, text, x, y, ...rest);
+  };
+  context.drawImage = function (image, ...args) {
+    drawImage.call(this, image, ...args);
+    if (this.canvas.width !== 1080) return;
+    // Sample the plain corner of the illustration after rotation and cropping.
+    const [x, y, w, h] = args.slice(-4);
+    const point = new DOMPoint(x + w * .12, y + h * .12).matrixTransform(this.getTransform());
+    trace(this.canvas).photos.push([...this.getImageData(point.x, point.y, 1, 1).data].slice(0, 3));
+  };
+}
+
+async function checkPaint(preview, id, name, photo = 0) {
+  const { text, clipped, photos, alt } = await preview.evaluate(image => ({ ...window.png, alt: image.alt }));
+  assert.deepEqual(clipped, [], id + " overflows its canvas or overlaps the footer");
+  assert.deepEqual(photos, photo ? [photo === 1 ? [255, 112, 175] : [86, 245, 178]] : []);
+  const compact = s => s.replace(/\s+/gu, "").toUpperCase();
+  const painted = compact(text.join(""));
+  const [title, ...content] = alt.slice("Share card preview: ".length).split(", ");
+  for (const item of [title, ...content.join(", ").split(" · ")]) {
+    assert.ok(painted.includes(compact(item)), `${id} is missing ${item}`);
+  }
+  if (!title.includes(name)) assert.ok(!painted.includes(compact(name)), "Hidden name in the PNG");
+  assert.doesNotMatch(painted, /RECIPIENTSCANKEEP|BOOKCLUBCHAIR|PHOTO[1-5]|[{}]/);
+  if (id === "cover") {
+    assert.doesNotMatch(painted, /[0-9]%|\/100|LIBRARIAN|BOOKMARK|INVITATION|EXCUSE|MORALCONVICTION/);
+  }
+}
+
+async function swipeLeft(page) {
+  // A mouse drag cannot catch a browser taking over the horizontal pan.
+  const session = await page.context().newCDPSession(page);
+  try {
+    // Slow down before lifting. A synthetic high-speed fling can suppress
+    // Chrome's next tap even after the new card has settled.
+    for (const x of [300, 270, 210, 126, 118, 118]) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: x === 300 ? "touchStart" : "touchMove", touchPoints: [{ x, y: 170 }],
+      });
+      await page.waitForTimeout(20);
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await session.detach();
+  }
+}
+
 async function share(page, id, score, name, formats) {
   const trigger = button(page, "Share this story");
   await trigger.click();
@@ -105,8 +179,10 @@ async function share(page, id, score, name, formats) {
   assert.ok(await modal.getByText("Check the name and photo preview before sharing. Recipients can keep copies.").isVisible());
   await preview.waitFor();
   assert.ok((await preview.getAttribute("alt")).includes(name));
+  await checkPaint(preview, id, name);
   await modal.getByLabel("Show name").uncheck();
   await preview.waitFor();
+  await checkPaint(preview, id, name);
   const alt = await preview.getAttribute("alt");
   assert.ok(!alt.includes(name));
   if (id === "cover") {
@@ -121,6 +197,13 @@ async function share(page, id, score, name, formats) {
   for (const [key, height] of Object.entries(formats ? { story: 1920, portrait: 1350, square: 1080 } : { story: 1920 })) {
     if (key !== "story") await modal.locator(`input[value="${key}"]`).check();
     await preview.waitFor();
+    const selector = modal.getByLabel("Cited photo");
+    if (id === "score" && key === "square") {
+      await selector.selectOption("1");
+      await preview.waitFor();
+    }
+    const photo = { cover: 0, demand: 2, summary: 2, caught: 2, score: key === "square" ? 1 : 2 }[id] ?? 1;
+    await checkPaint(preview, id, name, photo);
     const bytes = await preview.evaluate(async image => {
       await image.decode();
       return window.digest(await (await fetch(image.src)).blob());
@@ -137,6 +220,14 @@ async function share(page, id, score, name, formats) {
   }
   await button(modal, "Copy link").click();
   assert.equal(await page.evaluate(() => window.copied), origin);
+  if (id === "summary" && page.viewportSize().width === 768) {
+    await page.evaluate(() => { navigator.canShare = () => false; });
+    const fallback = page.waitForEvent("download");
+    await button(modal, "Share").click();
+    const file = await readFile(await (await fallback).path());
+    const bytes = await preview.evaluate(async image => window.digest(await (await fetch(image.src)).blob()));
+    assert.deepEqual([...createHash("sha256").update(file).digest()], bytes);
+  }
   await page.keyboard.press("Escape");
   await modal.waitFor({ state: "hidden" });
   assert.ok(await trigger.evaluate(el => el === document.activeElement));
@@ -184,6 +275,7 @@ async function run(browser, [width, height], score, relationship, invitations, m
       reply.report.scoreLine.photos = [2, 1];
       return reply;
     } });
+    await page.evaluate(observeExports);
     assert.equal(await player(page).locator(".segments, .position, img").count(), 0);
     assert.equal(await card.locator(".prompt").textContent(), relationship === "Self"
       ? "How likely are you to cheat?" : `How likely is ${name} to cheat?`);
@@ -262,10 +354,7 @@ async function run(browser, [width, height], score, relationship, invitations, m
         assert.equal(await player(page).getAttribute("data-paused"), "true");
         await page.mouse.up();
         await active(page, "score", true);
-        await page.mouse.move(300, 170);
-        await page.mouse.down();
-        await page.mouse.move(118, 170);
-        await page.mouse.up();
+        await swipeLeft(page);
       } else await page.keyboard.press("ArrowRight");
     }
     assert.equal(await card.locator("img").count(), 0);
@@ -285,6 +374,24 @@ async function run(browser, [width, height], score, relationship, invitations, m
     await button(page, "View Wrapped").waitFor();
     await button(page, "View Wrapped").click();
     await active(page, "score", false);
+    if (width === 768) {
+      await page.keyboard.press("ArrowRight");
+      await active(page, "score", true);
+      assert.equal(await card.locator(".number").textContent(), score + "/100");
+      await button(page, "Close Wrapped").click();
+      await button(page, "View Wrapped").waitFor();
+      assert.ok(await button(page, "View Wrapped").evaluate(el => el === document.activeElement));
+      // Restoring the old age after a saved edit must not revive a retired story.
+      for (const age of ["28", "27"]) {
+        await button(page, /^Age/).click();
+        await page.locator("#age").fill(age);
+        await button(page, "Save").click();
+        await button(page, "Update Wrapped").click();
+        await permission(page).waitFor();
+        assert.equal(await permission(page).isChecked(), false);
+        await button(page, "Back").click();
+      }
+    }
     assert.equal(submissions.length, 3);
     assert.deepEqual(errors, []);
     console.log("Passed", label, relationship, motion ? "animated" : "reduced");

@@ -3,7 +3,7 @@ import { Download, Link2, Pencil, RotateCcw, Share2, X } from "lucide-react";
 import { Wordmark } from "./artwork";
 import { relationshipLabel } from "../lib/photo/context";
 import { resultRows, shareRows, type ShareTarget } from "./results";
-import { drawShareCard, formats, type Format } from "./sharecard";
+import { drawShareCard, formats, previewCaption, type Format } from "./sharecard";
 import type { Story } from "./story";
 
 type Props = {
@@ -56,7 +56,7 @@ function ShareComposer({ story, name, photos, result = "summary" }: ShareProps) 
   const chosen = selected ?? sources[0];
   const photo = showPhoto && chosen ? photos[chosen - 1] : undefined;
   const cardTitle = showName ? name + "’s Cheater Wrapped" : "Cheater Wrapped";
-  const caption = available.map(row => `${row.label} · ${row.value} · ${row.line}`).join(" ") || "We have a lot to unpack.";
+  const caption = previewCaption(available, result, format);
 
   function redraw() {
     setCard(undefined);

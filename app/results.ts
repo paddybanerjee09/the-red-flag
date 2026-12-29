@@ -1,8 +1,6 @@
 import { renderText, type Line, type Story } from "./story.ts";
-export function clockText(time: string) {
-  const [hour, minute] = time.split(":");
-  return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? "a.m." : "p.m."}`;
-}
+import { clockText } from "./scene.ts";
+export { clockText };
 
 export type ResultID = "score" | "excuse" | "caught" | "credibility" | "type" | "partner"
   | "comparison" | "invitations" | "archetype" | "breakdown" | "demand";
