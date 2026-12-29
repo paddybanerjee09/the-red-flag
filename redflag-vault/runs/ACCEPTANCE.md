@@ -535,3 +535,31 @@ Five supplied JPEGs failed before pixel decoding because the picker required the
 Two local preflights returned technical failures and a changed selection. Neither reached the provider. A longer bounded folder-only worker deadline restored the approved split with all 100 originals normalized. The interactive detector keeps its previous deadline. All twelve vision checks passed. Retain the same profile, point map, approved groups and no automatic retries.
 
 The owner requested a higher output limit. At 120,000 maximum input tokens, the count and input each cost at most 15,000 microUSD. At 40,000 output tokens the output costs at most 20,000 microUSD. This uses the full 50,000 per stage and 100,000 per report. The two-pass simulation confirmed that bound. The comparison uses the original four-case probe, with the same instructions as the preceding compact JSON round and a fresh locked contract. The original holdout stays closed.
+
+### Sealed development follow-ups
+
+All rounds used the same blinded development partition and photo order. A probe uses the original first four cases and contributes no independent sample. The original holdout stayed closed. The expected classes indicate creative direction. A writer with no complete branch has no prediction. Balanced accuracy uses completed cases in each expected class. The invalid column excludes incomplete and uncertain attempts. There were no refusals.
+
+| Round | Expected high → high / low | Expected low → high / low | High range, median | Low range, median | Invalid / incomplete / uncertain | Balanced accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| Probe | 2 / 0 of 2 | 0 / 0 of 2 | 73–78, 75.5 | None | 0 / 2 / 0 | Undefined |
+| Shared setup | 4 / 0 of 4 | 0 / 4 of 6 | 68–79, 74.5 | 11–18, 18 | 0 / 2 / 0 | 100% |
+| Compact JSON | 2 / 0 of 4 | 0 / 4 of 6 | 78–84, 81 | 18–24, 23 | 0 / 2 / 2 | 100% |
+| 40,000 probe | 1 / 0 of 2 | 1 / 1 of 2 | 74–74, 74 | 18–64, 41 | 0 / 1 / 0 | 75% |
+| 65,536 probe | 1 / 0 of 2 | 0 / 1 of 2 | 78–78, 78 | 28–28, 28 | 0 / 0 / 2 | 100% |
+
+| Round | Generations | Input tokens | Output tokens | Reasoning included | Editor replacements | Seconds | Estimated USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Probe | 6 | 19,325 | 106,861 | 47,768 | 12 | 612.8 | 0.058264 |
+| Shared setup | 18 | 50,377 | 186,044 | 129,450 | 37 | 1102.6 | 0.105631 |
+| Compact JSON | 15 | 44,792 | 170,952 | 121,773 | 27 | 5836.4 | 0.096686 |
+| 40,000 probe | 7 | 21,004 | 99,382 | 77,358 | 23 | 692.1 | 0.054949 |
+| 65,536 probe | 4 | 11,596 | 37,510 | 36,241 | 10 | 1934.4 | 0.021657 |
+
+Of 32 follow-up attempts, 21 completed both passes, 7 writers hit their output cap and 4 attempts had uncertain usage. Of the completed reports, 20 matched the requested story direction. Eleven reports took the high path, ten took the low path. The best full round completed 8/10 including 4/4 expected-high cases. The next completed 6/10 including 2/4 expected-high cases. A high result on an expected-low case in the 40,000 probe was retained.
+
+The five capped replies with byte counters contained 97.9–99.8% whitespace. The earlier two caps predated those counters. The 40,000-token writer still exhausted the larger budget. The 65,536 probe returned one complete high and one complete low, each well below its limit. The two remaining writers lacked verifiable usage. Neither was repeated. One failure occurred before and one after aligning the HTTP dispatcher deadline. This cannot establish that the larger setting prevented truncation. Stop increasing allowances when a sealed round has no verified token-limit response. Keep unconfirmed stages reserved.
+
+The follow-ups used 50 verified generations with 109 proposed replacements and an estimated US$0.337187 plus US$0.20 held. The full study used 65 attempts, 39 completed reports and 101 verified generations with US$0.608250 estimated and US$0.20 held. All amounts are local upper estimates. Elapsed time includes interruptions and repeated local checks during explicit resumes. Time at the provider alone is unknown.
+
+For 21 completed follow-ups the average conservative charge was 0.97 cents per report, 1.26 cents for high stories and 0.64 cents for low. The writer averaged 0.48 cents with xhigh. The high-reasoning writer-only scenario was not run. A label-blind review found more distinct clue actions and clearer consequences, though some jokes reused a premise or tied unrelated settings together. A low opener still referred to the story. Both completed reports in the last probe passed playback, replay and PNG checks at 390×844, 844×390 and 1440×960. Production build, ESLint, TypeScript and 276 Node tests passed. The full browser matrix passed during the investigation.
