@@ -1,6 +1,6 @@
 import type { FrameSummary, QuizSummary } from "./context.ts";
 import { editable, invalid, keyOf } from "./references.ts";
-import { arrayOf, matches, obj, str, validateReply, type Draft } from "./reply.ts";
+import { arrayOf, matches, obj, str, validateFinal, type Draft } from "./reply.ts";
 
 export function editorSchema(draft: Draft) {
   const { lines, titles } = editable(draft.report);
@@ -25,5 +25,5 @@ export function reviewedReply(draft: Draft, review: unknown, quiz: QuizSummary, 
     else if (title) title.title = text;
     else invalid();
   }
-  return validateReply(edited, quiz, frames);
+  return validateFinal(edited, quiz, frames);
 }

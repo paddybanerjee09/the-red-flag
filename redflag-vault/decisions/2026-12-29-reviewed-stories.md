@@ -30,6 +30,12 @@ Use the [actual results](../../app/results.ts) for navigation, transcript and sh
 - Low stories briefly congratulate, then show the two bars, guest list, archetype, obstacles and demand. Require distinct integer-share obstacles totalling 100. Moral conviction has 5–15 points. The demand caption supplies the final marker's cited image.
 - Review logic, clarity, continuity, personalization and humour with the labels hidden. Structural checks cannot judge factual visual support or comedic quality. Record only aggregate outcomes. The old ambition metric is unsuitable as a baseline for the new creative task.
 
+### Writing and privacy checks
+
+Early development reviews showed repetitive introductory narration and explanations about absence of proof. Separate the character's opportunity and intent from discretion, test both comic readings and start with the actual payoff. The editor may repair interface narration. Withhold explicit stage directions that survive review. No individual photos or replies belong in the examples.
+
+Check observations, labels, dialogue and titles for contact numbers, coordinates, address formats and distinctive name components, including unselected candidates. Reject pre-quoted dialogue. These are format safeguards with language and ambiguity limitations. They cannot establish visual truth or recognize all private details.
+
 ## Affected files
 
 [Contract](../../lib/photo/reply.ts), [editor](../../lib/photo/editor.ts), [prompts](../../lib/photo/luna-prompt.ts), [references](../../lib/photo/references.ts), [presenter](../../app/story.ts), [playback](../features/wrapped/HANDOFF.md), [evaluation](../../evaluation/run.mjs) and [checks](../runs/ACCEPTANCE.md).

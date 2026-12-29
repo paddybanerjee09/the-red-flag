@@ -1,7 +1,7 @@
 import { makeStory, reportVersion, type StoryPicks, type Observation } from "../../app/story.ts";
 import { pools } from "../../app/scene.ts";
 import { hasFields, isQuizSummary, type FrameSummary, type QuizSummary } from "./context.ts";
-import { checkWriting, invalid, plain } from "./references.ts";
+import { checkWriting, editable, invalid, plain } from "./references.ts";
 
 // Build structured output and runtime validation from the same closed schema.
 // A union is nested under "report" so the response root is always an object.
@@ -78,7 +78,17 @@ export function validateReply(value: unknown, quiz: QuizSummary, frames: FrameSu
   return { observations, report };
 }
 
+// Let the editor fix stage directions in a draft. Never release them on
+// either side of the wire, even if the editor returns an empty edit list.
+export function validateFinal(value: unknown, quiz: QuizSummary, frames: FrameSummary[]) {
+  const checked = validateReply(value, quiz, frames);
+  const { lines, titles } = editable(checked.report);
+  const copy = [...Array.from(lines.values(), row => row.text), ...Array.from(titles.values(), row => row.title)];
+  if (copy.some(s => /\b(?:the (?:player|screen|app|slide) (?:congratulates|says|shows|reveals)|(?:imaginary|imagined|hypothetical) (?:plot|story|affair|scandal)|as an AI)\b/i.test(s))) invalid();
+  return checked;
+}
+
 export function storyFromReply(value: unknown, quiz: QuizSummary, frames: FrameSummary[]) {
-  const { report, observations } = validateReply(value, quiz, frames);
+  const { report, observations } = validateFinal(value, quiz, frames);
   return makeStory(report, quiz, observations);
 }

@@ -1,9 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderText } from "../app/story.ts";
+import { reviewedReply } from "../lib/photo/editor.ts";
 import { validateReply, storyFromReply } from "../lib/photo/reply.ts";
 import { frame, quiz } from "./luna-fixtures.ts";
 import { fixture } from "./story-fixture.mjs";
+
+test("only an edited payoff can replace a stage direction before release", () => {
+  const input = fixture(30, 1, quiz.attraction);
+  input.report.scoreLine.text = "The player congratulates you for reading a book.";
+  const draft = validateReply(input, quiz, [frame]);
+  assert.throws(() => reviewedReply(draft, { edits: [] }, quiz, [frame]));
+  assert.throws(() => storyFromReply(input, quiz, [frame]));
+  const text = "Even the bookmark has been seeing other people.";
+  const result = reviewedReply(draft, { edits: [{ field: "scoreLine", text }] }, quiz, [frame]);
+  assert.equal(storyFromReply(result, quiz, [frame]).scoreLine.text, text);
+});
 
 for (const score of [0,49,50,100]) {
   test("both boundaries enforce exactly one story at " + score, () => {
